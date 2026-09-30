@@ -5,13 +5,21 @@ import { getSession } from '@/lib/auth/context/get-context-props'
 import {
   getReceiptFromPaymentIntent,
   getReceiptFromBookingIds,
+  retrieveSucceededPaymentIntent,
 } from '@/lib/receipt/get-receipt-data'
 import { SuccessReceipt } from './SuccessReceipt.client'
 import Link from 'next/link'
 import { Button } from '@repo/ui/components/ui/button'
-import { getTenantSlugFromRequest } from '@/utilities/tenantRequest'
+import { getRequestHostname, getTenantSlugFromRequest } from '@/utilities/tenantRequest'
 import { isStripeTestAccount } from '@/lib/stripe-connect/test-accounts'
 import { confirmDropInPaymentOnReturn } from '@/lib/stripe-connect/confirm-drop-in-on-return'
+import { BookingCompletedAnalytics } from '@/components/analytics/BookingCompletedAnalytics'
+import {
+  paymentIntentConversion,
+  receiptPaymentMethodForAnalytics,
+  type VerifiedConversion,
+} from '@/lib/analytics/conversion'
+import { resolveUmamiAnalyticsConfig } from '@/lib/analytics/config'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +47,7 @@ async function getTenantForSuccessPage(): Promise<{
     depth: 0,
     overrideAccess: true,
     select: {
+      id: true,
       stripeConnectAccountId: true,
       stripeConnectOnboardingStatus: true,
     } as any,
@@ -92,6 +101,9 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const redirectStatus = typeof params.redirect_status === 'string' ? params.redirect_status : null
   const bookingIdsParam = typeof params.bookingIds === 'string' ? params.bookingIds : null
   const bookingIds = parseBookingIds(bookingIdsParam)
+  const headerStore = await headers()
+  const hostname = getRequestHostname(headerStore)
+  const analyticsEnabled = resolveUmamiAnalyticsConfig(hostname).enabled
 
   // Guest event checkout has no browser session — still show confirmation after Stripe
   // (or free booking) redirects back with success params. Do not force sign-in.
@@ -106,8 +118,33 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
       redirect('/auth/sign-in?redirectTo=%2Fsuccess')
     }
 
+    const tenant =
+      analyticsEnabled && paymentIntent && redirectStatus === 'succeeded'
+        ? await getTenantForSuccessPage().catch(() => null)
+        : null
+    const succeededPaymentIntent =
+      paymentIntent && tenant
+        ? await retrieveSucceededPaymentIntent(paymentIntent, tenant.stripeAccountId).catch(
+            () => null,
+          )
+        : null
+    const conversion =
+      tenant && succeededPaymentIntent
+        ? paymentIntentConversion({
+            paymentIntent: succeededPaymentIntent,
+            tenantId: tenant.id,
+            requireGuestCheckout: true,
+          })
+        : null
+
     return (
       <div className="container mx-auto max-w-screen-sm flex flex-col gap-6 py-12 min-h-screen pt-24">
+        {conversion && paymentIntent && (
+          <BookingCompletedAnalytics
+            {...conversion}
+            dedupeKey={`payment-intent:${paymentIntent}`}
+          />
+        )}
         <div className="flex flex-col gap-4">
           <h1 className="text-2xl font-semibold">Thank you!</h1>
           <p className="text-muted-foreground">Your booking has been confirmed.</p>
@@ -128,11 +165,9 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
   const tenant = await getTenantForSuccessPage()
   const stripeAccountId = tenant?.stripeAccountId ?? null
 
-  let receipt = null
   let bookingReady = false
   const paymentReturn =
-    paymentIntent != null &&
-    (redirectStatus === 'succeeded' || redirectStatus === 'processing')
+    paymentIntent != null && (redirectStatus === 'succeeded' || redirectStatus === 'processing')
 
   if (paymentReturn && paymentIntent && tenant) {
     try {
@@ -154,27 +189,63 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
     }
   }
 
-  if (paymentIntent && (redirectStatus === 'succeeded' || bookingReady)) {
-    receipt = await getReceiptFromPaymentIntent(payload, paymentIntent, userId, {
-      stripeAccountId,
-    })
-  }
-
-  if (!receipt && bookingIds.length > 0) {
-    receipt = await getReceiptFromBookingIds(payload, bookingIds, userId)
-  }
+  const paymentIntentReceipt =
+    paymentIntent && (redirectStatus === 'succeeded' || bookingReady)
+      ? await getReceiptFromPaymentIntent(payload, paymentIntent, userId, { stripeAccountId })
+      : null
+  const receipt =
+    paymentIntentReceipt ??
+    (bookingIds.length > 0 ? await getReceiptFromBookingIds(payload, bookingIds, userId) : null)
+  const receiptTimeslot = receipt?.timeslot
 
   const bookingConfirmed = bookingReady || receipt != null
   // A processing PaymentIntent is not paid yet. Home would show Book until the
   // webhook creates the booking, so withhold that link until this page has one.
-  const showHomeLink = !(
-    paymentIntent &&
-    redirectStatus === 'processing' &&
-    !bookingConfirmed
-  )
+  const showHomeLink = !(paymentIntent && redirectStatus === 'processing' && !bookingConfirmed)
+
+  const succeededPaymentIntent =
+    analyticsEnabled && tenant && paymentIntent && (redirectStatus === 'succeeded' || bookingReady)
+      ? await retrieveSucceededPaymentIntent(paymentIntent, stripeAccountId).catch(() => null)
+      : null
+  const paymentIntentReceiptConversion =
+    tenant &&
+    succeededPaymentIntent &&
+    (!succeededPaymentIntent.metadata?.holdId || bookingReady || paymentIntentReceipt)
+      ? paymentIntentConversion({
+          paymentIntent: succeededPaymentIntent,
+          tenantId: tenant.id,
+          viewerUserId: userId,
+        })
+      : null
+  const fallbackReceiptConversion: VerifiedConversion | null =
+    analyticsEnabled && receipt && !paymentIntentReceiptConversion
+      ? {
+          eventName: 'Booking Completed',
+          bookingFlow: 'checkout',
+          quantity: receipt.bookingCount,
+          isTrial: false,
+          paymentMethod: receiptPaymentMethodForAnalytics(receipt),
+          revenue:
+            receipt.amountPaidCents != null && receipt.amountPaidCents > 0
+              ? {
+                  amount: Number((receipt.amountPaidCents / 100).toFixed(2)),
+                  currency: receipt.currency.toUpperCase(),
+                }
+              : undefined,
+        }
+      : null
+  const conversion = paymentIntentReceiptConversion ?? fallbackReceiptConversion
+  const conversionDedupeKey = paymentIntent
+    ? `payment-intent:${paymentIntent}`
+    : bookingIds.length > 0
+      ? `bookings:${[...new Set(bookingIds)].sort((a, b) => a - b).join(',')}`
+      : null
 
   return (
     <div className="container mx-auto max-w-screen-sm flex flex-col gap-6 py-12 min-h-screen pt-24">
+      {conversion && conversionDedupeKey && (
+        <BookingCompletedAnalytics {...conversion} dedupeKey={conversionDedupeKey} />
+      )}
       <div className="flex flex-col gap-4">
         <h1 className="text-2xl font-semibold">Thank you!</h1>
         <p className="text-muted-foreground">
@@ -188,16 +259,16 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
       {receipt && <SuccessReceipt receipt={receipt} />}
 
-      {(showHomeLink || receipt?.timeslot) && (
+      {(showHomeLink || receiptTimeslot) && (
         <div className="mt-4 flex flex-col sm:flex-row gap-3">
           {showHomeLink && (
             <Button asChild>
               <Link href="/">Back to home</Link>
             </Button>
           )}
-          {receipt?.timeslot && (
+          {receiptTimeslot && (
             <Button variant="outline" asChild>
-              <Link href={`/bookings/${receipt.timeslot.id}`}>View booking</Link>
+              <Link href={`/bookings/${receiptTimeslot.id}`}>View booking</Link>
             </Button>
           )}
         </div>
