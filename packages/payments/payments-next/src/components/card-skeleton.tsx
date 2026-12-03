@@ -7,13 +7,25 @@ import {
 } from "@repo/ui/components/ui/card";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 
-export default function CardSkeleton() {
+export default function CardSkeleton({
+  label = "Loading payment form…",
+}: {
+  label?: string;
+}) {
   return (
-    <Card className="w-full">
+    <Card
+      className="w-full"
+      aria-busy="true"
+      aria-live="polite"
+      data-testid="payment-form-loading"
+    >
       <CardHeader>
-        <CardTitle>
-          <Skeleton className="h-4 w-24" />
+        <CardTitle className="text-base font-medium text-foreground">
+          {label}
         </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          This can take a moment on slower connections.
+        </p>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Card number skeleton */}

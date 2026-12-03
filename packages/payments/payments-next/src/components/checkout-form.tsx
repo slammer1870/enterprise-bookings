@@ -163,12 +163,24 @@ function PaymentForm({
   };
 
   return (
-    <form id="payment-form" onSubmit={handleSubmit} className="flex flex-col">
-      <PaymentElement
-        id="payment-element"
-        options={paymentElementOptions as StripePaymentElementOptions}
-        onReady={() => setElementReady(true)}
-      />
+    <form id="payment-form" onSubmit={handleSubmit} className="relative flex flex-col">
+      {/* Keep PaymentElement mounted (hidden) so Stripe can initialize on slow
+          connections; show a prominent pulsing skeleton until onReady. */}
+      {!elementReady && <CardSkeleton />}
+      <div
+        className={
+          elementReady
+            ? undefined
+            : "pointer-events-none absolute h-px w-px overflow-hidden opacity-0"
+        }
+        aria-hidden={!elementReady}
+      >
+        <PaymentElement
+          id="payment-element"
+          options={paymentElementOptions as StripePaymentElementOptions}
+          onReady={() => setElementReady(true)}
+        />
+      </div>
       <div className="flex justify-between items-center">
         {priceComponent}
         <Button
@@ -181,6 +193,8 @@ function PaymentForm({
               <div className="spinner" id="spinner">
                 Submitting...
               </div>
+            ) : !elementReady ? (
+              "Loading…"
             ) : (
               "Pay now"
             )}
@@ -514,7 +528,7 @@ export default function CheckoutForm({
     <Elements
       key={`${stripeAccountId ?? "platform"}:${clientSecret}`}
       stripe={stripe}
-      options={{ appearance, clientSecret }}
+      options={{ appearance, clientSecret, loader: "always" }}
     >
       <PaymentForm
         priceComponent={priceComponent}
