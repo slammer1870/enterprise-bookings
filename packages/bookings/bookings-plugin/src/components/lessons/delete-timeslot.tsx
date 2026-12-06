@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,32 +14,65 @@ import {
 } from "@repo/ui/components/ui/dialog";
 import { Button } from "@repo/ui/components/ui/button";
 import { DropdownMenuItem } from "@repo/ui/components/ui/dropdown-menu";
+import {
+  isSuccessfulTimeslotDeleteResponse,
+  TIMESLOTS_COLLECTION,
+} from "./timeslot-delete-response";
 
 export const DeleteTimeslot = ({ timeslotId }: { timeslotId: number }) => {
   const router = useRouter();
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const collectionSlug =
-    pathname?.split("/").filter(Boolean)[2] ?? "timeslots";
 
   const handleConfirm = async () => {
     setDeleting(true);
     try {
-      const response = await fetch(`/api/${collectionSlug}/${timeslotId}?depth=2`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      // Always target the timeslots collection — do not derive the slug from
+      // pathname segments (locale / tenant prefixes can shift the index).
+      const response = await fetch(
+        `/api/${TIMESLOTS_COLLECTION}/${timeslotId}?depth=0`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          cache: "no-store",
+        },
+      );
 
       const data = await response.json().catch(() => ({}));
+      const result = isSuccessfulTimeslotDeleteResponse(
+        response,
+        data,
+        timeslotId,
+      );
 
-      if (!response.ok) {
-        toast.error(data.errors?.[0]?.message ?? "An error occurred");
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+
+      // Confirm the row is gone before claiming success (guards against 2xx
+      // responses that did not remove the document). Only 404 means gone;
+      // 200 / 403 / 5xx mean we cannot trust the delete.
+      const verify = await fetch(
+        `/api/${TIMESLOTS_COLLECTION}/${timeslotId}?depth=0`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        },
+      );
+      if (verify.status !== 404) {
+        toast.error(
+          verify.ok
+            ? "Delete reported success but the timeslot is still present. It may be outside your access scope, locked, or already removed."
+            : `Delete could not be confirmed (HTTP ${verify.status}). Refresh the list and try again.`,
+        );
         return;
       }
 
       toast.success("Timeslot deleted successfully");
       setOpen(false);
+      // Bust list caches: refresh RSC payload for the current admin route.
       router.refresh();
     } finally {
       setDeleting(false);

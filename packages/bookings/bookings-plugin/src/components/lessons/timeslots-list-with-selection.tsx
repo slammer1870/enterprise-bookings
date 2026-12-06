@@ -18,17 +18,24 @@ import {
   TableCell,
 } from "@repo/ui/components/ui/table";
 import { TimeslotDetail } from "./timeslot-detail";
+import { DeleteTimeslotsBulk } from "./delete-timeslots-bulk";
+import { TIMESLOTS_COLLECTION } from "./timeslot-delete-response";
 
-const COLLECTION_SLUG = "timeslots";
 const BULK_BAR_PORTAL_ID = "timeslots-bulk-bar-portal";
 
 /**
  * Bulk actions bar when at least one row is selected. Portals into the header
  * row (right side, aligned with Create button) to match other Payload collections.
+ *
+ * Stock Payload DeleteMany is disabled: it toasts success when status < 400 even
+ * if zero docs were deleted (access/lock misses). {@link DeleteTimeslotsBulk}
+ * requires deletedDocs > 0 before claiming success.
  */
 function TimeslotsBulkBar() {
   const { getEntityConfig } = useConfig();
-  const collectionConfig = getEntityConfig({ collectionSlug: COLLECTION_SLUG });
+  const collectionConfig = getEntityConfig({
+    collectionSlug: TIMESLOTS_COLLECTION,
+  });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -43,10 +50,14 @@ function TimeslotsBulkBar() {
       : "Timeslots";
 
   const content = (
-    <ListSelection
-      collectionConfig={collectionConfig}
-      label={label}
-    />
+    <div className="flex items-center gap-2">
+      <ListSelection
+        collectionConfig={collectionConfig}
+        label={label}
+        disableBulkDelete
+      />
+      <DeleteTimeslotsBulk />
+    </div>
   );
 
   if (portalTarget) {
