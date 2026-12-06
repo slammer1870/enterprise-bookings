@@ -183,23 +183,23 @@ function PaymentForm({
       </div>
       <div className="flex justify-between items-center">
         {priceComponent}
-        <Button
-          disabled={isLoading || !stripe || !elements || !elementReady}
-          id="submit"
-          className="ml-auto"
-        >
-          <span id="button-text">
-            {isLoading ? (
-              <div className="spinner" id="spinner">
-                Submitting...
-              </div>
-            ) : !elementReady ? (
-              "Loading…"
-            ) : (
-              "Pay now"
-            )}
-          </span>
-        </Button>
+        {elementReady ? (
+          <Button
+            disabled={isLoading || !stripe || !elements}
+            id="submit"
+            className="ml-auto"
+          >
+            <span id="button-text">
+              {isLoading ? (
+                <div className="spinner" id="spinner">
+                  Submitting...
+                </div>
+              ) : (
+                "Pay now"
+              )}
+            </span>
+          </Button>
+        ) : null}
       </div>
       {/* Show any error or success messages */}
       {message && <div id="payment-message">{message}</div>}
