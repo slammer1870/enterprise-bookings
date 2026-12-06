@@ -10,6 +10,7 @@ import {
   productsRequireStripeConnectDelete,
   productsRequireStripeConnectAdmin,
 } from '@/access/productsRequireStripeConnect'
+import { isAdmin } from '@/access/userTenantAccess'
 import { privateBillingReadAccess } from '@/access/privateBillingReadAccess'
 import { discountCodeBeforeValidateStripeConnect } from '@/hooks/requireTenantStripeConnectForPricedProducts'
 import {
@@ -372,6 +373,7 @@ export const DiscountCodes: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Skip Stripe sync (imports only). Requires super-admin to set.',
+        condition: (_data, _sibling, { user }) => isAdmin(user),
       },
     },
     {

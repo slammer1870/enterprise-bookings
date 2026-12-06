@@ -57,6 +57,7 @@ import {
   adminOnlyFieldAccess,
   adminOrTenantAdminFieldAccess,
 } from '../access/productsRequireStripeConnect'
+import { isAdmin } from '@/access/userTenantAccess'
 import {
   classPassPurchasesAdminAccess,
   classPassPurchasesReadAccess,
@@ -302,9 +303,32 @@ function withNestedFieldAccess(field: Field, access: NestedFieldAccess): Field {
   return next
 }
 
+/** Super-admin only: field access + admin UI condition (tenant org admins have derived global `admin`). */
+function withSuperAdminOnlyField(field: Field): Field {
+  const prev = field as Field & {
+    admin?: { condition?: (data: unknown, siblingData: unknown, context: { user?: unknown }) => boolean }
+  }
+  const prevCond = prev.admin?.condition
+  return {
+    ...field,
+    access: adminOnlyFieldAccess,
+    admin: {
+      ...prev.admin,
+      condition: (data: unknown, siblingData: unknown, context: { user?: unknown }) => {
+        if (!isAdmin(context?.user)) return false
+        return typeof prevCond === 'function' ? prevCond(data, siblingData, context) : true
+      },
+    },
+  } as Field
+}
+
 function lockStripeManagedSubscriptionFields(field: Field): Field {
   const name = 'name' in field ? field.name : undefined
   const next = { ...field } as Field
+
+  if (name === 'skipSync') {
+    return withSuperAdminOnlyField(next)
+  }
 
   if (name === 'status' || name === 'cancelAt' || name === 'startDate' || name === 'endDate') {
     return {
@@ -858,7 +882,10 @@ export const plugins: Plugin[] = [
               if (name === 'priceInformation') {
                 return withNestedFieldAccess(field, adminOrTenantAdminFieldAccess)
               }
-              if (name === 'skipSync' || name === 'stripeProductId' || name === 'priceJSON') {
+              if (name === 'skipSync') {
+                return withSuperAdminOnlyField(field)
+              }
+              if (name === 'stripeProductId' || name === 'priceJSON') {
                 return { ...field, access: adminOnlyFieldAccess }
               }
               return field
@@ -979,7 +1006,10 @@ export const plugins: Plugin[] = [
               if (name === 'priceInformation') {
                 return withNestedFieldAccess(field, adminOrTenantAdminFieldAccess)
               }
-              if (name === 'skipSync' || name === 'stripeProductId' || name === 'priceJSON') {
+              if (name === 'skipSync') {
+                return withSuperAdminOnlyField(field)
+              }
+              if (name === 'stripeProductId' || name === 'priceJSON') {
                 return { ...field, access: adminOnlyFieldAccess }
               }
               return field
