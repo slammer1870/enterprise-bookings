@@ -39,7 +39,7 @@ export function DeleteTimeslotDialog({
 }: {
   timeslotId: number;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (_nextOpen: boolean) => void;
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
