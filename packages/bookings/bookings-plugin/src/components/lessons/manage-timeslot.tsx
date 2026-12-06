@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +11,10 @@ import {
 } from "@repo/ui/components/ui/dropdown-menu";
 import { Edit2Icon, Link2Icon, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
-import { DeleteTimeslot } from "./delete-timeslot";
+import {
+  DeleteTimeslotDialog,
+  DeleteTimeslotMenuItem,
+} from "./delete-timeslot";
 
 function getTenantSlugFromCookie(): string | null {
   if (typeof document === "undefined") return null;
@@ -80,6 +84,7 @@ export const ManageTimeslot = ({
   tenantSlug?: string | null;
 }) => {
   const pathname = usePathname();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const collectionBasePath =
     pathname && pathname.startsWith("/admin/collections/")
       ? pathname
@@ -96,33 +101,42 @@ export const ManageTimeslot = ({
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md border-0 bg-transparent text-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
-          aria-label="Open timeslot actions"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[100]">
-        <DropdownMenuItem asChild>
-          <Link
-            href={`${collectionBasePath}/${timeslotId}`}
-            className="flex items-center gap-2"
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border-0 bg-transparent text-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+            aria-label="Open timeslot actions"
           >
-            <Edit2Icon className="h-4 w-4" />
-            Edit
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleCopyBookingLink}>
-          <Link2Icon className="h-4 w-4" />
-          Share booking link
-        </DropdownMenuItem>
-        <div className="border-t border-border my-1" />
-        <DeleteTimeslot timeslotId={timeslotId} />
-      </DropdownMenuContent>
-    </DropdownMenu>
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="z-[100]">
+          <DropdownMenuItem asChild>
+            <Link
+              href={`${collectionBasePath}/${timeslotId}`}
+              className="flex items-center gap-2"
+            >
+              <Edit2Icon className="h-4 w-4" />
+              Edit
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleCopyBookingLink}>
+            <Link2Icon className="h-4 w-4" />
+            Share booking link
+          </DropdownMenuItem>
+          <div className="border-t border-border my-1" />
+          <DeleteTimeslotMenuItem onSelect={() => setDeleteOpen(true)} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {/* Dialog must live outside DropdownMenuContent so the menu can close
+          without unmounting dialog state (and without preventDefault overlay). */}
+      <DeleteTimeslotDialog
+        timeslotId={timeslotId}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
+    </>
   );
 };

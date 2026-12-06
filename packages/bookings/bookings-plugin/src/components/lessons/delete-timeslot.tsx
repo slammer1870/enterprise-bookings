@@ -19,9 +19,29 @@ import {
   TIMESLOTS_COLLECTION,
 } from "./timeslot-delete-response";
 
-export const DeleteTimeslot = ({ timeslotId }: { timeslotId: number }) => {
+/** Menu row only — keep the confirm dialog outside DropdownMenuContent. */
+export function DeleteTimeslotMenuItem({ onSelect }: { onSelect: () => void }) {
+  return (
+    <DropdownMenuItem
+      className="text-destructive focus:text-destructive"
+      onSelect={onSelect}
+    >
+      <Trash2 className="h-4 w-4" />
+      Delete
+    </DropdownMenuItem>
+  );
+}
+
+export function DeleteTimeslotDialog({
+  timeslotId,
+  open,
+  onOpenChange,
+}: {
+  timeslotId: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const handleConfirm = async () => {
@@ -71,7 +91,7 @@ export const DeleteTimeslot = ({ timeslotId }: { timeslotId: number }) => {
       }
 
       toast.success("Timeslot deleted successfully");
-      setOpen(false);
+      onOpenChange(false);
       // Bust list caches: refresh RSC payload for the current admin route.
       router.refresh();
     } finally {
@@ -80,46 +100,34 @@ export const DeleteTimeslot = ({ timeslotId }: { timeslotId: number }) => {
   };
 
   return (
-    <>
-      <DropdownMenuItem
-        className="text-destructive focus:text-destructive"
-        onSelect={(e) => {
-          e.preventDefault();
-          setOpen(true);
-        }}
-      >
-        <Trash2 className="h-4 w-4" />
-        Delete
-      </DropdownMenuItem>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete timeslot?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this timeslot? Deleting will remove
-              all associated bookings.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-              disabled={deleting}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleConfirm}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete timeslot?</DialogTitle>
+          <DialogDescription>
+            Are you sure you want to delete this timeslot? Deleting will remove
+            all associated bookings.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+            disabled={deleting}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleConfirm}
+            disabled={deleting}
+          >
+            {deleting ? "Deleting…" : "Delete"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
-};
+}
