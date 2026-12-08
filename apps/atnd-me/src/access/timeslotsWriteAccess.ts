@@ -2,7 +2,7 @@ import type { Access, Where } from 'payload'
 import type { User as SharedUser } from '@repo/shared-types'
 import { checkRole } from '@repo/shared-utils'
 
-import { isStaffOnlyUser } from '@/access/userTenantAccess'
+import { isStaffOnlyUser, isTenantAdmin } from '@/access/userTenantAccess'
 import {
   resolveTenantAdminTenantIds,
   tenantScopedCreate,
@@ -45,7 +45,12 @@ export const timeslotsUpdateAccess: Access = async (args) => {
     } as Where
   }
 
-  if (checkRole(['admin', 'staff'], user as unknown as SharedUser)) {
+  // Platform admin/staff OR tenant-membership admin (role:user + tenants[].roles admin).
+  // Same gate as schedulerUpdateAccess — checkRole alone misses tenant admins.
+  if (
+    checkRole(['admin', 'staff'], user as unknown as SharedUser) ||
+    isTenantAdmin(user)
+  ) {
     return { tenant: { in: tenantIds } }
   }
 

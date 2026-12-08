@@ -424,4 +424,62 @@ describe('Stripe product sync (Phase 4.5)', () => {
     },
     TEST_TIMEOUT,
   )
+
+  it(
+    'setting class-pass-type inactive archives the Stripe product',
+    async () => {
+      const created = await payload.create({
+        collection: 'class-pass-types',
+        data: {
+          name: 'Inactive Sync Pass',
+          slug: `inactive-sync-pass-${Date.now()}`,
+          quantity: 8,
+          tenant: tenantWithConnectId,
+          priceInformation: { price: 29 },
+          status: 'active',
+        },
+        user: tenantAdminUser,
+        context: { tenant: tenantWithConnectId },
+        overrideAccess: false,
+      })
+
+      const createdDoc = (await payload.findByID({
+        collection: 'class-pass-types',
+        id: created.id,
+        overrideAccess: true,
+      })) as Record<string, unknown>
+      expect(createdDoc.stripeProductId).toBe('prod_sync_1')
+      productsUpdateMock.mockClear()
+
+      await payload.update({
+        collection: 'class-pass-types',
+        id: created.id,
+        data: { status: 'inactive' },
+        user: tenantAdminUser,
+        context: { tenant: tenantWithConnectId },
+        overrideAccess: false,
+      })
+
+      const updatedDoc = (await payload.findByID({
+        collection: 'class-pass-types',
+        id: created.id,
+        overrideAccess: true,
+      })) as Record<string, unknown>
+      expect(updatedDoc.status).toBe('inactive')
+      expect(productsUpdateMock).toHaveBeenCalledWith(
+        'prod_sync_1',
+        { active: false },
+        expect.objectContaining({ stripeAccount: `acct_sync_test_${runId}` }),
+      )
+
+      await expect(
+        payload.delete({
+          collection: 'class-pass-types',
+          id: created.id,
+          overrideAccess: true,
+        }),
+      ).rejects.toThrow(/archived instead of deleted/i)
+    },
+    TEST_TIMEOUT,
+  )
 })

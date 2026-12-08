@@ -13,9 +13,18 @@ vi.mock('@stripe/stripe-js', () => ({
   loadStripe: vi.fn(() => Promise.resolve({})),
 }))
 
-const { confirmPayment, elementsSubmit } = vi.hoisted(() => ({
+const { confirmPayment, elementsSubmit, paymentElement } = vi.hoisted(() => ({
   confirmPayment: vi.fn().mockResolvedValue({}),
   elementsSubmit: vi.fn().mockResolvedValue({}),
+  paymentElement: {
+    autoReady: true,
+    readyCallbacks: [] as Array<() => void>,
+    flushReady() {
+      const callbacks = [...paymentElement.readyCallbacks]
+      paymentElement.readyCallbacks.length = 0
+      for (const callback of callbacks) callback()
+    },
+  },
 }))
 
 vi.mock('@stripe/react-stripe-js', () => ({
@@ -24,7 +33,12 @@ vi.mock('@stripe/react-stripe-js', () => ({
   ),
   PaymentElement: ({ onReady }: { onReady?: () => void }) => {
     React.useEffect(() => {
-      onReady?.()
+      if (!onReady) return
+      if (paymentElement.autoReady) {
+        onReady()
+        return
+      }
+      paymentElement.readyCallbacks.push(onReady)
     }, [onReady])
     return <div data-testid="payment-element" />
   },
@@ -46,10 +60,70 @@ describe('CheckoutForm', () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
     vi.stubEnv('NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'pk_test_123')
+    paymentElement.autoReady = true
+    paymentElement.readyCallbacks.length = 0
+    confirmPayment.mockReset().mockResolvedValue({})
+    elementsSubmit.mockReset().mockResolvedValue({})
   })
 
   afterEach(() => {
     vi.useRealTimers()
+  })
+
+  it('keeps progressive loading copy across the client-secret → Elements remount', async () => {
+    vi.useFakeTimers()
+    paymentElement.autoReady = false
+
+    const pendingIntent = deferred<Response>()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => pendingIntent.promise),
+    )
+
+    render(
+      <CheckoutForm
+        price={10}
+        priceComponent={<div>Price</div>}
+        metadata={{ timeslotId: '42' }}
+        createPaymentIntentUrl="/api/stripe/connect/create-payment-intent"
+      />,
+    )
+
+    expect(screen.getByTestId('payment-form-loading').textContent).toContain(
+      'Getting your payment form ready…',
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2600)
+    })
+
+    expect(screen.getByTestId('payment-form-loading').textContent).toContain(
+      'Loading your secure checkout…',
+    )
+
+    pendingIntent.resolve(
+      new Response(
+        JSON.stringify({
+          clientSecret: 'pi_slow_secret_live',
+          stripeAccountId: 'acct_slow',
+        }),
+        { status: 200 },
+      ),
+    )
+
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    // PaymentForm mounts a fresh CardSkeleton until PaymentElement onReady.
+    // Progressive copy must continue from elapsed checkout time, not restart.
+    expect(screen.getByTestId('payment-form-loading').textContent).toContain(
+      'Loading your secure checkout…',
+    )
+    expect(screen.getByTestId('payment-form-loading').textContent).not.toContain(
+      'Getting your payment form ready…',
+    )
   })
 
   it('keeps the newest payment intent when earlier requests resolve later', async () => {

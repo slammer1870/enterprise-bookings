@@ -82,7 +82,8 @@ export const planAfterChangeSyncToStripe: CollectionAfterChangeHook = async ({
         },
       },
     })
-    await req.payload.update({
+    // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+    const updated = await req.payload.update({
       collection: 'plans',
       id: doc.id,
       data: {
@@ -95,7 +96,7 @@ export const planAfterChangeSyncToStripe: CollectionAfterChangeHook = async ({
     if (data.status === 'inactive') {
       await archiveTenantProduct(tenantLike, productId)
     }
-    return
+    return updated
   }
 
   if (operation === 'update' && stripeProductId) {
@@ -125,7 +126,8 @@ export const planAfterChangeSyncToStripe: CollectionAfterChangeHook = async ({
         currency: 'eur',
         recurring: { interval, interval_count: intervalCount },
       })
-      await req.payload.update({
+      // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+      return await req.payload.update({
         collection: 'plans',
         id: doc.id,
         data: { priceJSON: JSON.stringify({ id: priceId }) },

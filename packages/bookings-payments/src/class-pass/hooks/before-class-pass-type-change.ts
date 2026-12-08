@@ -28,6 +28,17 @@ export const beforeClassPassTypeChange: CollectionBeforeChangeHook = async ({
           ((originalDoc as Record<string, unknown>).stripeProductId as string).trim().length > 0
         ? ((originalDoc as Record<string, unknown>).stripeProductId as string).trim()
         : null;
+  const originalStripeProductId =
+    originalDoc &&
+    typeof originalDoc === "object" &&
+    typeof (originalDoc as Record<string, unknown>).stripeProductId === "string" &&
+    ((originalDoc as Record<string, unknown>).stripeProductId as string).trim().length > 0
+      ? ((originalDoc as Record<string, unknown>).stripeProductId as string).trim()
+      : null;
+  const isSameStripeProduct =
+    stripeProductId != null &&
+    originalStripeProductId != null &&
+    stripeProductId === originalStripeProductId;
 
   if (data.skipSync) {
     if (logs) payload.logger?.info?.("Skipping class pass type 'beforeChange' hook");
@@ -39,6 +50,21 @@ export const beforeClassPassTypeChange: CollectionBeforeChangeHook = async ({
       payload.logger?.info?.(
         "No Stripe product assigned to this class pass type, skipping 'beforeChange' hook"
       );
+    return newDoc;
+  }
+
+  // Preserve explicit admin status/price changes for already-linked products. Stripe may
+  // still report the old status while the afterChange hook is about to sync this edit.
+  if (
+    isSameStripeProduct &&
+    (data.status !== undefined || data.priceInformation !== undefined)
+  ) {
+    if (logs) {
+      payload.logger?.info?.(
+        "Preserving explicit class pass type fields for existing Stripe product"
+      );
+    }
+    newDoc.stripeProductId = stripeProductId;
     return newDoc;
   }
 

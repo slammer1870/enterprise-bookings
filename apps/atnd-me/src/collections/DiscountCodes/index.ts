@@ -10,6 +10,7 @@ import {
   productsRequireStripeConnectDelete,
   productsRequireStripeConnectAdmin,
 } from '@/access/productsRequireStripeConnect'
+import { isAdmin } from '@/access/userTenantAccess'
 import { privateBillingReadAccess } from '@/access/privateBillingReadAccess'
 import { discountCodeBeforeValidateStripeConnect } from '@/hooks/requireTenantStripeConnectForPricedProducts'
 import {
@@ -372,6 +373,7 @@ export const DiscountCodes: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Skip Stripe sync (imports only). Requires super-admin to set.',
+        condition: (_data, _sibling, { user }) => isAdmin(user),
       },
     },
     {
@@ -461,14 +463,14 @@ export const DiscountCodes: CollectionConfig = {
             ...(doc.maxRedemptions != null && { max_redemptions: Number(doc.maxRedemptions) }),
             ...(redeemBy != null && { redeem_by: redeemBy }),
           })
-          await req.payload.update({
+          // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+          return await req.payload.update({
             collection: 'discount-codes',
             id: doc.id,
             data: { stripeCouponId: couponId, stripePromotionCodeId: promotionCodeId },
             context: { skipStripeSync: true },
             req,
           })
-          return
         }
 
         if (operation === 'update' && doc.status === 'archived' && previousDoc?.status !== 'archived') {

@@ -87,11 +87,108 @@ function promotionCodeStatusFromStripe(active: boolean | null | undefined): 'act
   return active === false ? 'archived' : 'active'
 }
 
+const discountSyncSelect = {
+  id: true,
+  name: true,
+  code: true,
+  type: true,
+  value: true,
+  currency: true,
+  duration: true,
+  durationInMonths: true,
+  maxRedemptions: true,
+  redeemBy: true,
+  status: true,
+  stripeCouponId: true,
+  stripePromotionCodeId: true,
+} as const
+
+type DiscountSyncDoc = Record<string, unknown> & { id: number }
+
+function sameNullableNumber(a: unknown, b: unknown): boolean {
+  const left = typeof a === 'number' ? a : null
+  const right = typeof b === 'number' ? b : null
+  return left === right
+}
+
+function normalizeRedeemBy(value: unknown): string | null {
+  if (value == null) return null
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return trimmed.length >= 10 ? trimmed.slice(0, 10) : trimmed || null
+  }
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10)
+  }
+  return null
+}
+
+function normalizeCurrency(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null
+  return value.trim().toLowerCase()
+}
+
+/**
+ * Build a minimal patch for webhook → Payload discount sync.
+ * Skip no-op writes so `updatedAt` is not bumped (avoids admin "Document modified" toast).
+ */
+export function buildDiscountCodeSyncPatch(
+  existing: Record<string, unknown>,
+  data: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const patch: Record<string, unknown> = {}
+
+  if ('name' in data && existing.name !== data.name) patch.name = data.name
+  if (
+    'code' in data &&
+    normalizeDiscountCode(String(existing.code ?? '')) !==
+      normalizeDiscountCode(String(data.code ?? ''))
+  ) {
+    patch.code = data.code
+  }
+  if ('type' in data && existing.type !== data.type) patch.type = data.type
+  if ('value' in data && !sameNullableNumber(existing.value, data.value)) patch.value = data.value
+  if ('currency' in data && normalizeCurrency(existing.currency) !== normalizeCurrency(data.currency)) {
+    patch.currency = data.currency
+  }
+  if ('duration' in data && existing.duration !== data.duration) patch.duration = data.duration
+  if (
+    'durationInMonths' in data &&
+    !sameNullableNumber(existing.durationInMonths, data.durationInMonths)
+  ) {
+    patch.durationInMonths = data.durationInMonths
+  }
+  if (
+    'maxRedemptions' in data &&
+    !sameNullableNumber(existing.maxRedemptions, data.maxRedemptions)
+  ) {
+    patch.maxRedemptions = data.maxRedemptions
+  }
+  if (
+    'redeemBy' in data &&
+    normalizeRedeemBy(existing.redeemBy) !== normalizeRedeemBy(data.redeemBy)
+  ) {
+    patch.redeemBy = data.redeemBy
+  }
+  if ('status' in data && existing.status !== data.status) patch.status = data.status
+  if ('stripeCouponId' in data && existing.stripeCouponId !== data.stripeCouponId) {
+    patch.stripeCouponId = data.stripeCouponId
+  }
+  if (
+    'stripePromotionCodeId' in data &&
+    existing.stripePromotionCodeId !== data.stripePromotionCodeId
+  ) {
+    patch.stripePromotionCodeId = data.stripePromotionCodeId
+  }
+
+  return Object.keys(patch).length > 0 ? patch : null
+}
+
 async function findDiscountDocByStripeIds(
   payload: Payload,
   tenantId: number,
   params: { stripePromotionCodeId?: string | null; stripeCouponId?: string | null },
-): Promise<{ id: number } | null> {
+): Promise<DiscountSyncDoc | null> {
   if (params.stripePromotionCodeId) {
     const byPromo = await payload.find({
       collection: 'discount-codes',
@@ -104,9 +201,9 @@ async function findDiscountDocByStripeIds(
       limit: 1,
       depth: 0,
       overrideAccess: true,
-      select: { id: true } as any,
+      select: discountSyncSelect as any,
     })
-    const doc = byPromo.docs[0] as { id: number } | undefined
+    const doc = byPromo.docs[0] as DiscountSyncDoc | undefined
     if (doc) return doc
   }
   if (params.stripeCouponId) {
@@ -121,9 +218,9 @@ async function findDiscountDocByStripeIds(
       limit: 1,
       depth: 0,
       overrideAccess: true,
-      select: { id: true } as any,
+      select: discountSyncSelect as any,
     })
-    const doc = byCoupon.docs[0] as { id: number } | undefined
+    const doc = byCoupon.docs[0] as DiscountSyncDoc | undefined
     if (doc) return doc
   }
   return null
@@ -133,7 +230,7 @@ async function findDiscountDocByCode(
   payload: Payload,
   tenantId: number,
   code: string,
-): Promise<{ id: number } | null> {
+): Promise<DiscountSyncDoc | null> {
   const normalized = normalizeDiscountCode(code)
   if (!normalized) return null
   const result = await payload.find({
@@ -144,11 +241,11 @@ async function findDiscountDocByCode(
     limit: 0,
     depth: 0,
     overrideAccess: true,
-    select: { id: true, code: true } as any,
+    select: discountSyncSelect as any,
   })
   const doc = result.docs.find(
     (row) => normalizeDiscountCode(String((row as { code?: string | null }).code ?? '')) === normalized,
-  ) as { id: number } | undefined
+  ) as DiscountSyncDoc | undefined
   return doc ?? null
 }
 
@@ -212,10 +309,12 @@ export async function syncStripePromotionCodeToPayload(params: {
     })) ?? (await findDiscountDocByCode(payload, tenantId, code))
 
   if (existing) {
+    const patch = buildDiscountCodeSyncPatch(existing, baseData)
+    if (!patch) return
     await payload.update({
       collection: 'discount-codes',
       id: existing.id,
-      data: baseData,
+      data: patch,
       context: ctx,
       overrideAccess: true,
     })
@@ -252,18 +351,20 @@ export async function archiveDiscountByStripeCouponId(params: {
     limit: 50,
     depth: 0,
     overrideAccess: true,
-    select: { id: true } as any,
+    select: discountSyncSelect as any,
   })
   const ctx: SyncPayloadContext = {
     tenant: tenantId,
     stripeWebhookSync: true,
     skipStripeSync: true,
   }
-  for (const doc of result.docs as Array<{ id: number }>) {
+  for (const doc of result.docs as unknown as DiscountSyncDoc[]) {
+    const patch = buildDiscountCodeSyncPatch(doc, { status: 'archived' })
+    if (!patch) continue
     await payload.update({
       collection: 'discount-codes',
       id: doc.id,
-      data: { status: 'archived' },
+      data: patch,
       context: ctx,
       overrideAccess: true,
     })
@@ -291,7 +392,7 @@ export async function syncStripeCouponFieldsToExistingDocs(params: {
     limit: 100,
     depth: 0,
     overrideAccess: true,
-    select: { id: true } as any,
+    select: discountSyncSelect as any,
   })
 
   const ctx: SyncPayloadContext = {
@@ -308,11 +409,13 @@ export async function syncStripeCouponFieldsToExistingDocs(params: {
     ...(name != null ? { name } : {}),
   }
 
-  for (const doc of result.docs as Array<{ id: number }>) {
+  for (const doc of result.docs as unknown as DiscountSyncDoc[]) {
+    const patch = buildDiscountCodeSyncPatch(doc, data)
+    if (!patch) continue
     await payload.update({
       collection: 'discount-codes',
       id: doc.id,
-      data,
+      data: patch,
       context: ctx,
       overrideAccess: true,
     })

@@ -54,6 +54,7 @@ function PaymentForm({
   price,
   onPaymentRedirectStart,
   returnUrl,
+  loadingStartedAt,
 }: {
   priceComponent: React.ReactNode;
   price: number;
@@ -64,6 +65,8 @@ function PaymentForm({
   onPaymentRedirectStart?: () => void | (() => void);
   /** URL Stripe redirects to after payment. Defaults to /dashboard for backwards compatibility. */
   returnUrl?: string;
+  /** Shared across CardSkeleton remounts so progressive copy does not restart. */
+  loadingStartedAt: number;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -163,29 +166,43 @@ function PaymentForm({
   };
 
   return (
-    <form id="payment-form" onSubmit={handleSubmit} className="flex flex-col">
-      <PaymentElement
-        id="payment-element"
-        options={paymentElementOptions as StripePaymentElementOptions}
-        onReady={() => setElementReady(true)}
-      />
+    <form id="payment-form" onSubmit={handleSubmit} className="relative flex flex-col">
+      {/* Keep PaymentElement mounted (hidden) so Stripe can initialize on slow
+          connections; show a prominent pulsing skeleton until onReady. */}
+      {!elementReady && <CardSkeleton startedAt={loadingStartedAt} />}
+      <div
+        className={
+          elementReady
+            ? undefined
+            : "pointer-events-none absolute h-px w-px overflow-hidden opacity-0"
+        }
+        aria-hidden={!elementReady}
+      >
+        <PaymentElement
+          id="payment-element"
+          options={paymentElementOptions as StripePaymentElementOptions}
+          onReady={() => setElementReady(true)}
+        />
+      </div>
       <div className="flex justify-between items-center">
         {priceComponent}
-        <Button
-          disabled={isLoading || !stripe || !elements || !elementReady}
-          id="submit"
-          className="ml-auto"
-        >
-          <span id="button-text">
-            {isLoading ? (
-              <div className="spinner" id="spinner">
-                Submitting...
-              </div>
-            ) : (
-              "Pay now"
-            )}
-          </span>
-        </Button>
+        {elementReady ? (
+          <Button
+            disabled={isLoading || !stripe || !elements}
+            id="submit"
+            className="ml-auto"
+          >
+            <span id="button-text">
+              {isLoading ? (
+                <div className="spinner" id="spinner">
+                  Submitting...
+                </div>
+              ) : (
+                "Pay now"
+              )}
+            </span>
+          </Button>
+        ) : null}
       </div>
       {/* Show any error or success messages */}
       {message && <div id="payment-message">{message}</div>}
@@ -235,6 +252,9 @@ export default function CheckoutForm({
   const [isZeroAmountBooking, setIsZeroAmountBooking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Stable across the PI-fetch skeleton → Elements skeleton remount so progressive
+  // status copy does not restart when clientSecret arrives on slow connections.
+  const [loadingStartedAt, setLoadingStartedAt] = useState(() => Date.now());
   const paymentIntentRequestIdRef = useRef(0);
 
   const metadataKey = useMemo(() => {
@@ -293,6 +313,7 @@ export default function CheckoutForm({
 
         if (controller.signal.aborted) return;
         setIsLoading(true);
+        setLoadingStartedAt(Date.now());
         setError(null);
         setClientSecret(null);
         setStripeAccountId(null);
@@ -485,7 +506,7 @@ export default function CheckoutForm({
     return (
       <div>
         {priceComponent}
-        <CardSkeleton />
+        <CardSkeleton startedAt={loadingStartedAt} />
       </div>
     );
   }
@@ -514,13 +535,14 @@ export default function CheckoutForm({
     <Elements
       key={`${stripeAccountId ?? "platform"}:${clientSecret}`}
       stripe={stripe}
-      options={{ appearance, clientSecret }}
+      options={{ appearance, clientSecret, loader: "always" }}
     >
       <PaymentForm
         priceComponent={priceComponent}
         price={price}
         onPaymentRedirectStart={onPaymentRedirectStart}
         returnUrl={returnUrl}
+        loadingStartedAt={loadingStartedAt}
       />
     </Elements>
   );
