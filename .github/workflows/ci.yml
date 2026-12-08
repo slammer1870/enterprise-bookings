@@ -395,14 +395,19 @@ jobs:
           turbo-token: ${{ secrets.TURBO_TOKEN }}
           turbo-team: ${{ vars.TURBO_TEAM }}
 
-      - name: Cache Playwright browsers
+      - name: Read Playwright version
+        id: playwright-version
+        run: |
+          version=$(node -p "require('playwright/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        working-directory: apps/atnd-me
+
+      - name: Cache Chromium headless shell
         id: playwright-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu2404-playwright-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-ubuntu2404-playwright-
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu2404-playwright-shell-${{ steps.playwright-version.outputs.version }}
 
       - name: Download Next.js build artifact
         uses: actions/download-artifact@v4
@@ -448,25 +453,16 @@ jobs:
           docker exec "$container" psql -U postgres -d e2e_atnd_me -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) FROM tenants;"
 
       - name: Install Playwright OS dependencies
-        run: pnpm exec playwright install-deps
+        run: pnpm exec playwright install-deps chromium
         working-directory: apps/atnd-me
 
-      - name: Install Playwright browsers
+      - name: Install Chromium headless shell
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install
+        run: pnpm exec playwright install --only-shell chromium
         working-directory: apps/atnd-me
 
       - name: Run E2E tests shard ${{ matrix.shard }}/4 (Turbo)
         run: pnpm ci:atnd-me:e2e
-
-      - name: Upload Playwright report
-        uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: playwright-report-atnd-me-${{ matrix.shard }}
-          path: apps/atnd-me/playwright-report/
-          retention-days: 30
-          if-no-files-found: ignore
 
       - name: Upload test results
         uses: actions/upload-artifact@v4

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { e2eExpectTimeout, isE2EFast } from './timeouts'
+import { e2eExpectTimeout } from './timeouts'
 import { getPayloadInstance } from './data-helpers'
 
 function calendarDay(date: Date): Date {
@@ -27,14 +27,12 @@ export async function advanceScheduleToDate(page: Page, targetDate: Date): Promi
   const fromDate = initialLabel ? new Date(initialLabel) : new Date()
   const stepsNeeded = Math.abs(daysBetween(fromDate, targetDate))
   const maxSteps = Math.min(Math.max(stepsNeeded + 3, 10), 45)
-  const clickPauseMs = isE2EFast ? 100 : 200
-
   for (let i = 0; i < maxSteps; i += 1) {
-    const currentLabel = (await dateLabel.textContent())?.trim()
+    const currentLabel = (await dateLabel.innerText()).trim()
     if (currentLabel === targetLabel) return
 
     await nextDayButton.click({ force: true })
-    await page.waitForTimeout(clickPauseMs)
+    await expect(dateLabel).not.toHaveText(currentLabel, { timeout: e2eExpectTimeout(10000) })
   }
 
   await expect(dateLabel).toHaveText(targetLabel, { timeout: e2eExpectTimeout(15000) })

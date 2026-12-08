@@ -11,9 +11,10 @@ export async function saveObjectAndWaitForNavigation(
     apiPath: string
     expectedUrlPattern: RegExp
     collectionName: string
+    documentId?: number | string
   },
 ): Promise<void> {
-  const { apiPath, expectedUrlPattern, collectionName } = options
+  const { apiPath, expectedUrlPattern, collectionName, documentId } = options
   const saveButton = page.getByRole('button', { name: 'Save' })
 
   await saveButton.waitFor({ state: 'visible', timeout: 30000 })
@@ -22,14 +23,13 @@ export async function saveObjectAndWaitForNavigation(
     .catch(() => page.waitForTimeout(1000))
 
   const navigationTimeout = process.env.CI ? 120000 : 60000
+  const method = documentId == null ? 'POST' : 'PATCH'
+  const responsePath = documentId == null ? apiPath : `${apiPath}/${encodeURIComponent(documentId)}`
 
   const responsePromise = page
     .waitForResponse(
-      (response: any) => {
-        const url = response.url()
-        const method = response.request().method()
-        return method === 'POST' && url.includes(apiPath) && !url.includes(`${apiPath}/`)
-      },
+      (response) =>
+        response.request().method() === method && new URL(response.url()).pathname === responsePath,
       { timeout: navigationTimeout },
     )
     .catch(() => null)

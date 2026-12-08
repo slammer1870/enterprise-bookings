@@ -130,7 +130,7 @@ test.describe('Timeslot form entered from another time zone', () => {
     await expect(page.locator('#field-startTime').getByRole('textbox')).toHaveValue('4:00 PM')
     await expect(page.locator('#field-endTime').getByRole('textbox')).toHaveValue('5:00 PM')
 
-    await saveTimeslot(page)
+    await saveTimeslot(page, timeslot.id)
     await waitForTenantDateTimeInputs(page)
 
     const saved = await payload.findByID({
