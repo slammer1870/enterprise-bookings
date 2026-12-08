@@ -77,7 +77,7 @@ export const BruHeroBlock: React.FC<{
               <h2 className="mb-2 text-3xl font-medium uppercase leading-snug">{subtitle}</h2>
               <h3 className="mb-8 text-xl text-gray-700">{description}</h3>
             </div>
-            <div className="flex w-full flex-col gap-4 sm:flex-row">
+            <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap">
               {(links || []).map(({ link }, index) => {
                 if (!link) return null
                 const appearance = link.appearance || (index === 0 ? 'default' : 'secondary')
@@ -87,7 +87,7 @@ export const BruHeroBlock: React.FC<{
                     {...link}
                     appearance={appearance}
                     size="lg"
-                    className="w-full font-medium sm:flex-1"
+                    className="w-full font-medium sm:min-w-[12rem] sm:flex-1"
                     backgroundColor={
                       link.backgroundColor ?? (index === 0 ? '#FECE7E' : undefined)
                     }

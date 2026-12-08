@@ -44,11 +44,10 @@ export const BruHero: Block = {
     linkGroup({
       appearances: ['default', 'outline', 'secondary'],
       overrides: {
-        maxRows: 2,
         label: 'Buttons',
         admin: {
           initCollapsed: false,
-          description: 'Primary and optional secondary CTA buttons.',
+          description: 'CTA buttons shown in the hero. Add as many as you need.',
         },
       },
     }),
