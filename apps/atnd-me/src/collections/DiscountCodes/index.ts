@@ -463,14 +463,14 @@ export const DiscountCodes: CollectionConfig = {
             ...(doc.maxRedemptions != null && { max_redemptions: Number(doc.maxRedemptions) }),
             ...(redeemBy != null && { redeem_by: redeemBy }),
           })
-          await req.payload.update({
+          // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+          return await req.payload.update({
             collection: 'discount-codes',
             id: doc.id,
             data: { stripeCouponId: couponId, stripePromotionCodeId: promotionCodeId },
             context: { skipStripeSync: true },
             req,
           })
-          return
         }
 
         if (operation === 'update' && doc.status === 'archived' && previousDoc?.status !== 'archived') {

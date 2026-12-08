@@ -74,7 +74,8 @@ export const classPassTypeAfterChangeSyncToStripe: CollectionAfterChangeHook = a
         oneTime: { unit_amount: priceCents, currency: 'eur' },
       },
     })
-    await req.payload.update({
+    // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+    const updated = await req.payload.update({
       collection: 'class-pass-types',
       id: doc.id,
       data: {
@@ -87,7 +88,7 @@ export const classPassTypeAfterChangeSyncToStripe: CollectionAfterChangeHook = a
     if (data.status === 'inactive') {
       await archiveTenantProduct(tenantLike, productId)
     }
-    return
+    return updated
   }
 
   const stripeProductId =
@@ -114,7 +115,8 @@ export const classPassTypeAfterChangeSyncToStripe: CollectionAfterChangeHook = a
         unit_amount: priceCents,
         currency: 'eur',
       })
-      await req.payload.update({
+      // Return nested update so admin form gets the latest updatedAt (avoids "Document modified").
+      return await req.payload.update({
         collection: 'class-pass-types',
         id: doc.id,
         data: { priceJSON: JSON.stringify({ id: priceId }) },

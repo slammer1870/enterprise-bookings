@@ -37,6 +37,66 @@ function normalizePriceFields(price: Stripe.Price | null): {
   }
 }
 
+/** Extract Stripe price id from stored priceJSON (`{ id }` or full Price object). */
+export function getPriceIdFromPriceJSON(priceJSON: unknown): string | null {
+  if (typeof priceJSON !== 'string' || !priceJSON.trim()) return null
+  try {
+    const parsed = JSON.parse(priceJSON) as { id?: unknown }
+    return typeof parsed?.id === 'string' ? parsed.id : null
+  } catch {
+    return null
+  }
+}
+
+function sameNumber(a: unknown, b: unknown): boolean {
+  const left = typeof a === 'number' ? a : null
+  const right = typeof b === 'number' ? b : null
+  return left === right
+}
+
+/**
+ * Build a minimal patch for webhook → Payload sync.
+ * Skip no-op writes so `updatedAt` is not bumped (avoids admin "Document modified" toast).
+ */
+export function buildLinkedProductSyncPatch(
+  existing: Record<string, unknown>,
+  data: Record<string, unknown>,
+): Record<string, unknown> | null {
+  const patch: Record<string, unknown> = {}
+
+  if (existing.name !== data.name) patch.name = data.name
+  if (existing.status !== data.status) patch.status = data.status
+  if (existing.stripeProductId !== data.stripeProductId) patch.stripeProductId = data.stripeProductId
+
+  const existingPrice = (existing.priceInformation ?? {}) as Record<string, unknown>
+  const nextPrice = (data.priceInformation ?? {}) as Record<string, unknown>
+  const pricePatch: Record<string, unknown> = {}
+
+  if (!sameNumber(existingPrice.price, nextPrice.price) && 'price' in nextPrice) {
+    pricePatch.price = nextPrice.price
+  }
+  if (existingPrice.interval !== nextPrice.interval && 'interval' in nextPrice) {
+    pricePatch.interval = nextPrice.interval
+  }
+  if (!sameNumber(existingPrice.intervalCount, nextPrice.intervalCount) && 'intervalCount' in nextPrice) {
+    pricePatch.intervalCount = nextPrice.intervalCount
+  }
+  if (Object.keys(pricePatch).length > 0) {
+    patch.priceInformation = { ...existingPrice, ...pricePatch }
+  }
+
+  const existingPriceId = getPriceIdFromPriceJSON(existing.priceJSON)
+  const nextPriceId = getPriceIdFromPriceJSON(data.priceJSON)
+  // Only rewrite priceJSON when the Stripe price id changed (expanded objects churn otherwise).
+  if (nextPriceId) {
+    if (existingPriceId !== nextPriceId) patch.priceJSON = data.priceJSON
+  } else if ((data.priceJSON ?? null) !== (existing.priceJSON ?? null)) {
+    patch.priceJSON = data.priceJSON
+  }
+
+  return Object.keys(patch).length > 0 ? patch : null
+}
+
 async function updateLinkedDocsForCollection({
   payload,
   collection,
@@ -61,14 +121,24 @@ async function updateLinkedDocsForCollection({
     limit: 100,
     depth: 0,
     overrideAccess: true,
-    select: { id: true } as any,
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      stripeProductId: true,
+      priceJSON: true,
+      priceInformation: true,
+    } as any,
   })
 
-  for (const doc of result.docs as Array<{ id: number | string }>) {
+  for (const doc of result.docs as unknown as Array<Record<string, unknown> & { id: number | string }>) {
+    const patch = buildLinkedProductSyncPatch(doc, data)
+    if (!patch) continue
+
     await payload.update({
       collection,
       id: doc.id,
-      data,
+      data: patch,
       context: { tenant: tenantId, skipStripeSync: true },
       overrideAccess: true,
       select: { id: true } as any,
