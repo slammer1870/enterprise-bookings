@@ -89,3 +89,28 @@ export function pickedDateToTenantDate(picked: Date, tenantTimeZone: string): st
   )
   return new Date(atTenant.getTime()).toISOString()
 }
+
+/**
+ * Parse a `DD-MM-YYYY` create-form prefill (from the timeslot list Create New
+ * link) into a browser-local calendar Date for {@link pickedDateToTenantDate}.
+ */
+export function parsePrefillCalendarDay(value: string | null | undefined): Date | null {
+  if (!value) return null
+  const match = value.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/)
+  if (!match) return null
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const year = Number(match[3])
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return null
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null
+  const picked = new Date(year, month - 1, day)
+  if (
+    Number.isNaN(picked.getTime()) ||
+    picked.getFullYear() !== year ||
+    picked.getMonth() !== month - 1 ||
+    picked.getDate() !== day
+  ) {
+    return null
+  }
+  return picked
+}

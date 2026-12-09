@@ -1,10 +1,9 @@
 import React, { Suspense } from "react";
 
-import Link from "next/link";
-
 import { DatePicker } from "./date-picker";
+import { CreateTimeslotLink } from "./create-timeslot-link";
 
-import { Button, Gutter } from "@payloadcms/ui";
+import { Gutter } from "@payloadcms/ui";
 import { Toaster } from "sonner";
 
 import type { BasePayload } from "payload";
@@ -69,15 +68,10 @@ export const TimeslotAdmin = async (props: {
     <Gutter className="!pt-0">
       <div className="flex flex-row justify-start items-center mb-4 gap-3">
         <h1>Timeslots</h1>
-        <Link
-          href={{
-            pathname: `/admin/collections/${collectionSlug}/create`,
-          }}
-        >
-          <Button buttonStyle="pill" size="small" className="whitespace-nowrap">
-            Create New
-          </Button>
-        </Link>
+        <CreateTimeslotLink
+          collectionSlug={collectionSlug}
+          selectedDateISO={selectedDateISO}
+        />
         <span className="flex-1" />
         <div
           id="timeslots-bulk-bar-portal"
