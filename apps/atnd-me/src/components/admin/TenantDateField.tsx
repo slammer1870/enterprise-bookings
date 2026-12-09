@@ -6,7 +6,12 @@
  * an admin west of the tenant sees the previous day in the picker.
  *
  * A picked day is stored as midnight that day at the tenant, matching generation.
+ *
+ * On create, `?date=DD-MM-YYYY` (from the timeslot list "Create New" link) seeds
+ * this field to the day the admin was viewing on the list calendar.
  */
+import { useEffect, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   DatePicker,
   FieldDescription,
@@ -14,12 +19,17 @@ import {
   FieldLabel,
   ShimmerEffect,
   fieldBaseClass,
+  useDocumentInfo,
   useField,
 } from '@payloadcms/ui'
 import { mergeFieldStyles } from '@payloadcms/ui/shared'
 import type { ConditionalDateProps, DateFieldClientComponent } from 'payload'
 
-import { pickedDateToTenantDate, tenantDateToPickerDate } from '@/utilities/tenantTimePicker'
+import {
+  parsePrefillCalendarDay,
+  pickedDateToTenantDate,
+  tenantDateToPickerDate,
+} from '@/utilities/tenantTimePicker'
 
 import { useTenantTimeZone } from './useTenantTimeZone'
 
@@ -29,6 +39,10 @@ export const TenantDateField: DateFieldClientComponent = (props) => {
   const { field, path: pathFromProps, readOnly } = props
   const { admin, label, localized, required } = field
 
+  const { id } = useDocumentInfo()
+  const searchParams = useSearchParams()
+  const seededFromQuery = useRef(false)
+
   const { disabled, path, setValue, showError, value } = useField<string | null>({
     potentiallyStalePath: pathFromProps,
   })
@@ -36,6 +50,14 @@ export const TenantDateField: DateFieldClientComponent = (props) => {
   const tenantTimeZone = useTenantTimeZone()
   const timeZone = tenantTimeZone.state === 'ready' ? tenantTimeZone.timeZone : null
   const locked = Boolean(readOnly || disabled || !timeZone)
+
+  useEffect(() => {
+    if (seededFromQuery.current || id || !timeZone) return
+    const picked = parsePrefillCalendarDay(searchParams.get('date'))
+    if (!picked) return
+    seededFromQuery.current = true
+    setValue(pickedDateToTenantDate(picked, timeZone), true)
+  }, [id, timeZone, searchParams, setValue])
 
   const onChange = (picked: Date | null) => {
     if (locked || !timeZone) return

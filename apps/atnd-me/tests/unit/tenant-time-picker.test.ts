@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {
+  parsePrefillCalendarDay,
   pickedDateToTenantDate,
   pickedTimeToTenantTime,
   tenantDateToPickerDate,
@@ -115,5 +116,24 @@ describe('timeslot dates shown from another time zone', () => {
     expect(tenantDateToPickerDate(null, 'Europe/Dublin')).toBeNull()
     expect(tenantDateToPickerDate('', 'Europe/Dublin')).toBeNull()
     expect(tenantDateToPickerDate('not-a-date', 'Europe/Dublin')).toBeNull()
+  })
+})
+
+describe('parsePrefillCalendarDay', () => {
+  it('parses a DD-MM-YYYY create prefill into a local calendar date', () => {
+    browserIn('America/Los_Angeles')
+    const picked = parsePrefillCalendarDay('20-12-2026')
+    expect(picked && [picked.getFullYear(), picked.getMonth(), picked.getDate()]).toEqual([
+      2026, 11, 20,
+    ])
+  })
+
+  it('rejects empty, malformed, or impossible days', () => {
+    expect(parsePrefillCalendarDay(null)).toBeNull()
+    expect(parsePrefillCalendarDay('')).toBeNull()
+    expect(parsePrefillCalendarDay('2026-12-20')).toBeNull()
+    expect(parsePrefillCalendarDay('20-12-2026T00:00:00.000Z')).toBeNull()
+    expect(parsePrefillCalendarDay('01-13-2026')).toBeNull()
+    expect(parsePrefillCalendarDay('31-02-2026')).toBeNull()
   })
 })
