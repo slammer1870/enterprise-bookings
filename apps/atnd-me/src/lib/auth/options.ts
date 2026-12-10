@@ -302,15 +302,14 @@ const customSessionPlugin = customSession(async ({ user, session }: {
   let tenantsOverride: ReturnType<typeof sanitizeTenantMemberships> = undefined
   try {
     const { getPayload } = await import('@/lib/payload')
+    const { loadUserDocForTenantMembership } = await import('@/access/tenant-scoped')
     const payload = await getPayload()
-    const full = await payload.findByID({
-      collection: 'users',
-      id: Number(user.id),
-      depth: 0,
-      overrideAccess: true,
-      select: { tenants: true } as Record<string, boolean>,
-    })
-    tenantsOverride = sanitizeTenantMemberships((full as unknown as Record<string, unknown>)?.tenants)
+    // Full doc (no `select`) — Payload/Drizzle may omit array-join fields like
+    // `tenants[].roles` when select is used; empty roles break isTenantAdmin(session).
+    const full = await loadUserDocForTenantMembership(payload, Number(user.id))
+    tenantsOverride = sanitizeTenantMemberships(
+      (full as unknown as Record<string, unknown> | null)?.tenants,
+    )
   } catch {
     // Fall through — portal user still gets a sanitized session without tenants.
   }

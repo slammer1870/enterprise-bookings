@@ -250,6 +250,233 @@ describe('admin timeslot delete', () => {
   )
 
   it(
+    'Emily-shaped session (global admin + tenants roles user/admin) hard-deletes null-branch',
+    async () => {
+      const ts = Date.now()
+      const emily = (await payload.create({
+        collection: 'users',
+        data: {
+          name: 'Emily-shaped delete admin',
+          email: `emily-shape-${ts}@test.com`,
+          password: 'test',
+          role: ['admin'],
+          emailVerified: true,
+          tenants: [{ tenant: tenant.id, roles: ['user', 'admin'] }],
+        },
+        draft: false,
+        overrideAccess: true,
+      } as Parameters<typeof payload.create>[0])) as User
+
+      const fields = defaultTimeslotFields(21)
+      const slot = await payload.create({
+        collection: 'timeslots',
+        data: {
+          ...fields,
+          tenant: tenant.id,
+          eventType: eventTypeId,
+          location: 'Mat 2',
+        },
+        overrideAccess: true,
+      })
+
+      const req = {
+        ...payload,
+        user: emily,
+        context: { tenant: tenant.id },
+      } as Parameters<typeof payload.delete>[0]['req']
+
+      const deleted = await payload.delete({
+        collection: 'timeslots',
+        id: slot.id,
+        req,
+        overrideAccess: false,
+      })
+      expect(deleted?.id).toBe(slot.id)
+
+      const stillThere = await payload
+        .findByID({
+          collection: 'timeslots',
+          id: slot.id,
+          overrideAccess: true,
+        })
+        .catch(() => null)
+      expect(stillThere).toBeNull()
+
+      await payload.delete({
+        collection: 'users',
+        id: emily.id,
+        overrideAccess: true,
+      })
+    },
+    TEST_TIMEOUT,
+  )
+
+  it(
+    'shallow session with empty tenants[].roles still hard-deletes when DB membership is admin',
+    async () => {
+      // Mimics customSession select:{tenants:true} quirk: membership row present, roles [].
+      const ts = Date.now()
+      const classicAdmin = (await payload.create({
+        collection: 'users',
+        data: {
+          name: 'Classic tenant admin empty-session-roles',
+          email: `classic-empty-roles-${ts}@test.com`,
+          password: 'test',
+          role: ['user'],
+          emailVerified: true,
+          tenants: [{ tenant: tenant.id, roles: ['admin'] }],
+        },
+        draft: false,
+        overrideAccess: true,
+      } as Parameters<typeof payload.create>[0])) as User
+
+      const fields = defaultTimeslotFields(22)
+      const slot = await payload.create({
+        collection: 'timeslots',
+        data: {
+          ...fields,
+          tenant: tenant.id,
+          eventType: eventTypeId,
+          location: 'Mat 2',
+        },
+        overrideAccess: true,
+      })
+
+      const shallowSessionUser = {
+        id: classicAdmin.id,
+        email: classicAdmin.email,
+        role: ['user'],
+        tenants: [{ tenant: tenant.id, roles: [] as string[] }],
+      }
+
+      const req = {
+        ...payload,
+        user: shallowSessionUser,
+        context: { tenant: tenant.id },
+      } as Parameters<typeof payload.delete>[0]['req']
+
+      const deleted = await payload.delete({
+        collection: 'timeslots',
+        id: slot.id,
+        req,
+        overrideAccess: false,
+      })
+      expect(deleted?.id).toBe(slot.id)
+
+      const stillThere = await payload
+        .findByID({
+          collection: 'timeslots',
+          id: slot.id,
+          overrideAccess: true,
+        })
+        .catch(() => null)
+      expect(stillThere).toBeNull()
+
+      await payload.delete({
+        collection: 'users',
+        id: classicAdmin.id,
+        overrideAccess: true,
+      })
+    },
+    TEST_TIMEOUT,
+  )
+
+  it(
+    'Emily-shaped user with Better Auth { value: role } objects can hard-delete null-branch',
+    async () => {
+      // payload-auth / hasMany select can surface roles as `{ value: 'admin' }` on req.user.
+      // checkRole / isTenantAdmin historically only accepted plain strings → Forbidden despite
+      // Emily literally having admin in the DB.
+      const ts = Date.now()
+      const emily = (await payload.create({
+        collection: 'users',
+        data: {
+          name: 'Emily value-object roles',
+          email: `emily-value-roles-${ts}@test.com`,
+          password: 'test',
+          role: ['admin'],
+          emailVerified: true,
+          tenants: [{ tenant: tenant.id, roles: ['user', 'admin'] }],
+        },
+        draft: false,
+        overrideAccess: true,
+      } as Parameters<typeof payload.create>[0])) as User
+
+      const fields = defaultTimeslotFields(23)
+      const slot = await payload.create({
+        collection: 'timeslots',
+        data: {
+          ...fields,
+          tenant: tenant.id,
+          eventType: eventTypeId,
+          location: 'Mat 2',
+        },
+        overrideAccess: true,
+      })
+
+      const valueObjectSessionUser = {
+        id: emily.id,
+        email: emily.email,
+        role: [{ value: 'admin' }],
+        tenants: [
+          {
+            tenant: tenant.id,
+            roles: [{ value: 'user' }, { value: 'admin' }],
+          },
+        ],
+      }
+
+      const req = {
+        ...payload,
+        user: valueObjectSessionUser,
+        context: { tenant: tenant.id },
+      } as Parameters<typeof payload.delete>[0]['req']
+
+      const deleted = await payload.delete({
+        collection: 'timeslots',
+        id: slot.id,
+        req,
+        overrideAccess: false,
+      })
+      expect(deleted?.id).toBe(slot.id)
+
+      const stillThere = await payload
+        .findByID({
+          collection: 'timeslots',
+          id: slot.id,
+          overrideAccess: true,
+        })
+        .catch(() => null)
+      expect(stillThere).toBeNull()
+
+      await payload.delete({
+        collection: 'users',
+        id: emily.id,
+        overrideAccess: true,
+      })
+    },
+    TEST_TIMEOUT,
+  )
+
+  it(
+    'select:{tenants:true} must still return nested tenants[].roles (customSession footgun)',
+    async () => {
+      const withSelect = await payload.findByID({
+        collection: 'users',
+        id: tenantAdmin.id,
+        depth: 0,
+        overrideAccess: true,
+        select: { tenants: true } as Record<string, boolean>,
+      })
+      const tenants = (withSelect as { tenants?: Array<{ roles?: unknown }> }).tenants
+      expect(Array.isArray(tenants) && tenants.length > 0).toBe(true)
+      const roles = tenants![0]?.roles
+      expect(Array.isArray(roles) && roles.includes('admin')).toBe(true)
+    },
+    TEST_TIMEOUT,
+  )
+
+  it(
     'scheduler generation recreates a hard-deleted template timeslot',
     async () => {
       const slot = await payload.findByID({

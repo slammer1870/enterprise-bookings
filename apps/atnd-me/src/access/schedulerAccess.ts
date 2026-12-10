@@ -138,6 +138,18 @@ export const schedulerUpdateAccess: Access = async (args) => {
     return { tenant: { in: tenantIds } }
   }
 
+  // Shallow sessions may carry tenants[] with empty roles; hydrate before denying.
+  const uid = toUserId(user)
+  if (uid != null) {
+    const full = await loadUserDocForTenantMembership(payload, uid)
+    if (
+      full &&
+      (checkRole(['admin', 'staff'], full as SharedUser) || isTenantAdmin(full))
+    ) {
+      return { tenant: { in: tenantIds } }
+    }
+  }
+
   return false
 }
 

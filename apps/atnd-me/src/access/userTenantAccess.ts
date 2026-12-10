@@ -34,6 +34,15 @@ function appendBookingUserOrClauses(
  * Global `role` is only for platform `super-admin` (plus a derived JWT cache via
  * `deriveRoleFromTenants` — never treat that cache as the source of truth here).
  */
+function coerceMembershipRoleName(entry: unknown): string | null {
+  if (typeof entry === 'string' && entry) return entry
+  if (entry && typeof entry === 'object' && 'value' in entry) {
+    const v = (entry as { value: unknown }).value
+    if (typeof v === 'string' && v) return v
+  }
+  return null
+}
+
 function tenantMembershipRoles(u: unknown): string[] {
   if (!u || typeof u !== 'object') return []
   const tenants = (u as { tenants?: unknown }).tenants
@@ -44,7 +53,8 @@ function tenantMembershipRoles(u: unknown): string[] {
     const roles = (entry as { roles?: unknown }).roles
     if (!Array.isArray(roles)) continue
     for (const r of roles) {
-      if (typeof r === 'string' && r) out.push(r)
+      const name = coerceMembershipRoleName(r)
+      if (name) out.push(name)
     }
   }
   return out
