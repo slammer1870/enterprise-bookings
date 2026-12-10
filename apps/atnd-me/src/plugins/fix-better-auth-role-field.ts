@@ -27,9 +27,26 @@ export const fixBetterAuthRoleField = (): Plugin => (incomingConfig: Config): Co
         // exclusively via tenants[n].roles. (Hooks enforce the same for API/local edge cases.)
         create: ({ req }: { req: PayloadRequest }) =>
           !req.user || isAdmin(req.user) || isTenantAdmin(req.user),
-        // Restricted to super-admin only — tenant admins and staff see roles via tenants[n].roles.
-        // This prevents leaking the global role field to tenant admins in API responses.
-        read: ({ req }: { req: PayloadRequest }) => isAdmin(req.user),
+        // Super-admins can read anyone's global role. Everyone else may only read their
+        // own — access control (timeslot delete, etc.) still needs `req.user.role` when
+        // Better Auth loads the session user. Cross-user role leakage stays blocked;
+        // tenant admins manage org roles via tenants[n].roles in the UI.
+        read: ({
+          req,
+          id,
+          doc,
+        }: {
+          req: PayloadRequest
+          id?: string | number
+          doc?: { id?: string | number }
+        }) => {
+          if (isAdmin(req.user)) return true
+          const uid = req.user?.id
+          if (uid == null) return false
+          const target = id ?? doc?.id
+          if (target == null) return false
+          return String(uid) === String(target)
+        },
         update: ({ req }: { req: PayloadRequest }) =>
           !req.user || isAdmin(req.user) || isTenantAdmin(req.user),
       }
