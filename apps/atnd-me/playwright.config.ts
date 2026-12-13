@@ -39,6 +39,7 @@ const truthyEnv = (v: string | undefined) =>
 
 /** When set (e.g. CI after `payload migrate:fresh`), webServer only starts the app — no second migrate in the same shell. */
 const skipWebserverMigrate = truthyEnv(process.env.PW_E2E_SKIP_WEBSERVER_MIGRATE)
+const shardFiles = process.env.PW_E2E_SHARD_FILES
 
 /**
  * Local dev: PW_E2E_FAST=1 tightens timeouts so failures surface sooner.
@@ -114,6 +115,9 @@ const sharedWebServerEnv = {
 
 export default defineConfig({
   testDir: './tests/e2e',
+  ...(shardFiles && {
+    testMatch: (JSON.parse(shardFiles) as string[]).map((pattern) => new RegExp(pattern)),
+  }),
   forbidOnly: !!process.env.CI,
   retries: fastE2E ? 0 : process.env.CI ? 1 : 0,
   maxFailures: resolveMaxFailures(),

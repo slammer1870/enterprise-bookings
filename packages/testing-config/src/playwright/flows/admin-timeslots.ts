@@ -157,11 +157,12 @@ export async function selectEventTypeInTimeslotForm(page: Page, className: strin
   await option.click()
 }
 
-export async function saveTimeslot(page: Page): Promise<void> {
+export async function saveTimeslot(page: Page, documentId?: number | string): Promise<void> {
   await saveObjectAndWaitForNavigation(page as any, {
     apiPath: '/api/timeslots',
     expectedUrlPattern: /\/admin\/collections\/timeslots\/\d+/,
     collectionName: 'timeslots',
+    documentId,
   })
 }
 
