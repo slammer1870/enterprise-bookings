@@ -22,7 +22,7 @@ function tenantBaseUrl(tenantSlug: string): string {
  * @param logicalOrigin - e.g. `http://slug.localhost:3000` or `http://tenant.example.127.0.0.1.nip.io:3000`
  * @param apiPath - path starting with `/`, e.g. `/api/users/login`
  */
-function resolveLoopbackTenantApiRequest(
+export function resolveLoopbackTenantApiRequest(
   logicalOrigin: string,
   apiPath: string
 ): { url: string; extraHeaders?: Record<string, string> } {

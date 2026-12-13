@@ -80,35 +80,17 @@ async function chooseTenantInCreateModal(page: Page, tenantName: string) {
   await expect(dialog).not.toBeVisible({ timeout: 15000 })
 }
 
-async function chooseLocationInCreateModal(page: Page) {
-  const select = page.locator('select#select-location-create').first()
-  await select.waitFor({ state: 'visible', timeout: 15000 }).catch(() => null)
-  if (!(await select.isVisible().catch(() => false))) return
-
-  const optionCount = await select.locator('option').count()
-  if (optionCount <= 1) return
-
-  await select.selectOption({ index: 1 })
-
-  const continueButton = page.getByRole('button', { name: /continue/i }).first()
-  await expect(continueButton).toBeEnabled({ timeout: 10000 })
-  await continueButton.click()
-  await page.waitForLoadState('load').catch(() => null)
-  await expect(select).not.toBeVisible({ timeout: 15000 })
-}
-
-async function prepareTenantAdminCreatePage(
+async function openEventTypeCreatePage(
   page: Page,
   tenant: { id: number; name: string; slug: string },
-  createUrl: string,
+  tenantOrigin: string,
 ) {
   await setPayloadTenantCookie(page, tenant.id, tenant.slug)
-  await page.goto(createUrl, {
+  await page.goto(`${tenantOrigin}/admin/collections/event-types/create`, {
     waitUntil: 'domcontentloaded',
     timeout: process.env.CI ? 120000 : 60000,
   })
   await chooseTenantInCreateModal(page, tenant.name)
-  await chooseLocationInCreateModal(page)
 }
 
 const EVENT_TYPE_DESCRIPTION =
@@ -269,10 +251,10 @@ test.describe('Tenant admin lesson creation appears on public schedule', () => {
       ])
     }
 
-    await prepareTenantAdminCreatePage(
+    await openEventTypeCreatePage(
       page,
       { id: tenant.id, name: tenant.name, slug: tenant.slug },
-      `${tenantOrigin}/admin/collections/event-types/create`,
+      tenantOrigin,
     )
     await fillEventTypeCreateForm(page, className)
     await saveEventTypeWithFormRetry(page, className)

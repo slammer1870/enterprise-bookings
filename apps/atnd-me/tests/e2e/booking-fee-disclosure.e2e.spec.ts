@@ -103,18 +103,16 @@ test.describe('Booking fee disclosure (step 2.7.2)', () => {
 
     // Warm-up tenant routing/session before hitting the booking page directly.
     await navigateToTenant(page, tenantSlug, '/')
-    await page.waitForLoadState('domcontentloaded').catch(() => null)
     if (await page.getByText(/tenant not found/i).isVisible().catch(() => false)) {
       throw new Error(
         `Tenant "${tenantSlug}" not found when loading tenant root. App and test must use the same DB (DATABASE_URI). Timeslot ${lesson.id}.`
       )
     }
-    await page.waitForURL((u) => u.pathname === '/home', { timeout: 10000 }).catch(() => null)
+    await expect(page).toHaveURL((url) => url.pathname === '/' || url.pathname === '/home')
 
     const bookingPath = `/bookings/${lesson.id}`
     const goToBooking = async () => {
       await navigateToTenant(page, tenantSlug, bookingPath)
-      await page.waitForLoadState('domcontentloaded').catch(() => null)
       return new URL(page.url()).pathname
     }
     let currentPath = await goToBooking()
@@ -128,7 +126,6 @@ test.describe('Booking fee disclosure (step 2.7.2)', () => {
         `Booking page redirected away. Timeslot ${lesson.id}, tenant ${tenantSlug}. Expected ${bookingPath}, got ${currentPath}. Check server logs for createBookingPage or getByIdForBooking.`
       )
     }
-    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => null)
 
     // Wait for booking page: either Payment Methods (success) or error (fail fast with clear message).
     const result = await Promise.race([
@@ -174,15 +171,6 @@ test.describe('Booking fee disclosure (step 2.7.2)', () => {
     await expect(page.getByTestId('total')).toHaveText('€11.00')
 
     // Verify total next to Pay button includes booking fee (not class price only)
-    // `payment-total` is rendered only after the fee breakdown query returns in the payment UI.
-    // Wait for that request in CI to avoid flakiness.
-    await page
-      .waitForResponse(
-        (resp) =>
-          resp.url().includes('/api/trpc/payments.getDropInFeeBreakdown') && resp.status() === 200,
-        { timeout: 15000 },
-      )
-      .catch(() => null)
     await expect(page.getByTestId('payment-total')).toHaveText('€11.00', { timeout: 15000 })
   })
 })
