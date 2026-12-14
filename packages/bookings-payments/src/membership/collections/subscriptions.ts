@@ -126,7 +126,9 @@ function getDefaultAdmin(config: MembershipBranchConfig): CollectionAdminOptions
     useAsTitle: "stripeSubscriptionId",
     // List search: nested paths on the `user` relationship (see Payload listSearchableFields docs).
     // Omit Stripe audit IDs (stripeCustomerId, stripeAccountId, stripeSubscriptionId) from search.
-    listSearchableFields: ["id", "user.email", "user.name", "status"],
+    // Do not include `status`: it is a Postgres enum and `ilike` is invalid on that type
+    // (letter search blanked the admin list page).
+    listSearchableFields: ["id", "user.email", "user.name"],
     components: {
       beforeListTable,
     },
