@@ -69,6 +69,8 @@ function copyPkg(name, resolver) {
   for (const destRoot of targets) {
     fs.mkdirSync(destRoot, { recursive: true })
     const dest = path.join(destRoot, name)
+    // Next 16 may have already traced a pnpm symlink here. Preserve it.
+    if (fs.existsSync(path.join(dest, 'package.json'))) continue
     fs.cpSync(src, dest, { recursive: true, dereference: true })
     console.log(`copied ${name} -> ${dest}`)
   }
@@ -99,6 +101,8 @@ const sharpPkg = path.join(
 if (!fs.existsSync(sharpPkg)) {
   throw new Error(`Expected sharp in standalone at ${sharpPkg}`)
 }
+const requireStandaloneApp = createRequire(path.join(standaloneRoot, 'apps/atnd-me/package.json'))
+requireStandaloneApp('require-in-the-middle')
 const requireStandaloneSharp = createRequire(sharpPkg)
 requireStandaloneSharp.resolve('detect-libc')
 // Load sharp itself so missing linuxmusl binaries fail the image build.
