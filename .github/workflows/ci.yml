@@ -22,7 +22,7 @@ env:
   # Int: 8 shards (~OOM-safe). E2E: 4 shards. Tune matrix + VITEST_SHARD/PLAYWRIGHT_SHARD together.
 
 jobs:
-  quality:
+  lint-and-types:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.plan.outputs.packages }}
@@ -58,12 +58,12 @@ jobs:
 
   package-tests:
     runs-on: ubuntu-latest
-    needs: quality
-    if: needs.quality.outputs.packages != '[]'
+    needs: lint-and-types
+    if: needs.lint-and-types.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.quality.outputs.packages) }}
+        package: ${{ fromJSON(needs.lint-and-types.outputs.packages) }}
     env:
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       NEXT_PUBLIC_SERVER_URL: ${{ github.server_url }}
@@ -154,7 +154,9 @@ jobs:
           retention-days: 1
 
   int-tests:
-    needs: atnd-me-db
+    needs: [atnd-me-db, lint-and-types, unit-tests, package-tests]
+    # The package matrix is intentionally skipped when Turbo has no tasks.
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -316,7 +318,8 @@ jobs:
           compression-level: 1
 
   e2e-tests:
-    needs: [e2e-build, atnd-me-db]
+    needs: [e2e-build, atnd-me-db, lint-and-types, unit-tests, package-tests]
+    if: ${{ !cancelled() && !failure() }}
     # Playwright 1.56 has no ubuntu26.04 browser builds (that starts in 1.61).
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -441,3 +444,22 @@ jobs:
           path: apps/atnd-me/test-results/
           retention-days: 30
           if-no-files-found: ignore
+
+  # Branch protection requires "quality" and only the first four browser shards.
+  # Check the whole matrix, even if an upstream failure skipped dependent jobs.
+  quality:
+    if: always()
+    needs: [lint-and-types, unit-tests, package-tests, atnd-me-db, e2e-build, int-tests, e2e-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            (.["lint-and-types"].outputs.packages == "[]") as $no_packages |
+            to_entries | all(.[];
+              .value.result == "success" or
+              ($no_packages and .key == "package-tests" and .value.result == "skipped")
+            )
+          ' <<< "$RESULTS"
