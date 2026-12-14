@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const appDir = fileURLToPath(new URL('../', import.meta.url))
@@ -47,6 +48,28 @@ function filePattern(file) {
   return '^' + file.split(/[/\\]/).map(escape).join(separator) + '$'
 }
 
+function discoverTests(baseArgs) {
+  // The CLI can exit successfully with incomplete piped stdout. Have the
+  // reporter finish writing a private file before we read the shard plan.
+  const dir = mkdtempSync(join(tmpdir(), 'atnd-playwright-'))
+  const report = join(dir, 'discovery.json')
+  try {
+    const list = spawnSync(process.execPath, [...baseArgs, '--list', '--reporter=json'], {
+      cwd: appDir,
+      env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: report },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+      maxBuffer: 16 * 1024 * 1024,
+    })
+    if (list.error) throw list.error
+    if (list.status !== 0) throw new Error('Playwright test discovery failed:\n' + list.stdout)
+
+    return JSON.parse(readFileSync(report, 'utf8'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 function run(args, shardName) {
   const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(shardName)
   const index = Number(match?.[1])
@@ -59,16 +82,7 @@ function run(args, shardName) {
   const baseArgs = [cli, 'test', '--config', config]
   const env = { ...process.env }
   if (shardCount > 1) {
-    const list = spawnSync(process.execPath, [...baseArgs, '--list', '--reporter=json'], {
-      cwd: appDir,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'inherit'],
-      maxBuffer: 16 * 1024 * 1024,
-    })
-    if (list.error) throw list.error
-    if (list.status !== 0) throw new Error('Playwright test discovery failed:\n' + list.stdout)
-
-    const { config: { rootDir }, suites } = JSON.parse(list.stdout)
+    const { config: { rootDir }, suites } = discoverTests(baseArgs)
     // Per-file averages from three CI runs, updated when a slow wait is removed.
     const durations = JSON.parse(
       readFileSync(new URL('./playwright-shard-durations.json', import.meta.url), 'utf8'),
