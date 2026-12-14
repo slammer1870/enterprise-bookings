@@ -6,7 +6,7 @@
  * Uses class-option edit page (RequireStripeConnectField) so we don't depend on admin header slot.
  */
 import { test, expect } from './helpers/fixtures'
-import { BASE_URL, loginAsTenantAdmin, resolveLoopbackTenantApiRequest } from './helpers/auth-helpers'
+import { loginAsTenantAdmin, resolveLoopbackTenantApiRequest } from './helpers/auth-helpers'
 import { createTestEventType } from './helpers/data-helpers'
 import { openEventTypePaymentMethods, setStripeConnectAccount } from './helpers/stripe-connect-helpers'
 
@@ -33,20 +33,22 @@ test.describe('Stripe Connect onboarding (tenant-admin)', () => {
     const connectLink = gatedSection.getByRole('link', { name: /connect stripe/i })
     await expect(connectLink).toBeVisible({ timeout: 10000 })
 
-    const href = await connectLink.getAttribute('href')
-    expect(href).toBeDefined()
-    expect(href).toMatch(/\/api\/stripe\/connect\/authorize/)
-    expect(href).toMatch(/tenantSlug=|tenant-slug/)
+    // Check the browser's destination before loopback routing can mask a wrong origin.
+    const href = await connectLink.evaluate((link: HTMLAnchorElement) => link.href)
+    const target = new URL(href)
+    expect(target.origin).toBe(new URL(page.url()).origin)
+    expect(target.pathname).toBe('/api/stripe/connect/authorize')
+    expect(target.searchParams.get('tenantSlug')).toBe(tenant.slug)
 
-    const target = new URL(href!, BASE_URL)
     const { url, extraHeaders } = resolveLoopbackTenantApiRequest(
       target.origin,
       target.pathname + target.search,
     )
     const response = await page.request.get(url, { maxRedirects: 0, headers: extraHeaders })
     expect(response.status()).toBe(302)
-    const location = response.headers()['location'] ?? ''
-    expect(location).toMatch(/connect\.stripe\.com|stripe\.com/)
+    const location = new URL(response.headers()['location'] ?? '')
+    expect(location.origin).toBe('https://connect.stripe.com')
+    expect(location.pathname).toBe('/oauth/authorize')
   })
 
   test('when connected, UI shows "Stripe connected" and hides Connect CTA', async ({

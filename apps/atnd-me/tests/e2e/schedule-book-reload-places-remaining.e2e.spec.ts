@@ -105,6 +105,7 @@ async function countActiveHolds(
  * and the follow-up release-hold is held until the caller flushes it.
  */
 async function holdReloadRelease(page: Page) {
+  const bookingOrigin = new URL(page.url()).origin
   const releasers: Array<() => void> = []
   let asyncStarted = 0
   let asyncFinished = 0
@@ -140,6 +141,7 @@ async function holdReloadRelease(page: Page) {
     // Keep the tenant host and session cookies when connecting over loopback.
     const request = route.request()
     const target = new URL(request.url())
+    expect(target.origin).toBe(bookingOrigin)
     const { url, extraHeaders } = resolveLoopbackTenantApiRequest(
       target.origin,
       target.pathname + target.search,
