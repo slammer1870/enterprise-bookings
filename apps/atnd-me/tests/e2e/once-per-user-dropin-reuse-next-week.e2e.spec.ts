@@ -6,6 +6,7 @@
  * 2. Customer opens the same event type next week.
  * 3. Drop-in must not be offered again, and create-payment-intent must reject reuse.
  */
+import { uniqueClassName } from '@repo/testing-config/src/playwright'
 import { test, expect } from './helpers/fixtures'
 import { loginAsRegularUserViaApi } from './helpers/auth-helpers'
 import { navigateToTenant } from './helpers/subdomain-helpers'
@@ -183,10 +184,11 @@ test.describe('Once-per-user drop-in reuse next week', () => {
       overrideAccess: true,
     })) as { id: number }
 
-    // Drop-in only — no membership/class-pass fallback.
+    // createTestEventType reuses names. Keep both weeks on a single class
+    // without inheriting the membership plan created by the other drop-in test.
     const classOption = await createTestEventType(
       tenantId,
-      'Once Per User Drop-in Class',
+      uniqueClassName('Once Per User Drop-in Only'),
       5,
       undefined,
       workerIndex,
