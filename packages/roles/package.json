@@ -7,7 +7,7 @@
     "@payloadcms/richtext-lexical": "*",
     "monaco-editor": "^0.52.2",
     "payload": "*",
-    "sharp": "0.33.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

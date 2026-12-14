@@ -52,9 +52,11 @@ const path = require('path')
 const { createRequire } = require('module')
 
 const requireFromApp = createRequire('/app/apps/atnd-me/package.json')
-const sharpPkgJson = requireFromApp.resolve('sharp/package.json')
-const requireFromSharp = createRequire(sharpPkgJson)
-const sharpStoreNm = path.dirname(path.dirname(sharpPkgJson)) // .../sharp@x/node_modules
+// Sharp 0.35 no longer exports its package.json. Follow pnpm's app link
+// to resolve the native packages beside this exact installation.
+const sharpDir = fs.realpathSync('/app/apps/atnd-me/node_modules/sharp')
+const requireFromSharp = createRequire(path.join(sharpDir, 'package.json'))
+const sharpStoreNm = path.dirname(sharpDir)
 const standaloneRoot = '/app/apps/atnd-me/.next/standalone'
 const targets = [
   path.join(standaloneRoot, 'node_modules'),

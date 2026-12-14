@@ -1,0 +1,29 @@
+diff --git a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
+--- a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
++++ b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
+@@ -39,10 +39,10 @@
+     if (betterAuthOptions.emailAndPassword?.enabled && !pluginOptions.disableDefaultPayloadAuth) {
+         betterAuthOptions.emailAndPassword.password = {
+-            ...betterAuthOptions.emailAndPassword.password || {},
+             verify: ({ hash, password })=>verifyPassword({
+                     hash,
+                     password
+                 }),
+-            hash: (password)=>hashPassword(password)
++            hash: (password)=>hashPassword(password),
++            ...betterAuthOptions.emailAndPassword.password || {}
+         };
+     }
+diff --git a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
+--- a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
++++ b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
+@@ -23,5 +23,8 @@
+             return doc;
+         }
+-        const [salt, hash] = account.password.split(":");
++        const separator = account.password.indexOf(":");
++        if (separator <= 0) return doc;
++        const salt = account.password.slice(0, separator);
++        const hash = account.password.slice(separator + 1);
+         if (!salt || !hash) {
+             return doc;

@@ -142,7 +142,10 @@ async function namedHostnamesForTrustedOrigins(): Promise<string[]> {
   }
 }
 
-async function trustedOriginsFromRequest(request: Request): Promise<string[]> {
+async function trustedOriginsFromRequest(request?: Request): Promise<string[]> {
+  // Better Auth also calls this during startup, before Payload can resolve tenants.
+  if (!request) return getTrustedOriginsWithCustomDomains(getExtraTrustedOriginHosts())
+
   // Include:
   // - platform origins (+ wildcard subdomains)
   // - optional env-provided extras (kept for emergency overrides)

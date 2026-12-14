@@ -8,9 +8,9 @@
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
-  "packageManager": "pnpm@10.12.1",
+  "packageManager": "pnpm@10.34.10",
   "private": true,
   "scripts": {
     "build": "turbo build",
@@ -64,39 +64,44 @@
       "react",
       "react-dom"
     ],
+    "patchedDependencies": {
+      "payload-auth@1.8.4": "packages/auth/better-auth-config/patches/payload-auth@1.8.4.patch"
+    },
     "overrides": {
       "stripe": "17.7.0",
       "react-hook-form": "7.56.3",
-      "react": "19.2.1",
-      "react-dom": "19.2.1",
+      "react": "19.2.9",
+      "react-dom": "19.2.9",
       "@types/react": "19.2.8",
       "@types/react-dom": "19.2.3",
-      "payload": "3.84.1",
-      "@payloadcms/admin-bar": "3.84.1",
-      "@payloadcms/db-postgres": "3.84.1",
-      "@payloadcms/email-resend": "3.84.1",
-      "@payloadcms/live-preview-react": "3.84.1",
-      "@payloadcms/next": "3.84.1",
-      "@payloadcms/payload-cloud": "3.84.1",
-      "@payloadcms/plugin-form-builder": "3.84.1",
-      "@payloadcms/plugin-import-export": "3.84.1",
-      "@payloadcms/plugin-multi-tenant": "3.84.1",
-      "@payloadcms/plugin-nested-docs": "3.84.1",
-      "@payloadcms/plugin-redirects": "3.84.1",
-      "@payloadcms/plugin-search": "3.84.1",
-      "@payloadcms/plugin-sentry": "3.84.1",
-      "@payloadcms/plugin-seo": "3.84.1",
-      "@payloadcms/plugin-stripe": "3.84.1",
-      "@payloadcms/richtext-lexical": "3.84.1",
-      "@payloadcms/storage-s3": "3.84.1",
-      "@payloadcms/ui": "3.84.1",
-      "next": "15.4.8",
+      "payload": "3.90.2",
+      "@payloadcms/admin-bar": "3.90.2",
+      "@payloadcms/db-postgres": "3.90.2",
+      "@payloadcms/email-resend": "3.90.2",
+      "@payloadcms/live-preview-react": "3.90.2",
+      "@payloadcms/next": "3.90.2",
+      "@payloadcms/payload-cloud": "3.90.2",
+      "@payloadcms/plugin-form-builder": "3.90.2",
+      "@payloadcms/plugin-import-export": "3.90.2",
+      "@payloadcms/plugin-multi-tenant": "3.90.2",
+      "@payloadcms/plugin-nested-docs": "3.90.2",
+      "@payloadcms/plugin-redirects": "3.90.2",
+      "@payloadcms/plugin-search": "3.90.2",
+      "@payloadcms/plugin-sentry": "3.90.2",
+      "@payloadcms/plugin-seo": "3.90.2",
+      "@payloadcms/plugin-stripe": "3.90.2",
+      "@payloadcms/richtext-lexical": "3.90.2",
+      "@payloadcms/storage-s3": "3.90.2",
+      "@payloadcms/ui": "3.90.2",
+      "next": "16.5.1",
       "payload-auth": "1.8.4",
-      "better-auth": "1.3.11",
-      "sharp": "0.34.5"
+      "better-auth": "1.6.35",
+      "sharp": "0.35.6",
+      "@payloadcms/plugin-sentry>@sentry/nextjs": "10.78.1",
+      "@aws-sdk/xml-builder>fast-xml-parser": "5.12.1"
     }
   },
   "dependencies": {
-    "sharp": "0.34.5"
+    "sharp": "0.35.6"
   }
 }

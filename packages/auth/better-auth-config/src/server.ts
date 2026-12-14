@@ -6,7 +6,7 @@ import {
 import { nextCookies } from "better-auth/next-js";
 import type { BetterAuthOptions } from "better-auth";
 import type { BetterAuthPlugin as BetterAuthPluginType } from "better-auth/types";
-import { hashPassword, verifyPassword } from "@repo/auth-next/server";
+import { hashPassword, hashPayloadPassword, verifyPassword } from "@repo/auth-next/server";
 
 import { buildMagicLinkEmailHtml } from "./emails/magic-link";
 import { createSanitizedSessionPlugin } from "./sanitized-session-plugin";
@@ -35,7 +35,7 @@ export type BetterAuthCollectionsConfig = {
 };
 
 export type BetterAuthTrustedOriginsProvider = (
-  _request: Request
+  _request?: Request
 ) => string[] | Promise<string[]>;
 
 export type BetterAuthServerConfig = {
@@ -623,7 +623,7 @@ export function createBetterAuthOptions(config: BetterAuthServerConfig) {
       enabled: true,
       requireEmailVerification: false,
       password: {
-        hash: hashPassword,
+        hash: config.disableDefaultPayloadAuth ? hashPassword : hashPayloadPassword,
         verify: verifyPassword,
       },
       async sendResetPassword({ user, url }: { user: any; url: string }) {

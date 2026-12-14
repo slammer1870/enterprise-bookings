@@ -58,7 +58,7 @@ export async function revalidatePath(path: string) {
 
 export async function revalidateTag(tag: string) {
   await loadCacheFunctions()
-  return (revalidateTagCache || (() => {}))(tag)
+  return (revalidateTagCache || (() => {}))(tag, { expire: 0 })
 }
 
 export function unstable_cache<T>(

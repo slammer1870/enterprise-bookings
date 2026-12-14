@@ -203,6 +203,7 @@ import * as migration_20261023_000003_drop_event_type_allowed_courses from './20
 import * as migration_20261023_000004_event_type_override_pools from './20261023_000004_event_type_override_pools'
 import * as migration_20261124_000001_class_pass_checkout_block from './20261124_000001_class_pass_checkout_block'
 import * as migration_20261125_000001_subscription_checkout_block from './20261125_000001_subscription_checkout_block'
+import * as migration_20261214_000001_password_reset_requested_at from './20261214_000001_password_reset_requested_at'
 
 export const migrations = [
   {
@@ -1229,5 +1230,10 @@ export const migrations = [
     up: migration_20261125_000001_subscription_checkout_block.up,
     down: migration_20261125_000001_subscription_checkout_block.down,
     name: '20261125_000001_subscription_checkout_block',
+  },
+  {
+    up: migration_20261214_000001_password_reset_requested_at.up,
+    down: migration_20261214_000001_password_reset_requested_at.down,
+    name: '20261214_000001_password_reset_requested_at',
   },
 ]

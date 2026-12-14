@@ -41,7 +41,7 @@
     "react": "*",
     "react-dom": "*",
     "react-hook-form": "*",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "sonner": "*",
     "stripe": "*"
   },
@@ -67,18 +67,18 @@
     "vitest": "4.0.12"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "license": "MIT",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "build": "cross-env NODE_OPTIONS=--no-deprecation next build --webpack",
     "ci": "payload migrate:fresh --force-accept-warning && sleep 2 && pnpm build",
-    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
-    "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
+    "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
     "migrate": "printf 'y\\n' | cross-env NODE_OPTIONS=--no-deprecation payload migrate --force-accept-warning",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation next lint",
+    "lint": "cross-env ESLINT_USE_FLAT_CONFIG=false NODE_OPTIONS=--no-deprecation eslint src",
     "check-types": "cross-env NODE_OPTIONS=--no-deprecation tsc --noEmit -p tsconfig.check-types.json",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",

@@ -5,7 +5,7 @@
  * the tenant host. Creating an email that already exists on another tenant
  * attaches that person instead of inserting a second user.
  */
-import crypto from 'crypto'
+import type { getPayloadAuth } from 'payload-auth/better-auth/plugin'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 import { UserAttachedToOrganizationError } from '@/collections/Users/userAttachedToOrganization'
@@ -77,26 +77,6 @@ async function credentialSnapshot(payload: Payload, userId: number): Promise<Cre
   }
 }
 
-/**
- * Payload local auth and Better Auth's legacy verifier both check this
- * PBKDF2-SHA256 hash (25000 iterations, 512 bytes). `payload.login` is not the
- * member sign-in path here — Better Auth reads `accounts.password`.
- */
-function passwordMatchesCredential(password: string, creds: CredentialSnapshot): Promise<boolean> {
-  const { hash, salt, accountPassword } = creds
-  if (!hash || !salt || accountPassword !== `${salt}:${hash}`) return Promise.resolve(false)
-  return new Promise((resolve, reject) => {
-    crypto.pbkdf2(password, salt, 25000, 512, 'sha256', (err, derived) => {
-      if (err) {
-        reject(err)
-        return
-      }
-      const stored = Buffer.from(hash, 'hex')
-      resolve(stored.length === derived.length && crypto.timingSafeEqual(stored, derived))
-    })
-  })
-}
-
 function tenantIdsOf(user: { tenants?: unknown }): number[] {
   if (!Array.isArray(user.tenants)) return []
   return user.tenants.flatMap((entry) => {
@@ -121,6 +101,16 @@ function validationMessages(err: unknown): string[] {
 
 describe('tenant admin password policy', () => {
   let payload: Payload
+
+  // Check the verifier actually installed by payload-auth, including its adapter hooks.
+  async function passwordMatchesCredential(password: string, creds: CredentialSnapshot) {
+    const { hash, salt, accountPassword } = creds
+    if (!hash || !salt || accountPassword !== `${salt}:${hash}`) return false
+    const auth = (payload as Awaited<ReturnType<typeof getPayloadAuth>>).betterAuth
+    const context = await auth.$context
+    return context.password.verify({ password, hash: accountPassword })
+  }
+
   let tenantA: Tenant
   let tenantB: Tenant
   let orgAdmin: User

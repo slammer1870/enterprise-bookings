@@ -23,7 +23,7 @@ export const Users: CollectionConfig = {
       name: 'timeslots',
       type: 'join',
       collection: 'timeslots',
-      on: 'instructor',
+      on: 'staffMember',
       admin: {
         condition: () => false,
       },

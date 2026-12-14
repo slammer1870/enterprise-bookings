@@ -53,7 +53,7 @@
     "react-dom": "*",
     "react-error-boundary": "^6.0.0",
     "react-hook-form": "*",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "sonner": "*",
     "superjson": "2.2.5",
     "vitest": "4.0.12",
@@ -85,20 +85,20 @@
     "vite-tsconfig-paths": "5.1.4"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "license": "MIT",
   "scripts": {
-    "build": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation next build",
+    "build": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation next build --webpack",
     "ci": "payload migrate:fresh --force-accept-warning && sleep 2 && pnpm run build",
-    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
-    "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
+    "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
     "migrate": "printf 'y\\n' | cross-env NODE_OPTIONS=--no-deprecation payload migrate --force-accept-warning",
     "check:db": "bash -c 'source .env 2>/dev/null || true; psql \"${DATABASE_URI:-postgres://postgres:brugrappling@localhost:5432/bru_grappling}\" -f check-db.sql'",
     "fix:instructors": "./fix-instructors.sh",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation next lint",
+    "lint": "cross-env ESLINT_USE_FLAT_CONFIG=false NODE_OPTIONS=--no-deprecation eslint src",
     "check-types": "cross-env NODE_OPTIONS=--no-deprecation tsc --noEmit",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
