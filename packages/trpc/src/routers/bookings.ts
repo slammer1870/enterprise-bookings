@@ -3061,6 +3061,10 @@ export const bookingsRouter = {
           currentState.viewer.waitingCount === 0 &&
           currentState.viewer.confirmedCount === 0
         ) {
+          // A customer can join without being a tenant administrator. Only the
+          // server assigns the tenant, from the timeslot checked against the
+          // request above. Keep the signed-in customer as the booking owner.
+          const scoped = tenantId != null && tenantId === timeslotTenantId;
           await createSafe(
             ctx.payload,
             "bookings",
@@ -3068,10 +3072,11 @@ export const bookingsRouter = {
               timeslot: Number(timeslotId),
               user: Number(viewerId),
               status: "waiting",
+              ...(scoped ? { tenant: timeslotTenantId } : {}),
             },
             {
               overrideAccess: true,
-              user: ctx.user,
+              user: scoped ? undefined : ctx.user,
             },
           );
         }

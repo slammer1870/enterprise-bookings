@@ -6,7 +6,7 @@ import { CreateTimeslotLink } from "./create-timeslot-link";
 import { Gutter } from "@payloadcms/ui";
 import { Toaster } from "sonner";
 
-import type { BasePayload } from "payload";
+import type { BasePayload, ServerProps } from "payload";
 import { createLocalReq } from "payload";
 import { cookies } from "next/headers";
 
@@ -14,28 +14,22 @@ import { TimeslotLoading } from "./timeslot-loading";
 import { FetchTimeslots } from "./fetch-timeslots";
 import { getTimeslotStartTimeFilter } from "../../utils/timeslot-search-params";
 import { resolveAdminTenantContext } from "../../utils/resolve-admin-tenant";
+import { resolveAdminViewUser } from "../../utils/admin-view-user";
 
 /**
  * Custom admin list view for timeslots.
  *
- * Payload's collection list view passes `payload` and `user` as direct server
- * props (already authenticated by Payload's own middleware). We use those
- * directly rather than calling `payload.auth()` again — the redundant auth
- * call was the primary source of latency (~800 ms per navigation) because it
- * re-queried the users/sessions tables.
- *
- * `createLocalReq` is used to build a typed `PayloadRequest` from the
- * pre-authenticated user. It makes no database calls.
+ * The local request needs the viewer's tenant and branch assignments.
  */
 export const TimeslotAdmin = async (props: {
   payload: BasePayload;
-  user?: unknown;
+  user?: ServerProps["user"];
   params?: Record<string, unknown> & { segments?: string[]; collection?: string };
   searchParams?: { [key: string]: string | string[] | undefined };
   [key: string]: unknown;
 }) => {
   const payload = props.payload;
-  const user = props.user;
+  const user = await resolveAdminViewUser(payload, props.user);
   const params = props.params;
   const searchParams: { [key: string]: string | string[] | undefined } =
     props.searchParams ?? {};
@@ -50,7 +44,7 @@ export const TimeslotAdmin = async (props: {
     );
   }
 
-  const req = await createLocalReq({ user: user as any }, payload);
+  const req = await createLocalReq({ user }, payload);
 
   const collectionSlug =
     typeof params?.collection === "string"

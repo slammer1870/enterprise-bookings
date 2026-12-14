@@ -467,7 +467,7 @@ export async function loginAsRegularUserViaApi(
     const res = await apiRequest.post(signInUrl, {
       data: { email: email.toLowerCase(), password },
       failOnStatusCode: false,
-      headers: signInHeaders,
+      headers: { ...signInHeaders, Origin: new URL(baseURL).origin },
       // Dev cold-compile of /api/auth can exceed the default 10s actionTimeout.
       timeout: 60_000,
     })

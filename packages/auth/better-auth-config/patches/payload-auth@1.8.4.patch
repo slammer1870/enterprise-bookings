@@ -27,3 +27,33 @@ diff --git a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-p
 +        const hash = account.password.slice(separator + 1);
          if (!salt || !hash) {
              return doc;
+diff --git a/dist/better-auth/adapter/index.js b/dist/better-auth/adapter/index.js
+--- a/dist/better-auth/adapter/index.js
++++ b/dist/better-auth/adapter/index.js
+@@ -514,6 +514,26 @@
+                 }
+             },
++            async consumeOne ({ model, where }) {
++                // Better Auth 1.6 selects the latest verification, then claims it by primary key.
++                // Reject other predicates instead of silently dropping a guard.
++                if (!where?.length) return null;
++                const condition = where[0];
++                if (model !== "verification" || where.length !== 1 || condition.field !== "id" || (condition.operator ?? "eq") !== "eq") {
++                    throw new BetterAuthError("Only verification consumption by exact ID is supported");
++                }
++                const payload = await resolvePayloadClient();
++                const collectionSlug = getCollectionSlug(model);
++                await validateCollection(payload, collectionSlug, model);
++                const id = singleIdQuery(convertWhereClause({ idType: adapterConfig.idType, model, where, payload }));
++                if (id == null) return null;
++                // Payload deleteOne reads before deletion. Use PostgreSQL DELETE RETURNING
++                // to ensure concurrent redemptions cannot both receive the same row.
++                const { drizzle, tables, operators } = payload.db;
++                const table = tables[collectionSlug];
++                const [doc] = await drizzle.delete(table).where(operators.equals(table.id, id)).returning();
++                return doc ? transformOutput({ doc, model, payload }) : null;
++            },
+             async delete ({ model, where }) {
+                 const start = Date.now();
+                 const payload = await resolvePayloadClient();
+                 const collectionSlug = getCollectionSlug(model);
