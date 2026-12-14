@@ -1,4 +1,9 @@
-import type { PayloadRequest, Where } from 'payload'
+import {
+  validations,
+  type PayloadRequest,
+  type RelationshipFieldValidation,
+  type Where,
+} from 'payload'
 
 import {
   getTenantMembershipIdsFromUserDoc,
@@ -6,18 +11,10 @@ import {
   resolveOrgAdminTenantIds,
 } from '@/access/tenant-scoped'
 import { isAdmin } from '@/access/userTenantAccess'
+import { extractTenantId } from './tenantHookHelpers'
 
-/**
- * `users.tenants[].tenant` relationship filterOptions.
- *
- * Org admins: return `true` so field validation can accept foreign tenant IDs that
- * collection `beforeChange` re-merges from the DB (after beforeValidate strips them
- * for the form). The admin UI picker is scoped by `Tenants.read` →
- * `resolveOrgAdminTenantIds`, not by this filterOptions result.
- *
- * Injected foreign memberships that are not already on the target user are still
- * dropped by strip + mergeTenantEntriesForAdmin.
- */
+// Tenants.read scopes the picker for org admins. New and changed IDs must
+// still pass Payload's normal relationship validation.
 export async function usersTenantsTenantFilterOptions({
   req,
 }: {
@@ -34,7 +31,6 @@ export async function usersTenantsTenantFilterOptions({
     payload: req.payload,
     context: req.context as Record<string, unknown> | undefined,
   })
-  // Org admin: open relationship validation (picker uses Tenants.read).
   if (orgAdminIds.length > 0) return true
 
   // Non-admins (location-manager / staff / user): only their memberships, so
@@ -46,11 +42,7 @@ export async function usersTenantsTenantFilterOptions({
         ? (user as { id: unknown }).id
         : null
     const userId =
-      typeof idRaw === 'number'
-        ? idRaw
-        : typeof idRaw === 'string'
-          ? parseInt(idRaw, 10)
-          : NaN
+      typeof idRaw === 'number' ? idRaw : typeof idRaw === 'string' ? parseInt(idRaw, 10) : NaN
     if (Number.isFinite(userId)) {
       const fullUser = await loadUserDocForTenantMembership(req.payload, userId)
       membershipIds = fullUser ? getTenantMembershipIdsFromUserDoc(fullUser) : []
@@ -58,4 +50,30 @@ export async function usersTenantsTenantFilterOptions({
   }
   if (membershipIds.length === 0) return false
   return { id: { in: membershipIds } }
+}
+
+export const validateTenantMembership: RelationshipFieldValidation = async (value, options) => {
+  // Payload now checks Tenants.read while validating filterOptions. An org
+  // admin cannot read a different org restored by mergeTenantEntriesForAdmin.
+  // previousValue comes from the persisted row matched by its array row ID.
+  const { operation, previousValue, req } = options
+  if (
+    options.event === 'submit' &&
+    operation === 'update' &&
+    typeof value === 'number' &&
+    value === extractTenantId(previousValue) &&
+    req.user &&
+    !isAdmin(req.user)
+  ) {
+    const ids = await resolveOrgAdminTenantIds({
+      user: req.user,
+      payload: req.payload,
+      context: req.context,
+    })
+    if (ids.length > 0 && !ids.includes(value)) {
+      // Keep required and ID checks without looking up an unchanged foreign row.
+      return validations.relationship(value, { ...options, filterOptions: undefined })
+    }
+  }
+  return validations.relationship(value, options)
 }
