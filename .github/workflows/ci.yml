@@ -325,7 +325,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       DATABASE_URI: postgres://postgres:brugrappling@localhost:5432/e2e_atnd_me
       PAYLOAD_SECRET: test-secret-key-for-ci-builds-only
