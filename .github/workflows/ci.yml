@@ -16,28 +16,16 @@ env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
   NODE_ENV: test
+  # The planner and workers must compare against the same immutable PR base.
+  TURBO_FILTER_SUFFIX: ${{ github.event.pull_request.base.sha && format('...[{0}]', github.event.pull_request.base.sha) || '' }}
   # Shard counts are literal in job env/matrix (GitHub Actions cannot use env context in services/job env).
   # Int: 8 shards (~OOM-safe). E2E: 4 shards. Tune matrix + VITEST_SHARD/PLAYWRIGHT_SHARD together.
 
 jobs:
-  set-turbo-filter:
-    runs-on: ubuntu-latest
-    outputs:
-      repo_filter: ${{ steps.filter.outputs.repo_filter }}
-    steps:
-      - name: Set Turbo package filter
-        id: filter
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "repo_filter=@repo/*...[origin/${{ github.base_ref }}]" >> "$GITHUB_OUTPUT"
-          else
-            echo "repo_filter=@repo/*" >> "$GITHUB_OUTPUT"
-          fi
-
   quality:
     runs-on: ubuntu-latest
-    needs: set-turbo-filter
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,12 +36,12 @@ jobs:
           turbo-token: ${{ secrets.TURBO_TOKEN }}
           turbo-team: ${{ vars.TURBO_TEAM }}
 
-      - name: Fetch base branch for affected filter
-        if: github.event_name == 'pull_request'
-        run: git fetch origin "${{ github.base_ref }}"
+      - name: Plan package tests
+        id: plan
+        run: pnpm exec node scripts/ci-package-matrix.mjs >> "$GITHUB_OUTPUT"
 
       - name: Lint + typecheck (Turbo)
-        run: pnpm turbo run lint check-types --filter="${{ needs.set-turbo-filter.outputs.repo_filter }}"
+        run: pnpm turbo run lint check-types --filter="@repo/*${TURBO_FILTER_SUFFIX}"
 
   unit-tests:
     runs-on: ubuntu-latest
@@ -70,20 +58,12 @@ jobs:
 
   package-tests:
     runs-on: ubuntu-latest
-    needs: set-turbo-filter
+    needs: quality
+    if: needs.quality.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - auth-plugin
-          - bookings-plugin
-          - bookings-next
-          - bookings-payments
-          - payments-plugin
-          - memberships
-          - integration-testing
-          - plugin-clearable-tenant
-          - shared-services
+        package: ${{ fromJSON(needs.quality.outputs.packages) }}
     env:
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       NEXT_PUBLIC_SERVER_URL: ${{ github.server_url }}
@@ -97,19 +77,8 @@ jobs:
           turbo-token: ${{ secrets.TURBO_TOKEN }}
           turbo-team: ${{ vars.TURBO_TEAM }}
 
-      - name: Fetch base branch for affected filter
-        if: github.event_name == 'pull_request'
-        run: git fetch origin "${{ github.base_ref }}"
-
       - name: Run package tests (Turbo)
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FILTER="@repo/${{ matrix.package }}...[origin/${{ github.base_ref }}]"
-          else
-            FILTER="@repo/${{ matrix.package }}"
-          fi
-          pnpm turbo run test --filter="$FILTER"
+        run: pnpm turbo run test --filter="@repo/${{ matrix.package }}${TURBO_FILTER_SUFFIX}"
         env:
           DOCKER_HOST: unix:///var/run/docker.sock
 
