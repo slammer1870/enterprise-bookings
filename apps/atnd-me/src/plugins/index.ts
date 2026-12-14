@@ -992,6 +992,9 @@ export const plugins: Plugin[] = [
         })
       },
       plansOverrides: {
+        // Payload validates the sort on event-type joins against field read access.
+        // Price is private to admins. Managers can read the plan name.
+        defaultSort: 'name',
         access: {
           admin: productsRequireStripeConnectAdmin,
           read: plansReadWithSoftDelete,

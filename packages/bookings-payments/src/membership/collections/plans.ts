@@ -307,7 +307,7 @@ export function generatePlansCollection(
   return {
     ...(overrides ?? {}),
     slug: "plans",
-    defaultSort: "priceInformation.price",
+    defaultSort: overrides?.defaultSort ?? "priceInformation.price",
     labels: { ...(overrides?.labels ?? defaultLabels) },
     access: {
       ...(defaultAccess as NonNullable<CollectionConfig["access"]>),

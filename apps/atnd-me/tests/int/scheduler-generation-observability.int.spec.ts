@@ -181,6 +181,8 @@ describe('Scheduler generation observability', () => {
         email: `scheduler-obs-${Date.now()}@test.com`,
         password: 'test',
         role: ['user'],
+        // Generation creates timeslots as the scheduler's tenant member.
+        tenants: [{ tenant: Number(testTenant.id), roles: ['admin'] }],
         emailVerified: true,
       },
       draft: false,
