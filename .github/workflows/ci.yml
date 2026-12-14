@@ -18,8 +18,6 @@ env:
   NODE_ENV: test
   # The planner and workers must compare against the same immutable PR base.
   TURBO_FILTER_SUFFIX: ${{ github.event.pull_request.base.sha && format('...[{0}]', github.event.pull_request.base.sha) || '' }}
-  # Shard counts are literal in job env/matrix (GitHub Actions cannot use env context in services/job env).
-  # Int: 8 shards (~OOM-safe). E2E: 4 shards. Tune matrix + VITEST_SHARD/PLAYWRIGHT_SHARD together.
 
 jobs:
   lint-and-types:
@@ -153,6 +151,7 @@ jobs:
           path: atnd-me-db.dump
           retention-days: 1
 
+  # Keep VITEST_SHARD in sync with the integration matrix.
   int-tests:
     needs: [atnd-me-db, lint-and-types, unit-tests, package-tests]
     # The package matrix is intentionally skipped when Turbo has no tasks.
@@ -326,7 +325,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     env:
       DATABASE_URI: postgres://postgres:brugrappling@localhost:5432/e2e_atnd_me
       PAYLOAD_SECRET: test-secret-key-for-ci-builds-only
@@ -344,7 +343,7 @@ jobs:
       PW_E2E_SKIP_WEBSERVER_MIGRATE: "true"
       PW_E2E_MAX_FAILURES: "0"
       PW_E2E_SKIP_DEFAULT_TENANT_DATA: "true"
-      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/4
+      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     services:
       postgres:
         image: postgres:16
@@ -433,7 +432,7 @@ jobs:
         run: pnpm exec playwright install --only-shell chromium
         working-directory: apps/atnd-me
 
-      - name: Run E2E tests shard ${{ matrix.shard }}/4 (Turbo)
+      - name: Run E2E tests shard ${{ matrix.shard }}/${{ strategy.job-total }} (Turbo)
         run: pnpm ci:atnd-me:e2e
 
       - name: Upload test results
