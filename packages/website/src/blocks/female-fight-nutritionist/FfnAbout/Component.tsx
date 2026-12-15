@@ -2,26 +2,10 @@
 
 import React from 'react'
 import Image from 'next/image'
+import { FFN_ACCENT_SOFT, getImageAlt, getImageUrl, type ImageLike } from '../shared'
 
-type ImageLike =
-  | {
-      url?: string
-      alt?: string
-    }
-  | number
-  | string
-
-function getImageUrl(image: ImageLike | undefined | null): string | null {
-  if (!image) return null
-  if (typeof image === 'string') return image
-  if (typeof image === 'object' && image?.url) return image.url
-  return null
-}
-
-function getImageAlt(image: ImageLike | undefined | null): string {
-  if (!image) return ''
-  if (typeof image === 'object') return image.alt || ''
-  return ''
+function formatQuote(quote: string): string {
+  return quote.replace(/^["“]|["”]$/g, '').replace(/\s*-\s*Lindsey\s*$/i, '').trim()
 }
 
 export const FfnAboutBlock: React.FC<{
@@ -42,37 +26,63 @@ export const FfnAboutBlock: React.FC<{
   const imageUrl = getImageUrl(image)
 
   return (
-    <section className="w-full bg-black px-6 py-16 text-white sm:px-10 lg:px-16 lg:py-24">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-2">
-        <div>
+    <section className="w-full bg-white py-6 text-gray-900 xl:py-12">
+      <div className="container mx-auto lg:mb-16 lg:flex lg:flex-row-reverse lg:items-stretch lg:bg-gray-400 xl:mb-20">
+        <div className="p-4 md:mx-20 lg:mx-0 lg:w-7/12 lg:p-20 lg:text-white">
           {title ? (
-            <h2 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+            <h3 className="mb-4 text-3xl font-normal lg:text-4xl">{title}</h3>
           ) : null}
-          {body ? <p className="mb-6 text-base leading-relaxed text-white/75 sm:text-lg">{body}</p> : null}
+          {body ? (
+            <h5 className="mb-4 text-xl font-light lg:text-2xl">{body}</h5>
+          ) : null}
           {quote ? (
-            <blockquote className="border-l-2 border-[#9B59B6] pl-4 text-base italic text-white/80 sm:text-lg">
-              {quote}
-            </blockquote>
+            <h5 className="mb-4 hidden text-xl font-light lg:block lg:text-2xl">
+              &ldquo;{formatQuote(quote)}&rdquo; - Lindsey
+            </h5>
           ) : null}
         </div>
 
-        <div className="flex flex-col items-center text-center">
+        <div className="relative flex items-center justify-center lg:w-5/12">
           {imageUrl ? (
-            <div className="relative mb-6 h-72 w-72 overflow-hidden rounded-full sm:h-80 sm:w-80">
+            <>
+              <div
+                className="absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center p-4"
+                style={{ backgroundColor: FFN_ACCENT_SOFT }}
+              >
+                <div className="text-white md:mx-8 lg:mx-12">
+                  {name ? <h3 className="mb-4 text-4xl sm:text-5xl">{name}</h3> : null}
+                  <hr className="mb-4 border-white/80" />
+                  {credentials ? (
+                    <p className="mb-4 text-lg sm:text-2xl">{credentials}</p>
+                  ) : null}
+                </div>
+              </div>
               <Image
                 src={imageUrl}
                 alt={getImageAlt(image) || name || 'Nutritionist'}
-                fill
-                sizes="(max-width: 640px) 288px, 320px"
-                className="object-cover object-top"
+                width={640}
+                height={800}
+                className="relative z-0 mx-auto h-auto w-full max-w-md object-contain lg:max-w-none"
               />
+            </>
+          ) : (
+            <div
+              className="flex min-h-72 w-full flex-col items-center justify-center p-8 text-white"
+              style={{ backgroundColor: FFN_ACCENT_SOFT }}
+            >
+              {name ? <h3 className="mb-4 text-4xl">{name}</h3> : null}
+              {credentials ? <p className="text-lg">{credentials}</p> : null}
             </div>
-          ) : null}
-          {name ? <h3 className="mb-2 text-2xl font-semibold">{name}</h3> : null}
-          {credentials ? (
-            <p className="max-w-md text-sm leading-relaxed text-white/65">{credentials}</p>
-          ) : null}
+          )}
         </div>
+
+        {quote ? (
+          <div className="p-4 md:mx-20 lg:hidden">
+            <h5 className="mb-4 text-xl font-light">
+              &ldquo;{formatQuote(quote)}&rdquo; - Lindsey
+            </h5>
+          </div>
+        ) : null}
       </div>
     </section>
   )

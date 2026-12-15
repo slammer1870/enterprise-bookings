@@ -17,9 +17,11 @@ Confirm:
 - `https://ffn.atnd.me/pricing` — Dark Horse pricing block with FFN packages
 - `https://ffn.atnd.me/posts/<slug>` — seeded posts open
 
-Upload a hero background (and logo if preferred) in admin; the live site used a background video, which is not ported—use a still frame/image in `ffnHero`.
+The hero loads the live-site background video by default (`femalefightnutritionist.com` mp4). Optionally upload a poster still on `ffnHero`, and set the navbar logo to the FFN SVG (`/ffn/logo.svg` / seeded `ffn-logo.svg`).
 
 Members / Django dashboard is **out of scope**; do not add a Members nav item.
+
+Newsletter signup and cookie banner from the Django site remain out of scope.
 
 ## 1. Deploy migration
 

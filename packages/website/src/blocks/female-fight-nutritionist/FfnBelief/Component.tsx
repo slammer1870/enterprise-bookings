@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { CMSButton, type CMSButtonProps } from '../../../components/CMSButton'
+import { FFN_ACCENT } from '../shared'
 
 export const FfnBeliefBlock: React.FC<{
   headline?: string | null
@@ -12,20 +13,18 @@ export const FfnBeliefBlock: React.FC<{
   subheadline = 'Schedule a free 15 minute call to see how we can help you',
   links,
 }) => {
+  const ctaLinks = (links || []).filter((item) => item?.link)
+
   return (
-    <section className="w-full bg-black px-6 py-16 text-center text-white sm:px-10 lg:px-16 lg:py-24">
-      <div className="mx-auto max-w-3xl">
-        {headline ? (
-          <h2 className="mb-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            {headline}
-          </h2>
-        ) : null}
+    <section className="w-full bg-white px-4 py-6 text-gray-900 md:px-20 lg:hidden">
+      <div className="container mx-auto">
+        {headline ? <h5 className="mb-5 text-2xl font-normal">{headline}</h5> : null}
         {subheadline ? (
-          <p className="mb-10 text-base text-white/70 sm:text-lg">{subheadline}</p>
+          <h6 className="mb-5 text-lg font-thin text-gray-800">{subheadline}</h6>
         ) : null}
 
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-          {(links || []).map(({ link }, index) => {
+        <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-3">
+          {ctaLinks.map(({ link }, index) => {
             if (!link) return null
             const isPrimary = index === 0
             return (
@@ -34,9 +33,9 @@ export const FfnBeliefBlock: React.FC<{
                 {...link}
                 appearance={link.appearance || (isPrimary ? 'default' : 'secondary')}
                 size="lg"
-                className="w-full font-semibold uppercase tracking-wide"
+                className="w-full rounded-lg font-light"
                 backgroundColor={
-                  link.backgroundColor ?? (isPrimary ? '#E57373' : '#2A2A2A')
+                  link.backgroundColor ?? (isPrimary ? FFN_ACCENT : '#6B7280')
                 }
                 foregroundColor={link.foregroundColor ?? '#FFFFFF'}
               />

@@ -2,21 +2,7 @@
 
 import React from 'react'
 import Image from 'next/image'
-
-type ImageLike =
-  | {
-      url?: string
-      alt?: string
-    }
-  | number
-  | string
-
-function getImageUrl(image: ImageLike | undefined | null): string | null {
-  if (!image) return null
-  if (typeof image === 'string') return image
-  if (typeof image === 'object' && image?.url) return image.url
-  return null
-}
+import { getImageUrl, type ImageLike } from '../shared'
 
 type Testimonial = {
   image?: ImageLike | null
@@ -30,38 +16,42 @@ export const FfnTestimonialsBlock: React.FC<{
   testimonials?: Testimonial[] | null
 }> = ({ title = 'Client Testimonials', testimonials }) => {
   return (
-    <section className="w-full bg-black px-6 py-16 text-white sm:px-10 lg:px-16 lg:py-24">
-      <div className="mx-auto max-w-6xl">
+    <section className="w-full bg-white px-4 py-6 text-gray-600">
+      <div className="container mx-auto">
         {title ? (
-          <h2 className="mb-12 text-center text-3xl font-bold tracking-tight sm:text-4xl">
-            {title}
-          </h2>
+          <h1 className="mb-8 text-3xl text-gray-900 lg:hidden">{title}</h1>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        <div className="flex flex-wrap items-start justify-between">
           {(testimonials || []).map((t, index) => {
             const imageUrl = getImageUrl(t.image)
             return (
               <article
-                key={index}
-                className="flex flex-col items-center rounded-lg border border-white/10 bg-white/5 p-6 text-center"
+                key={`${t.name || 'client'}-${index}`}
+                className="mb-12 flex w-full items-center justify-around lg:w-1/3 lg:items-start lg:px-2"
               >
                 {imageUrl ? (
-                  <div className="relative mb-4 h-24 w-24 overflow-hidden rounded-full">
+                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full lg:h-36 lg:w-36">
                     <Image
                       src={imageUrl}
                       alt={t.name || 'Client'}
                       fill
-                      sizes="96px"
+                      sizes="(max-width: 1024px) 112px, 144px"
                       className="object-cover"
                     />
                   </div>
                 ) : null}
-                {t.quote ? (
-                  <p className="mb-4 flex-1 text-sm leading-relaxed text-white/80">&ldquo;{t.quote}&rdquo;</p>
-                ) : null}
-                {t.name ? <h3 className="text-lg font-semibold">{t.name}</h3> : null}
-                {t.role ? <p className="text-sm text-[#9B59B6]">{t.role}</p> : null}
+                <div className="w-2/3 pl-4">
+                  {t.quote ? <p className="mb-2 lg:text-xl">{t.quote}</p> : null}
+                  {t.name ? (
+                    <h3 className="mb-2 text-xl font-medium text-gray-900 lg:text-2xl">
+                      {t.name}
+                    </h3>
+                  ) : null}
+                  {t.role ? (
+                    <h5 className="text-lg font-light text-gray-900 lg:text-xl">{t.role}</h5>
+                  ) : null}
+                </div>
               </article>
             )
           })}

@@ -13,14 +13,22 @@ export const FfnHero: Block = {
       type: 'upload',
       relationTo: 'media',
       required: false,
-      label: 'Background Image',
+      label: 'Background Image (poster / fallback)',
+      admin: {
+        description:
+          'Optional still used as the video poster. The hero video defaults to the live-site background clip.',
+      },
     },
     {
       name: 'logo',
       type: 'upload',
       relationTo: 'media',
       required: false,
-      label: 'Logo',
+      label: 'Logo (optional; navbar usually owns the logo)',
+      admin: {
+        description:
+          'Prefer setting the tenant navbar logo. Only use here if the hero needs its own mark.',
+      },
     },
     {
       name: 'titleLine1',

@@ -22,13 +22,13 @@ export const FfnContactBlock: React.FC<{
   }
 }> = ({ title, description, form }) => {
   return (
-    <section id="contact" className="w-full bg-black px-6 py-16 text-white sm:px-10 lg:px-16 lg:py-24">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-10 text-center">
-          <h2 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-          <p className="text-base text-white/70 sm:text-lg">{description}</p>
+    <section id="contact" className="w-full bg-white px-4 py-16 text-gray-900 lg:py-24">
+      <div className="container mx-auto items-center justify-between lg:flex lg:flex-row lg:gap-12">
+        <div className="mb-8 w-full max-w-screen-sm lg:mb-0">
+          <h1 className="mb-4 text-3xl font-medium">{title}</h1>
+          <p className="mb-2 text-base text-gray-700 sm:text-lg">{description}</p>
         </div>
-        <div className="rounded-lg border border-white/10 bg-white/5 p-6 sm:p-8 [&_label]:text-white/80 [&_input]:border-white/20 [&_input]:bg-black/40 [&_input]:text-white [&_textarea]:border-white/20 [&_textarea]:bg-black/40 [&_textarea]:text-white">
+        <div className="w-full max-w-screen-sm [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-bold [&_label]:text-gray-700 [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:border-gray-300 [&_input]:bg-white [&_input]:px-4 [&_input]:py-2 [&_input]:text-gray-700 [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-gray-300 [&_textarea]:bg-white [&_textarea]:px-4 [&_textarea]:py-2 [&_textarea]:text-gray-700 [&_button]:ml-auto [&_button]:rounded [&_button]:bg-gray-600 [&_button]:px-4 [&_button]:py-2 [&_button]:font-medium [&_button]:text-white">
           <FormBlock enableIntro={false} form={form} />
         </div>
       </div>

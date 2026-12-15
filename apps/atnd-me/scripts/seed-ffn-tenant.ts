@@ -15,6 +15,9 @@
  */
 
 import 'dotenv/config'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { createLocalReq, type File, type Payload, type PayloadRequest } from 'payload'
 
@@ -24,6 +27,8 @@ import type { Media, Tenant } from '../src/payload-types'
 const TENANT_SLUG = 'ffn'
 const TENANT_NAME = 'Female Fight Nutritionist'
 const DRY_RUN = process.argv.includes('--dry-run')
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
+const PUBLIC_FFN_DIR = path.resolve(SCRIPT_DIR, '../public/ffn')
 
 const FFN_ALLOWED_BLOCKS: NonNullable<Tenant['allowedBlocks']> = [
   'ffnHero',
@@ -37,6 +42,12 @@ const FFN_ALLOWED_BLOCKS: NonNullable<Tenant['allowedBlocks']> = [
 ]
 
 const MEDIA = {
+  logo: {
+    filename: 'ffn-logo.svg',
+    alt: 'Female Fight Nutritionist',
+    localPath: path.join(PUBLIC_FFN_DIR, 'logo.svg'),
+    mimetype: 'image/svg+xml',
+  },
   lindsey: {
     url: 'https://femalefightnutritionist.com/static/img/lindsey-nobg.84f5a189dc27.png',
     filename: 'ffn-lindsey.png',
@@ -56,6 +67,24 @@ const MEDIA = {
     url: 'https://femalefightnutritionist.com/static/img/unaquinTestimonial.8576fcd8156a.jpeg',
     filename: 'ffn-una-quinn.jpg',
     alt: 'Úna Quinn',
+  },
+  journal: {
+    filename: 'ffn-journal.svg',
+    alt: 'Journal',
+    localPath: path.join(PUBLIC_FFN_DIR, 'journal.svg'),
+    mimetype: 'image/svg+xml',
+  },
+  program: {
+    filename: 'ffn-program.svg',
+    alt: 'Program',
+    localPath: path.join(PUBLIC_FFN_DIR, 'program.svg'),
+    mimetype: 'image/svg+xml',
+  },
+  perform: {
+    filename: 'ffn-perform.svg',
+    alt: 'Perform',
+    localPath: path.join(PUBLIC_FFN_DIR, 'perform.svg'),
+    mimetype: 'image/svg+xml',
   },
 } as const
 
@@ -88,6 +117,14 @@ const createRichTextWithParagraphs = (paragraphs: string[]) => ({
   },
 })
 
+type MediaAsset = {
+  filename: string
+  alt: string
+  url?: string
+  localPath?: string
+  mimetype?: string
+}
+
 async function fetchFileByURL(url: string): Promise<File> {
   const res = await fetch(url, { credentials: 'include', method: 'GET' })
   if (!res.ok) {
@@ -103,7 +140,9 @@ async function fetchFileByURL(url: string): Promise<File> {
         ? 'image/jpeg'
         : ext === 'webp'
           ? 'image/webp'
-          : `image/${ext || 'jpeg'}`
+          : ext === 'svg'
+            ? 'image/svg+xml'
+            : `image/${ext || 'jpeg'}`
   return {
     name,
     data: Buffer.from(data),
@@ -112,9 +151,22 @@ async function fetchFileByURL(url: string): Promise<File> {
   }
 }
 
+async function readLocalFile(asset: MediaAsset): Promise<File> {
+  if (!asset.localPath) {
+    throw new Error(`localPath missing for ${asset.filename}`)
+  }
+  const data = await readFile(asset.localPath)
+  return {
+    name: asset.filename,
+    data,
+    mimetype: asset.mimetype || 'application/octet-stream',
+    size: data.byteLength,
+  }
+}
+
 async function getOrCreateMedia(
   payload: Payload,
-  asset: { url: string; filename: string; alt: string },
+  asset: MediaAsset,
   tenantId: number,
 ): Promise<Media | null> {
   const existing = await payload.find({
@@ -133,7 +185,9 @@ async function getOrCreateMedia(
   }
 
   try {
-    const file = await fetchFileByURL(asset.url)
+    const file = asset.localPath
+      ? await readLocalFile(asset)
+      : await fetchFileByURL(asset.url as string)
     return (await payload.create({
       collection: 'media',
       data: { alt: asset.alt, tenant: tenantId, isPublic: true },
@@ -141,7 +195,9 @@ async function getOrCreateMedia(
       overrideAccess: true,
     })) as Media
   } catch (error) {
-    payload.logger.warn(`Could not create media from ${asset.url}: ${error}`)
+    payload.logger.warn(
+      `Could not create media ${asset.filename} from ${asset.localPath || asset.url}: ${error}`,
+    )
     return null
   }
 }
@@ -237,16 +293,20 @@ async function main() {
     throw new Error('FFN tenant id missing after upsert')
   }
 
+  const logo = tenantId ? await getOrCreateMedia(payload, MEDIA.logo, tenantId) : null
   const lindsey = tenantId ? await getOrCreateMedia(payload, MEDIA.lindsey, tenantId) : null
   const aisling = tenantId ? await getOrCreateMedia(payload, MEDIA.aisling, tenantId) : null
   const rosa = tenantId ? await getOrCreateMedia(payload, MEDIA.rosa, tenantId) : null
   const una = tenantId ? await getOrCreateMedia(payload, MEDIA.una, tenantId) : null
+  const journal = tenantId ? await getOrCreateMedia(payload, MEDIA.journal, tenantId) : null
+  const program = tenantId ? await getOrCreateMedia(payload, MEDIA.program, tenantId) : null
+  const perform = tenantId ? await getOrCreateMedia(payload, MEDIA.perform, tenantId) : null
 
-  if (tenantId && lindsey && !DRY_RUN) {
+  if (tenantId && logo && !DRY_RUN) {
     await payload.update({
       collection: 'tenants',
       id: tenantId,
-      data: { logo: lindsey.id },
+      data: { logo: logo.id },
       overrideAccess: true,
       context: { disableRevalidate: true },
     })
@@ -286,15 +346,20 @@ async function main() {
       req,
       data: {
         tenant: tenantId,
-        logo: lindsey?.id,
+        logo: logo?.id,
         logoLink: '/',
+        showSignIn: false,
         navItems: [
           {
             link: { type: 'custom', label: 'Pricing', url: '/pricing' },
             renderAsButton: false,
           },
         ],
-        styling: { sticky: false },
+        styling: {
+          sticky: true,
+          backgroundColor: 'transparent',
+          textColor: '#ffffff',
+        },
       },
     })
 
@@ -306,19 +371,10 @@ async function main() {
       req,
       data: {
         tenant: tenantId,
-        logo: lindsey?.id,
+        logo: logo?.id,
         logoLink: '/',
         copyrightText: `© ${new Date().getFullYear()} Female Fight Nutritionist`,
         navItems: [
-          {
-            link: {
-              type: 'custom',
-              label: 'Instagram',
-              url: 'https://instagram.com/femalefightnutritionist',
-              newTab: true,
-            },
-            icon: 'instagram',
-          },
           {
             link: {
               type: 'custom',
@@ -329,13 +385,18 @@ async function main() {
             icon: 'facebook',
           },
           {
-            link: { type: 'custom', label: 'Pricing', url: '/pricing' },
-            icon: 'none',
+            link: {
+              type: 'custom',
+              label: 'Instagram',
+              url: 'https://instagram.com/femalefightnutritionist',
+              newTab: true,
+            },
+            icon: 'instagram',
           },
         ],
         styling: {
-          backgroundColor: '#000000',
-          textColor: '#ffffff',
+          backgroundColor: '#f3f4f6',
+          textColor: '#4b5563',
           showThemeSelector: false,
         },
       },
@@ -424,7 +485,7 @@ async function main() {
                   label: 'BOOK A FREE CONSULTATION TODAY',
                   url: '#contact',
                   appearance: 'default',
-                  backgroundColor: '#E57373',
+                  backgroundColor: '#FCA5A5',
                   foregroundColor: '#FFFFFF',
                 },
               },
@@ -434,7 +495,7 @@ async function main() {
                   label: 'CONTACT US DIRECTLY',
                   url: '#contact',
                   appearance: 'secondary',
-                  backgroundColor: '#2A2A2A',
+                  backgroundColor: '#6B7280',
                   foregroundColor: '#FFFFFF',
                 },
               },
@@ -447,14 +508,17 @@ async function main() {
               'Our system gives you the knowledge and power to make weight easily, safely and then go on to win in three simple steps:',
             steps: [
               {
+                icon: journal?.id,
                 title: 'Journal',
                 body: 'We create a simple food journal to gauge your current nutritional preferences and habits.',
               },
               {
+                icon: program?.id,
                 title: 'Program',
                 body: 'We construct a nutritional program that is uniquely tailored to your weight and performance goals and timeline.',
               },
               {
+                icon: perform?.id,
                 title: 'Perform!',
                 body: 'We monitor your progress and make adaptations to your nutritional programming as needed for optimal body composition and performance.',
               },
@@ -463,13 +527,13 @@ async function main() {
           {
             blockType: 'ffnAbout',
             title: 'Expert Programming by Experienced Nutritionists',
-            body: 'Our lead Nutritionist Lindsey Doyle not only has the experience as a nutritionist with over 10 years experience coaching high performing combat athletes, she is also a lifelong martial artist with over 150 fights herself in kickboxing, boxing, MMA & BJJ.',
+            body: 'Our lead Nutritionist Lindsey Doyle not only has the experience as a nutritionist with over 10 years experience coaching high performing combat athletes, she is also a lifelong martial artist with over 150 fights herself in kickboxing, boxing, MMA & BJJ”.',
             image: lindsey?.id,
             name: 'Lindsey Doyle',
             credentials:
               'MSc in Nutrition, Masters Thesis on Making Weight and The Menstrual Cycle, Nutritional Coach to many World Class Combat Athletes and hundreds of day to day Martial Arts Hobbyists',
             quote:
-              'I specialise in getting female combat athletes on weight in a healthy, safe and efficient way. Having been through it all myself, I know how valuable great nutrition is. - Lindsey',
+              'I specialise in getting female combat athletes on weight in a healthy, safe and efficient way. Having been through it all myself, I know how valuable great nutrition is.',
           },
           {
             blockType: 'ffnTestimonials',
@@ -478,7 +542,7 @@ async function main() {
               {
                 image: aisling?.id,
                 name: 'Aisling Daly',
-                role: 'UFC Fighter',
+                role: 'UCF Fighter',
                 quote:
                   'Lindsey helped me to achieve the best shape of my UFC career, making weight effectively but more importantly making me feel like I could perform well at that weight. I could not recommend Lindsey highly enough to any female athlete who is looking to achieve optimum performance.',
               },

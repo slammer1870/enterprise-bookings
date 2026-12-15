@@ -2,27 +2,27 @@
 
 import React from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
+import {
+  FFN_ACCENT,
+  FFN_DEFAULT_VIDEO,
+  getImageAlt,
+  getImageUrl,
+  type ImageLike,
+} from '../shared'
 
-type ImageLike =
-  | {
-      url?: string
-      alt?: string
-    }
-  | number
-  | string
-
-function getImageUrl(image: ImageLike | undefined | null): string | null {
-  if (!image) return null
-  if (typeof image === 'string') return image
-  if (typeof image === 'object' && image?.url) return image.url
-  return null
-}
-
-function getImageAlt(image: ImageLike | undefined | null): string {
-  if (!image) return ''
-  if (typeof image === 'object') return image.alt || ''
-  return ''
-}
+const DESKTOP_CTAS = [
+  {
+    label: 'BOOK A FREE CONSULTATION TODAY',
+    href: '#contact',
+    backgroundColor: FFN_ACCENT,
+  },
+  {
+    label: 'CONTACT US DIRECTLY',
+    href: '#contact',
+    backgroundColor: '#6B7280',
+  },
+] as const
 
 export const FfnHeroBlock: React.FC<{
   backgroundImage?: ImageLike | null
@@ -43,51 +43,81 @@ export const FfnHeroBlock: React.FC<{
   const logoUrl = getImageUrl(logo)
 
   return (
-    <section className="relative min-h-[85vh] w-full overflow-hidden bg-black text-white">
-      {bgUrl && (
+    <header className="relative flex flex-col overflow-hidden bg-gray-900 text-white">
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        poster={bgUrl || undefined}
+        className="absolute inset-0 z-0 h-full min-h-96 w-full object-cover lg:min-h-screen"
+      >
+        <source src={FFN_DEFAULT_VIDEO} type="video/mp4" />
+      </video>
+
+      {!bgUrl ? null : (
         <Image
           src={bgUrl}
           alt={getImageAlt(backgroundImage) || 'Female Fight Nutritionist'}
-          className="object-cover"
+          className="pointer-events-none absolute inset-0 z-0 hidden object-cover"
           fill
           sizes="100vw"
           priority
+          aria-hidden
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black" />
 
-      <div className="relative z-10 flex min-h-[85vh] flex-col justify-between px-6 py-10 sm:px-10 lg:px-16">
-        <div className="flex items-start justify-between gap-4">
+      <div className="absolute inset-0 z-[1] bg-gray-500/50" />
+
+      <div className="relative z-10 flex min-h-96 w-full flex-col px-4 pt-24 text-2xl lg:min-h-screen lg:pt-40">
+        <div className="container relative mx-auto flex h-full flex-1 flex-col">
           {logoUrl ? (
             <Image
               src={logoUrl}
               alt={getImageAlt(logo) || 'FFN'}
               width={120}
-              height={120}
-              className="h-16 w-auto sm:h-20"
+              height={90}
+              className="mb-6 h-12 w-auto sm:h-14"
               priority
             />
+          ) : null}
+
+          <div>
+            <div className="mb-0 flex flex-wrap items-baseline gap-x-4 lg:mb-4">
+              {titleLine1 ? (
+                <h1 className="text-4xl uppercase lg:text-6xl">{titleLine1}</h1>
+              ) : null}
+              {titleLine2 ? (
+                <h2 className="text-4xl font-light uppercase lg:text-6xl">{titleLine2}</h2>
+              ) : null}
+            </div>
+            {titleLine3 ? (
+              <h3 className="text-4xl font-thin uppercase lg:mb-24 lg:text-6xl">{titleLine3}</h3>
+            ) : null}
+          </div>
+
+          <div className="mx-auto my-12 hidden w-full max-w-sm flex-col gap-3 lg:flex">
+            {DESKTOP_CTAS.map((cta) => (
+              <Link
+                key={cta.label}
+                href={cta.href}
+                className="w-full rounded-lg p-2 text-center text-lg font-light text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: cta.backgroundColor }}
+              >
+                {cta.label}
+              </Link>
+            ))}
+          </div>
+
+          {tagline ? (
+            <h5 className="mt-auto self-end pb-20 text-right text-lg uppercase lg:pb-40">
+              {tagline}
+            </h5>
           ) : (
-            <div className="h-16" />
+            <div className="mt-auto pb-20 lg:pb-40" />
           )}
         </div>
-
-        <div className="max-w-3xl">
-          <h1 className="font-sans text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-            <span className="block">{titleLine1}</span>
-            <span className="block">{titleLine2}</span>
-            <span className="block">{titleLine3}</span>
-          </h1>
-        </div>
-
-        {tagline ? (
-          <p className="self-end max-w-md text-right text-xs font-medium uppercase tracking-[0.2em] text-white/90 sm:text-sm">
-            {tagline}
-          </p>
-        ) : (
-          <div />
-        )}
       </div>
-    </section>
+    </header>
   )
 }
