@@ -60,7 +60,6 @@ export const FfnSystemBlock: React.FC<{
                 <div className="col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center">
                   {useMedia && mediaUrl ? (
                     mediaUrl.endsWith('.svg') ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- optional CMS SVG override
                       <img
                         src={mediaUrl}
                         alt={step.title}
