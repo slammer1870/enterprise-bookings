@@ -27,7 +27,7 @@ export const FfnAboutBlock: React.FC<{
 
   return (
     <section className="w-full bg-white py-6 text-gray-900 xl:py-12">
-      <div className="container mx-auto lg:mb-16 lg:flex lg:flex-row-reverse lg:items-stretch lg:bg-gray-400 xl:mb-20">
+      <div className="container mx-auto lg:mb-16 lg:flex lg:flex-row-reverse lg:items-center lg:bg-gray-400 xl:mb-20">
         <div className="p-4 md:mx-20 lg:mx-0 lg:w-7/12 lg:p-20 lg:text-white">
           {title ? (
             <h3 className="mb-4 text-3xl font-normal lg:text-4xl">{title}</h3>
@@ -42,14 +42,14 @@ export const FfnAboutBlock: React.FC<{
           ) : null}
         </div>
 
-        <div className="relative flex items-center justify-center lg:w-5/12">
+        <div className="relative flex w-full items-center justify-center overflow-hidden lg:w-5/12 lg:shrink-0">
           {imageUrl ? (
             <>
               <div
-                className="absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center p-4"
+                className="absolute inset-0 left-0 top-0 z-10 flex h-full w-full flex-col items-center justify-center p-4"
                 style={{ backgroundColor: FFN_ACCENT_SOFT }}
               >
-                <div className="text-white md:mx-8 lg:mx-12">
+                <div className="text-white md:mx-20">
                   {name ? <h3 className="mb-4 text-4xl sm:text-5xl">{name}</h3> : null}
                   <hr className="mb-4 border-white/80" />
                   {credentials ? (
@@ -62,7 +62,7 @@ export const FfnAboutBlock: React.FC<{
                 alt={getImageAlt(image) || name || 'Nutritionist'}
                 width={640}
                 height={800}
-                className="relative z-0 mx-auto h-auto w-full max-w-md object-contain lg:max-w-none"
+                className="relative z-0 h-auto w-full object-contain"
               />
             </>
           ) : (

@@ -50,7 +50,7 @@ export const FfnHeroBlock: React.FC<{
         muted
         playsInline
         poster={bgUrl || undefined}
-        className="absolute inset-0 z-0 h-full min-h-96 w-full object-cover lg:min-h-screen"
+        className="absolute inset-0 z-0 h-96 min-h-96 w-full object-cover lg:h-screen lg:min-h-screen"
       >
         <source src={FFN_DEFAULT_VIDEO} type="video/mp4" />
       </video>
@@ -110,12 +110,10 @@ export const FfnHeroBlock: React.FC<{
           </div>
 
           {tagline ? (
-            <h5 className="mt-auto self-end pb-20 text-right text-lg uppercase lg:pb-40">
+            <h5 className="absolute bottom-20 right-0 mb-5 text-right text-lg uppercase lg:bottom-40">
               {tagline}
             </h5>
-          ) : (
-            <div className="mt-auto pb-20 lg:pb-40" />
-          )}
+          ) : null}
         </div>
       </div>
     </header>

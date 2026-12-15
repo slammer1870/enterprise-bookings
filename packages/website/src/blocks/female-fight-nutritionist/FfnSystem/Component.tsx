@@ -3,6 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 import { getImageUrl, type ImageLike } from '../shared'
+import { JournalIcon, ProgramIcon, PerformIcon } from '../FfnSystemIcons'
 
 type Step = {
   icon?: ImageLike | null
@@ -10,7 +11,7 @@ type Step = {
   body?: string | null
 }
 
-const DEFAULT_ICONS = ['/ffn/journal.svg', '/ffn/program.svg', '/ffn/perform.svg'] as const
+const DEFAULT_ICON_COMPONENTS = [JournalIcon, ProgramIcon, PerformIcon] as const
 
 export const FfnSystemBlock: React.FC<{
   title?: string | null
@@ -36,36 +37,46 @@ export const FfnSystemBlock: React.FC<{
           <h5 className="mb-10 text-xl font-light lg:text-2xl xl:mb-24">{intro}</h5>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-3 xl:gap-0">
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 xl:gap-0">
           {items.map((step, index) => {
-            const iconUrl = getImageUrl(step.icon) || DEFAULT_ICONS[index] || null
+            const mediaUrl = getImageUrl(step.icon)
+            // Prefer inlined canonical icons — /ffn/*.svg 404s after host cutover redirects.
+            const DefaultIcon = DEFAULT_ICON_COMPONENTS[index]
+            const useMedia =
+              Boolean(mediaUrl) &&
+              !mediaUrl!.includes('/api/media/') &&
+              !mediaUrl!.startsWith('/ffn/')
+
             return (
               <div
                 key={`${step.title}-${index}`}
-                className="grid grid-cols-2 grid-rows-[auto_1fr] gap-3 xl:grid-flow-row xl:grid-cols-1"
+                className="col-span-1 grid grid-cols-2 gap-3 xl:grid-flow-row"
               >
-                <div className="col-span-1 flex items-end xl:order-first xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300">
+                <div className="col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300">
                   <h5 className="text-xl font-light md:text-2xl lg:mb-4 lg:text-3xl">
                     {step.title}
                   </h5>
                 </div>
                 <div className="col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center">
-                  {iconUrl ? (
-                    iconUrl.endsWith('.svg') ? (
+                  {useMedia && mediaUrl ? (
+                    mediaUrl.endsWith('.svg') ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- optional CMS SVG override
                       <img
-                        src={iconUrl}
+                        src={mediaUrl}
                         alt={step.title}
                         className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
                       />
                     ) : (
                       <Image
-                        src={iconUrl}
+                        src={mediaUrl}
                         alt={step.title}
                         width={320}
                         height={220}
                         className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
                       />
                     )
+                  ) : DefaultIcon ? (
+                    <DefaultIcon />
                   ) : (
                     <div className="flex h-36 w-36 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 md:h-52 md:w-52 xl:h-48 xl:w-48">
                       {index + 1}

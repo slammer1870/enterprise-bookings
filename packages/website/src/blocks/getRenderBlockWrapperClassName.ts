@@ -19,6 +19,10 @@ const FULL_BLEED_BLOCK_TYPES = new Set([
   'ffnAbout',
   'ffnTestimonials',
   'ffnContact',
+  // Archive on FFN home manages its own container alignment with sibling blocks.
+  'archive',
+  // Pricing clears the absolute navbar with its own vertical padding.
+  'dhPricing',
 ])
 
 /** Horizontal padding for top-level page blocks; layout and full-bleed blocks manage their own. */

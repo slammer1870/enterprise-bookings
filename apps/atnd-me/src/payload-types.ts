@@ -713,6 +713,9 @@ export interface Page {
    * When enabled, only signed-in users can view this page on the website. Draft / live preview still works for editors.
    */
   requireAuth?: boolean | null;
+  /**
+   * URL path for this page. Saved as lowercase letters, numbers, and hyphens only.
+   */
   slug: string;
   updatedAt: string;
   createdAt: string;
@@ -849,6 +852,9 @@ export interface Post {
         name?: string | null;
       }[]
     | null;
+  /**
+   * URL path for this page. Saved as lowercase letters, numbers, and hyphens only.
+   */
   slug: string;
   updatedAt: string;
   createdAt: string;
@@ -3517,7 +3523,13 @@ export interface HwHeroServicesBlock {
  * via the `definition` "FfnHeroBlock".
  */
 export interface FfnHeroBlock {
+  /**
+   * Optional still used as the video poster. The hero video defaults to the live-site background clip.
+   */
   backgroundImage?: (number | null) | Media;
+  /**
+   * Prefer setting the tenant navbar logo. Only use here if the hero needs its own mark.
+   */
   logo?: (number | null) | Media;
   titleLine1?: string | null;
   titleLine2?: string | null;

@@ -42,11 +42,12 @@ const FFN_ALLOWED_BLOCKS: NonNullable<Tenant['allowedBlocks']> = [
 ]
 
 const MEDIA = {
+  // PNG for navbar + favicon rasterization — SVG uploads are flaky via Payload media ACL.
   logo: {
-    filename: 'ffn-logo.svg',
+    filename: 'ffn-logo.png',
     alt: 'Female Fight Nutritionist',
-    localPath: path.join(PUBLIC_FFN_DIR, 'logo.svg'),
-    mimetype: 'image/svg+xml',
+    localPath: path.join(PUBLIC_FFN_DIR, 'logo.png'),
+    mimetype: 'image/png',
   },
   lindsey: {
     url: 'https://femalefightnutritionist.com/static/img/lindsey-nobg.84f5a189dc27.png',
@@ -310,6 +311,9 @@ async function main() {
       overrideAccess: true,
       context: { disableRevalidate: true },
     })
+    payload.logger.info(`Set tenant logo → ${logo.filename || logo.id}`)
+  } else if (tenantId && !logo) {
+    payload.logger.warn('FFN logo media missing — navbar/favicon will stay wrong until logo.png uploads')
   }
 
   const form = tenantId
@@ -437,6 +441,10 @@ async function main() {
           slug: post.slug,
           _status: 'published',
           publishedAt: new Date('2023-12-15T12:00:00.000Z').toISOString(),
+          meta: {
+            title: post.title,
+            description: post.excerpt,
+          },
           content: createRichTextWithParagraphs([
             post.excerpt,
             'Full article content can be expanded in the admin after cutover.',
