@@ -406,6 +406,12 @@ export interface Tenant {
         | 'clPillars'
         | 'clSaunaBenefits'
         | 'hwHeroServices'
+        | 'ffnHero'
+        | 'ffnBelief'
+        | 'ffnSystem'
+        | 'ffnAbout'
+        | 'ffnTestimonials'
+        | 'ffnContact'
         | 'threeColumnLayout'
         | 'twoColumnLayout'
       )[]
@@ -687,6 +693,12 @@ export interface Page {
     | ClPillarsBlock
     | ClSaunaBenefitsBlock
     | HwHeroServicesBlock
+    | FfnHeroBlock
+    | FfnBeliefBlock
+    | FfnSystemBlock
+    | FfnAboutBlock
+    | FfnTestimonialsBlock
+    | FfnContactBlock
   )[];
   meta?: {
     title?: string | null;
@@ -1947,6 +1959,12 @@ export interface ThreeColumnLayoutBlock {
         | ClPillarsBlock
         | ClSaunaBenefitsBlock
         | HwHeroServicesBlock
+        | FfnHeroBlock
+        | FfnBeliefBlock
+        | FfnSystemBlock
+        | FfnAboutBlock
+        | FfnTestimonialsBlock
+        | FfnContactBlock
         | TwoColumnLayoutBlock
       )[]
     | null;
@@ -2771,7 +2789,7 @@ export interface BruHeroBlock {
   subtitle?: string | null;
   description?: string | null;
   /**
-   * Primary and optional secondary CTA buttons.
+   * CTA buttons shown in the hero. Add as many as you need.
    */
   links?:
     | {
@@ -3496,6 +3514,132 @@ export interface HwHeroServicesBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnHeroBlock".
+ */
+export interface FfnHeroBlock {
+  backgroundImage?: (number | null) | Media;
+  logo?: (number | null) | Media;
+  titleLine1?: string | null;
+  titleLine2?: string | null;
+  titleLine3?: string | null;
+  tagline?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnBeliefBlock".
+ */
+export interface FfnBeliefBlock {
+  headline?: string | null;
+  subheadline?: string | null;
+  /**
+   * Primary and secondary CTAs (e.g. Book consultation, Contact).
+   */
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline' | 'secondary') | null;
+          /**
+           * Leave empty to use the theme default for this appearance.
+           */
+          backgroundColor?: string | null;
+          /**
+           * Leave empty to use the theme default for this appearance.
+           */
+          foregroundColor?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnBelief';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnSystemBlock".
+ */
+export interface FfnSystemBlock {
+  title?: string | null;
+  intro?: string | null;
+  steps?:
+    | {
+        icon?: (number | null) | Media;
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnSystem';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnAboutBlock".
+ */
+export interface FfnAboutBlock {
+  title?: string | null;
+  body?: string | null;
+  image?: (number | null) | Media;
+  name?: string | null;
+  credentials?: string | null;
+  quote?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnAbout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnTestimonialsBlock".
+ */
+export interface FfnTestimonialsBlock {
+  title?: string | null;
+  testimonials?:
+    | {
+        image?: (number | null) | Media;
+        name?: string | null;
+        role?: string | null;
+        quote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnTestimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnContactBlock".
+ */
+export interface FfnContactBlock {
+  title: string;
+  description: string;
+  form: number | Form;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ffnContact';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TwoColumnLayoutBlock".
  */
 export interface TwoColumnLayoutBlock {
@@ -3607,6 +3751,12 @@ export interface TwoColumnLayoutBlock {
         | ClPillarsBlock
         | ClSaunaBenefitsBlock
         | HwHeroServicesBlock
+        | FfnHeroBlock
+        | FfnBeliefBlock
+        | FfnSystemBlock
+        | FfnAboutBlock
+        | FfnTestimonialsBlock
+        | FfnContactBlock
       )[]
     | null;
   rightBlocks?:
@@ -3715,6 +3865,12 @@ export interface TwoColumnLayoutBlock {
         | ClPillarsBlock
         | ClSaunaBenefitsBlock
         | HwHeroServicesBlock
+        | FfnHeroBlock
+        | FfnBeliefBlock
+        | FfnSystemBlock
+        | FfnAboutBlock
+        | FfnTestimonialsBlock
+        | FfnContactBlock
       )[]
     | null;
   id?: string | null;
@@ -5601,6 +5757,12 @@ export interface PagesSelect<T extends boolean = true> {
         clPillars?: T | ClPillarsBlockSelect<T>;
         clSaunaBenefits?: T | ClSaunaBenefitsBlockSelect<T>;
         hwHeroServices?: T | HwHeroServicesBlockSelect<T>;
+        ffnHero?: T | FfnHeroBlockSelect<T>;
+        ffnBelief?: T | FfnBeliefBlockSelect<T>;
+        ffnSystem?: T | FfnSystemBlockSelect<T>;
+        ffnAbout?: T | FfnAboutBlockSelect<T>;
+        ffnTestimonials?: T | FfnTestimonialsBlockSelect<T>;
+        ffnContact?: T | FfnContactBlockSelect<T>;
       };
   meta?:
     | T
@@ -5959,6 +6121,12 @@ export interface ThreeColumnLayoutBlockSelect<T extends boolean = true> {
         clPillars?: T | ClPillarsBlockSelect<T>;
         clSaunaBenefits?: T | ClSaunaBenefitsBlockSelect<T>;
         hwHeroServices?: T | HwHeroServicesBlockSelect<T>;
+        ffnHero?: T | FfnHeroBlockSelect<T>;
+        ffnBelief?: T | FfnBeliefBlockSelect<T>;
+        ffnSystem?: T | FfnSystemBlockSelect<T>;
+        ffnAbout?: T | FfnAboutBlockSelect<T>;
+        ffnTestimonials?: T | FfnTestimonialsBlockSelect<T>;
+        ffnContact?: T | FfnContactBlockSelect<T>;
         twoColumnLayout?: T | TwoColumnLayoutBlockSelect<T>;
       };
   id?: T;
@@ -6834,6 +7002,108 @@ export interface HwHeroServicesBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnHeroBlock_select".
+ */
+export interface FfnHeroBlockSelect<T extends boolean = true> {
+  backgroundImage?: T;
+  logo?: T;
+  titleLine1?: T;
+  titleLine2?: T;
+  titleLine3?: T;
+  tagline?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnBeliefBlock_select".
+ */
+export interface FfnBeliefBlockSelect<T extends boolean = true> {
+  headline?: T;
+  subheadline?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              backgroundColor?: T;
+              foregroundColor?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnSystemBlock_select".
+ */
+export interface FfnSystemBlockSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  steps?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnAboutBlock_select".
+ */
+export interface FfnAboutBlockSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  image?: T;
+  name?: T;
+  credentials?: T;
+  quote?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnTestimonialsBlock_select".
+ */
+export interface FfnTestimonialsBlockSelect<T extends boolean = true> {
+  title?: T;
+  testimonials?:
+    | T
+    | {
+        image?: T;
+        name?: T;
+        role?: T;
+        quote?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FfnContactBlock_select".
+ */
+export interface FfnContactBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  form?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TwoColumnLayoutBlock_select".
  */
 export interface TwoColumnLayoutBlockSelect<T extends boolean = true> {
@@ -6959,6 +7229,12 @@ export interface TwoColumnLayoutBlockSelect<T extends boolean = true> {
         clPillars?: T | ClPillarsBlockSelect<T>;
         clSaunaBenefits?: T | ClSaunaBenefitsBlockSelect<T>;
         hwHeroServices?: T | HwHeroServicesBlockSelect<T>;
+        ffnHero?: T | FfnHeroBlockSelect<T>;
+        ffnBelief?: T | FfnBeliefBlockSelect<T>;
+        ffnSystem?: T | FfnSystemBlockSelect<T>;
+        ffnAbout?: T | FfnAboutBlockSelect<T>;
+        ffnTestimonials?: T | FfnTestimonialsBlockSelect<T>;
+        ffnContact?: T | FfnContactBlockSelect<T>;
       };
   rightBlocks?:
     | T
@@ -7080,6 +7356,12 @@ export interface TwoColumnLayoutBlockSelect<T extends boolean = true> {
         clPillars?: T | ClPillarsBlockSelect<T>;
         clSaunaBenefits?: T | ClSaunaBenefitsBlockSelect<T>;
         hwHeroServices?: T | HwHeroServicesBlockSelect<T>;
+        ffnHero?: T | FfnHeroBlockSelect<T>;
+        ffnBelief?: T | FfnBeliefBlockSelect<T>;
+        ffnSystem?: T | FfnSystemBlockSelect<T>;
+        ffnAbout?: T | FfnAboutBlockSelect<T>;
+        ffnTestimonials?: T | FfnTestimonialsBlockSelect<T>;
+        ffnContact?: T | FfnContactBlockSelect<T>;
       };
   id?: T;
   blockName?: T;

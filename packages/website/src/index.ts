@@ -63,6 +63,14 @@ export {
   ClSaunaBenefits,
 } from "./blocks/croi-lan-sauna";
 export { HwHeroServices } from "./blocks/holohan-wellness";
+export {
+  FfnHero,
+  FfnBelief,
+  FfnSystem,
+  FfnAbout,
+  FfnTestimonials,
+  FfnContact,
+} from "./blocks/female-fight-nutritionist";
 
 // Export hooks
 export { revalidatePage, revalidateDelete } from "./hooks/revalidate-page"; 

@@ -1,0 +1,6 @@
+export { FfnHero } from './FfnHero/config'
+export { FfnBelief } from './FfnBelief/config'
+export { FfnSystem } from './FfnSystem/config'
+export { FfnAbout } from './FfnAbout/config'
+export { FfnTestimonials } from './FfnTestimonials/config'
+export { FfnContact } from './FfnContact/config'
