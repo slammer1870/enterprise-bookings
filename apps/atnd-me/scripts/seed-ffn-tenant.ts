@@ -115,7 +115,7 @@ async function fetchFileByURL(url: string): Promise<File> {
 async function getOrCreateMedia(
   payload: Payload,
   asset: { url: string; filename: string; alt: string },
-  tenantId: number | string,
+  tenantId: number,
 ): Promise<Media | null> {
   const existing = await payload.find({
     collection: 'media',
@@ -167,7 +167,7 @@ async function upsertByWhere<T extends { id: number | string }>(args: {
     payload.logger.info(
       `[dry-run] would ${existing.docs[0] ? 'update' : 'create'} ${label}`,
     )
-    return (existing.docs[0] as T) || null
+    return (existing.docs[0] as unknown as T) || null
   }
 
   if (existing.docs[0]) {
@@ -179,7 +179,7 @@ async function upsertByWhere<T extends { id: number | string }>(args: {
       overrideAccess: true,
       context: { disableRevalidate: true },
       ...(req ? { req } : {}),
-    })) as T
+    })) as unknown as T
   }
 
   payload.logger.info(`Creating ${label}…`)
@@ -189,7 +189,7 @@ async function upsertByWhere<T extends { id: number | string }>(args: {
     overrideAccess: true,
     context: { disableRevalidate: true },
     ...(req ? { req } : {}),
-  })) as T
+  })) as unknown as T
 }
 
 async function main() {
@@ -207,7 +207,7 @@ async function main() {
   }
 
   const payload = await getPayload()
-  const req = await createLocalReq({ user: null }, payload)
+  const req = await createLocalReq({}, payload)
 
   payload.logger.info(`Seeding FFN tenant (${DRY_RUN ? 'dry-run' : 'write'})…`)
 
