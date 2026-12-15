@@ -52,7 +52,6 @@ export const FfnSystemBlock: React.FC<{
                 <div className="col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center">
                   {iconUrl ? (
                     iconUrl.endsWith('.svg') ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- local/public SVG illustrations
                       <img
                         src={iconUrl}
                         alt={step.title}
