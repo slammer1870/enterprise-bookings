@@ -46,44 +46,70 @@ export const FfnSystemBlock: React.FC<{
               Boolean(mediaUrl) &&
               !mediaUrl!.includes('/api/media/') &&
               !mediaUrl!.startsWith('/ffn/')
+            // Odd steps (Program) flip: text left / image right on mobile.
+            const flipMobile = index % 2 === 1
+
+            const media = useMedia && mediaUrl ? (
+              mediaUrl.endsWith('.svg') ? (
+                <img
+                  src={mediaUrl}
+                  alt={step.title}
+                  className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
+                />
+              ) : (
+                <Image
+                  src={mediaUrl}
+                  alt={step.title}
+                  width={320}
+                  height={220}
+                  className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
+                />
+              )
+            ) : DefaultIcon ? (
+              <DefaultIcon />
+            ) : (
+              <div className="flex h-36 w-36 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 md:h-52 md:w-52 xl:h-48 xl:w-48">
+                {index + 1}
+              </div>
+            )
 
             return (
               <div
                 key={`${step.title}-${index}`}
-                className="col-span-1 grid grid-cols-2 gap-3 xl:grid-flow-row"
+                className={
+                  flipMobile
+                    ? 'col-span-1 grid grid-flow-col grid-cols-2 gap-3 xl:grid-flow-row'
+                    : 'col-span-1 grid grid-cols-2 gap-3 xl:grid-flow-row'
+                }
               >
-                <div className="col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300">
+                <div
+                  className={
+                    flipMobile
+                      ? 'order-3 col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center'
+                      : 'col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center'
+                  }
+                >
+                  {media}
+                </div>
+                <div
+                  className={
+                    flipMobile
+                      ? 'order-1 col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300'
+                      : 'col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300'
+                  }
+                >
                   <h5 className="text-xl font-light md:text-2xl lg:mb-4 lg:text-3xl">
                     {step.title}
                   </h5>
                 </div>
-                <div className="col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center">
-                  {useMedia && mediaUrl ? (
-                    mediaUrl.endsWith('.svg') ? (
-                      <img
-                        src={mediaUrl}
-                        alt={step.title}
-                        className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
-                      />
-                    ) : (
-                      <Image
-                        src={mediaUrl}
-                        alt={step.title}
-                        width={320}
-                        height={220}
-                        className="h-36 w-36 object-contain md:h-52 md:w-52 lg:h-80 lg:w-80 xl:h-48 xl:w-48"
-                      />
-                    )
-                  ) : DefaultIcon ? (
-                    <DefaultIcon />
-                  ) : (
-                    <div className="flex h-36 w-36 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 md:h-52 md:w-52 xl:h-48 xl:w-48">
-                      {index + 1}
-                    </div>
-                  )}
-                </div>
                 {step.body ? (
-                  <div className="col-span-1 xl:row-span-1">
+                  <div
+                    className={
+                      flipMobile
+                        ? 'order-2 col-span-1 xl:row-span-1'
+                        : 'col-span-1 xl:row-span-1'
+                    }
+                  >
                     <p className="text-sm font-thin md:text-base lg:text-xl xl:px-4 xl:pt-6">
                       {step.body}
                     </p>

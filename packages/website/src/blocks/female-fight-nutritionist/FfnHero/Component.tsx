@@ -110,7 +110,7 @@ export const FfnHeroBlock: React.FC<{
           </div>
 
           {tagline ? (
-            <h5 className="absolute bottom-20 right-0 mb-5 text-right text-lg uppercase lg:bottom-40">
+            <h5 className="absolute bottom-20 right-0 mb-5 text-right text-lg uppercase lg:bottom-8 lg:mb-4">
               {tagline}
             </h5>
           ) : null}
