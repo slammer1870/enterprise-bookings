@@ -11,11 +11,24 @@ pnpm exec tsx scripts/seed-ffn-tenant.ts --dry-run
 pnpm exec tsx scripts/seed-ffn-tenant.ts
 ```
 
+Import full blog bodies from the legacy Heroku site (9 posts, original slugs, inline images → `media`):
+
+```bash
+pnpm exec tsx scripts/import-ffn-blog-from-heroku.ts --dry-run
+pnpm exec tsx scripts/import-ffn-blog-from-heroku.ts \
+  --with-redirects --cleanup-stubs
+```
+
+- `--with-redirects` adds `/blog` → `/posts` and `/blog/:slug` → `/posts/:slug`
+- `--cleanup-stubs` deletes leftover seed stub slugs after titles are remapped to Heroku slugs
+- Production: add `NODE_ENV=production … --allow-production`
+
 Confirm:
 
 - `https://ffn.atnd.me/` — homepage FFN blocks + archive of posts
 - `https://ffn.atnd.me/pricing` — Dark Horse pricing block with FFN packages
-- `https://ffn.atnd.me/posts/<slug>` — seeded posts open
+- `https://ffn.atnd.me/posts/<slug>` — imported posts open (Heroku slugs, e.g. `/posts/weightlosstrap`)
+- `https://ffn.atnd.me/blog/<slug>` redirects to `/posts/<slug>` when redirects were created
 
 The hero loads the live-site background video by default (`femalefightnutritionist.com` mp4). Optionally upload a poster still on `ffnHero`, and set the navbar logo to the FFN SVG (`/ffn/logo.svg` / seeded `ffn-logo.svg`).
 
@@ -46,5 +59,5 @@ In the zone for `femalefightnutritionist.com`:
 ## 4. Cutover notes
 
 - Leave the old Django Members URLs alone; they are not served by atnd-me.
-- Blog bodies are stubs from seed—expand in admin as needed.
+- Blog: run `import-ffn-blog-from-heroku.ts` before public DNS cutover (or right after on staging).
 - Newsletter / cookie banner from the Django site are not recreated.
