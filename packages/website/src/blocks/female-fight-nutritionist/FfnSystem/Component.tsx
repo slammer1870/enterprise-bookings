@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { getImageUrl, type ImageLike } from '../shared'
+import { FFN_SHELL, getImageUrl, type ImageLike } from '../shared'
 import { JournalIcon, ProgramIcon, PerformIcon } from '../FfnSystemIcons'
 
 type Step = {
@@ -29,7 +29,7 @@ export const FfnSystemBlock: React.FC<{
       id="features"
       className="w-full bg-white py-6 text-gray-900 xl:py-16"
     >
-      <div className="container mx-auto">
+      <div className={FFN_SHELL}>
         {title ? (
           <h3 className="mb-4 text-3xl font-normal lg:text-4xl">{title}</h3>
         ) : null}
@@ -37,7 +37,7 @@ export const FfnSystemBlock: React.FC<{
           <h5 className="mb-10 text-xl font-light lg:text-2xl xl:mb-24">{intro}</h5>
         ) : null}
 
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 xl:gap-0">
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-3 xl:items-start xl:gap-0">
           {items.map((step, index) => {
             const mediaUrl = getImageUrl(step.icon)
             // Prefer inlined canonical icons — /ffn/*.svg 404s after host cutover redirects.
@@ -78,15 +78,15 @@ export const FfnSystemBlock: React.FC<{
                 key={`${step.title}-${index}`}
                 className={
                   flipMobile
-                    ? 'col-span-1 grid grid-flow-col grid-cols-2 gap-3 xl:grid-flow-row'
-                    : 'col-span-1 grid grid-cols-2 gap-3 xl:grid-flow-row'
+                    ? 'col-span-1 grid grid-flow-col grid-cols-2 gap-3 xl:grid-flow-row xl:grid-cols-1'
+                    : 'col-span-1 grid grid-cols-2 gap-3 xl:grid-flow-row xl:grid-cols-1'
                 }
               >
                 <div
                   className={
                     flipMobile
-                      ? 'order-3 col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center'
-                      : 'col-span-1 row-span-2 xl:order-last xl:row-span-1 xl:flex xl:justify-center'
+                      ? 'order-3 col-span-1 row-span-2 xl:order-2 xl:row-span-1 xl:flex xl:justify-center'
+                      : 'col-span-1 row-span-2 xl:order-2 xl:row-span-1 xl:flex xl:justify-center'
                   }
                 >
                   {media}
@@ -94,11 +94,11 @@ export const FfnSystemBlock: React.FC<{
                 <div
                   className={
                     flipMobile
-                      ? 'order-1 col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300'
-                      : 'col-span-1 flex items-end xl:order-first xl:col-span-3 xl:mb-4 xl:h-8 xl:justify-center xl:border-b xl:border-gray-300'
+                      ? 'order-1 col-span-1 flex items-end xl:order-1 xl:mb-4 xl:items-end xl:justify-center xl:border-b xl:border-gray-300 xl:pb-2'
+                      : 'col-span-1 flex items-end xl:order-1 xl:mb-4 xl:items-end xl:justify-center xl:border-b xl:border-gray-300 xl:pb-2'
                   }
                 >
-                  <h5 className="text-xl font-light md:text-2xl lg:mb-4 lg:text-3xl">
+                  <h5 className="text-xl font-light md:text-2xl xl:mb-0 xl:text-3xl">
                     {step.title}
                   </h5>
                 </div>
@@ -106,11 +106,11 @@ export const FfnSystemBlock: React.FC<{
                   <div
                     className={
                       flipMobile
-                        ? 'order-2 col-span-1 xl:row-span-1'
-                        : 'col-span-1 xl:row-span-1'
+                        ? 'order-2 col-span-1 xl:order-3'
+                        : 'col-span-1 xl:order-3'
                     }
                   >
-                    <p className="text-sm font-thin md:text-base lg:text-xl xl:px-4 xl:pt-6">
+                    <p className="text-sm font-thin md:text-base lg:text-xl xl:px-4 xl:pt-6 xl:text-center">
                       {step.body}
                     </p>
                   </div>

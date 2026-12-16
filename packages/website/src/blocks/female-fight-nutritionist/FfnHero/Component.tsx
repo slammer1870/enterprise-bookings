@@ -6,6 +6,7 @@ import Link from 'next/link'
 import {
   FFN_ACCENT,
   FFN_DEFAULT_VIDEO,
+  FFN_SHELL,
   getImageAlt,
   getImageUrl,
   type ImageLike,
@@ -70,7 +71,7 @@ export const FfnHeroBlock: React.FC<{
       <div className="absolute inset-0 z-[1] bg-gray-500/50" />
 
       <div className="relative z-10 flex min-h-96 w-full flex-1 flex-col pt-24 text-2xl lg:min-h-0 lg:pt-40">
-        <div className="container mx-auto flex flex-1 flex-col">
+        <div className={`${FFN_SHELL} flex flex-1 flex-col`}>
           {logoUrl ? (
             <Image
               src={logoUrl}

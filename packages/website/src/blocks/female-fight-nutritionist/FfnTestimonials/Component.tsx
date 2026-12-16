@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { getImageUrl, type ImageLike } from '../shared'
+import { FFN_SHELL, getImageUrl, type ImageLike } from '../shared'
 
 type Testimonial = {
   image?: ImageLike | null
@@ -17,7 +17,7 @@ export const FfnTestimonialsBlock: React.FC<{
 }> = ({ title = 'Client Testimonials', testimonials }) => {
   return (
     <section className="w-full bg-white py-6 text-gray-600">
-      <div className="container mx-auto">
+      <div className={FFN_SHELL}>
         {title ? (
           <h1 className="mb-8 text-3xl text-gray-900 lg:hidden">{title}</h1>
         ) : null}

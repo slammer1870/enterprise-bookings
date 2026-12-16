@@ -77,7 +77,7 @@ export const ArchiveBlock: React.FC<
 
   if (useSimpleBlogLayout) {
     return (
-      <section className="container relative mx-auto mb-12 p-4 text-gray-900" id={`block-${id}`}>
+      <section className="container relative mx-auto mb-12 text-gray-900" id={`block-${id}`}>
         <h5 className="mb-8 text-3xl font-medium md:text-4xl">{introHeading}</h5>
         <div className="mb-8 grid gap-8 border-b border-t border-border py-8 md:grid-cols-3 md:py-12">
           {posts.map((post) => {

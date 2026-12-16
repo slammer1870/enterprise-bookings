@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { CMSButton, type CMSButtonProps } from '../../../components/CMSButton'
-import { FFN_ACCENT } from '../shared'
+import { FFN_ACCENT, FFN_SHELL } from '../shared'
 
 export const FfnBeliefBlock: React.FC<{
   headline?: string | null
@@ -16,8 +16,8 @@ export const FfnBeliefBlock: React.FC<{
   const ctaLinks = (links || []).filter((item) => item?.link)
 
   return (
-    <section className="w-full bg-white py-6 text-gray-900 md:px-20 lg:hidden">
-      <div className="container mx-auto">
+    <section className="w-full bg-white py-6 text-gray-900 lg:hidden">
+      <div className={FFN_SHELL}>
         {headline ? <h5 className="mb-5 text-2xl font-normal">{headline}</h5> : null}
         {subheadline ? (
           <h6 className="mb-5 text-lg font-thin text-gray-800">{subheadline}</h6>
