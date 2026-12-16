@@ -3109,6 +3109,10 @@ export interface DhPricingBlock {
             }[]
           | null;
         note?: string | null;
+        /**
+         * Highlight this option with a Popular tag and accent border.
+         */
+        popular?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -6743,6 +6747,7 @@ export interface DhPricingBlockSelect<T extends boolean = true> {
               id?: T;
             };
         note?: T;
+        popular?: T;
         id?: T;
       };
   id?: T;

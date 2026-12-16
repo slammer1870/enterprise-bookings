@@ -46,7 +46,7 @@ export const FfnAboutBlock: React.FC<{
           {imageUrl ? (
             <>
               <div
-                className="absolute inset-0 left-0 top-0 z-10 flex h-full w-full flex-col items-center justify-center p-4"
+                className="absolute inset-0 left-0 top-0 z-10 flex h-full w-full flex-col items-center justify-center py-4"
                 style={{ backgroundColor: FFN_ACCENT_SOFT }}
               >
                 <div className="text-white md:mx-20">

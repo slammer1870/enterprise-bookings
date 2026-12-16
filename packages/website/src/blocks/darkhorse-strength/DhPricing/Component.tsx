@@ -5,6 +5,7 @@ type PricingOption = {
   price: string
   features: { feature: string }[]
   note: string
+  popular?: boolean | null
 }
 
 type PricingProps = {
@@ -38,37 +39,50 @@ export const DhPricingBlock: React.FC<PricingProps> = ({
           <p className="text-base leading-relaxed text-gray-600">{description}</p>
         </div>
         <div className="-m-4 flex flex-wrap">
-          {pricingOptions.map((option, index) => (
-            <div key={index} className={cardWidthClass(count)}>
-              <div className="relative flex h-full flex-col overflow-hidden rounded-lg border-2 border-border p-6">
-                <h2 className="title-font mb-1 text-sm font-medium tracking-widest">
-                  {option.title}
-                </h2>
-                <h1 className="mb-4 border-b border-border pb-4 text-4xl leading-none text-foreground sm:text-5xl">
-                  {option.price}
-                </h1>
-                {option.features.map((feature, idx) => (
-                  <p key={idx} className="mb-2 flex items-start text-muted-foreground">
-                    <span className="mr-2 mt-1 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <svg
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2.5"
-                        className="h-3 w-3"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M20 6L9 17l-5-5"></path>
-                      </svg>
+          {pricingOptions.map((option, index) => {
+            const isPopular = Boolean(option.popular)
+
+            return (
+              <div key={index} className={cardWidthClass(count)}>
+                <div
+                  className={`relative flex h-full flex-col overflow-hidden rounded-lg border-2 p-6 ${
+                    isPopular ? 'border-indigo-500' : 'border-border'
+                  }`}
+                >
+                  {isPopular ? (
+                    <span className="absolute right-0 top-0 rounded-bl bg-indigo-500 px-3 py-1 text-xs tracking-widest text-white">
+                      Popular
                     </span>
-                    {feature.feature}
-                  </p>
-                ))}
-                <p className="mt-3 text-xs text-muted-foreground">{option.note}</p>
+                  ) : null}
+                  <h2 className="title-font mb-1 text-sm font-medium tracking-widest">
+                    {option.title}
+                  </h2>
+                  <h1 className="mb-4 border-b border-border pb-4 text-4xl leading-none text-foreground sm:text-5xl">
+                    {option.price}
+                  </h1>
+                  {option.features.map((feature, idx) => (
+                    <p key={idx} className="mb-2 flex items-start text-muted-foreground">
+                      <span className="mr-2 mt-1 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <svg
+                          fill="none"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2.5"
+                          className="h-3 w-3"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M20 6L9 17l-5-5"></path>
+                        </svg>
+                      </span>
+                      {feature.feature}
+                    </p>
+                  ))}
+                  <p className="mt-3 text-xs text-muted-foreground">{option.note}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

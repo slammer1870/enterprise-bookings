@@ -638,6 +638,7 @@ async function main() {
               {
                 title: '3 MONTH ONE TO ONE INTENSIVE COURSE',
                 price: '€749 /3 month cycle',
+                popular: true,
                 features: [
                   {
                     feature:

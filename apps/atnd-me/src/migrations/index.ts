@@ -204,6 +204,7 @@ import * as migration_20261023_000004_event_type_override_pools from './20261023
 import * as migration_20261124_000001_class_pass_checkout_block from './20261124_000001_class_pass_checkout_block'
 import * as migration_20261125_000001_subscription_checkout_block from './20261125_000001_subscription_checkout_block'
 import * as migration_20261215_000001_ffn_blocks from './20261215_000001_ffn_blocks'
+import * as migration_20261215_000002_dh_pricing_popular from './20261215_000002_dh_pricing_popular'
 
 export const migrations = [
   {
@@ -1235,5 +1236,10 @@ export const migrations = [
     up: migration_20261215_000001_ffn_blocks.up,
     down: migration_20261215_000001_ffn_blocks.down,
     name: '20261215_000001_ffn_blocks',
+  },
+  {
+    up: migration_20261215_000002_dh_pricing_popular.up,
+    down: migration_20261215_000002_dh_pricing_popular.down,
+    name: '20261215_000002_dh_pricing_popular',
   },
 ]

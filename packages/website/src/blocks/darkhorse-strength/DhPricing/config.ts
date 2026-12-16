@@ -60,6 +60,15 @@ export const DhPricing: Block = {
           defaultValue:
             'If you have any questions about membership please contact info@darkhorsestrength.ie',
         },
+        {
+          name: 'popular',
+          type: 'checkbox',
+          label: 'Popular',
+          defaultValue: false,
+          admin: {
+            description: 'Highlight this option with a Popular tag and accent border.',
+          },
+        },
       ],
     },
   ],
