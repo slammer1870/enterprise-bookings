@@ -31,9 +31,9 @@ export const DhPricingBlock: React.FC<PricingProps> = ({
   return (
     <section className="body-font min-h-screen overflow-hidden text-muted-foreground">
       {/* py-28 clears the absolute/fixed navbar on pages without a hero */}
-      <div className="container mx-auto px-4 py-28 lg:px-0">
+      <div className="container mx-auto px-4 py-28 sm:px-6 lg:px-8">
         <div className="mb-8 flex w-full flex-col text-left">
-          <h1 className="title-font mb-2 text-3xl font-medium text-foreground sm:text-4xl">
+          <h1 className="title-font mb-2 text-2xl font-medium text-foreground sm:text-3xl">
             {title}
           </h1>
           <p className="text-base leading-relaxed text-gray-600">{description}</p>
@@ -54,7 +54,7 @@ export const DhPricingBlock: React.FC<PricingProps> = ({
                       Popular
                     </span>
                   ) : null}
-                  <h2 className="title-font mb-1 text-sm font-medium tracking-widest">
+                  <h2 className="title-font mb-1 text-base font-medium tracking-widest sm:text-lg">
                     {option.title}
                   </h2>
                   <h1 className="mb-4 border-b border-border pb-4 text-4xl leading-none text-foreground sm:text-5xl">
