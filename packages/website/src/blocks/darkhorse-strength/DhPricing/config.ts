@@ -4,8 +4,8 @@ export const DhPricing: Block = {
   interfaceName: 'DhPricingBlock',
   slug: 'dhPricing',
   labels: {
-    singular: 'Pricing (Dark Horse)',
-    plural: 'Pricing (Dark Horse)',
+    singular: 'Pricing',
+    plural: 'Pricing',
   },
   fields: [
     {

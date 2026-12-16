@@ -106,6 +106,14 @@ export const ArchiveBlock: React.FC<
             )
           })}
         </div>
+        <div className="flex justify-end">
+          <Link
+            href="/posts"
+            className="text-base font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            View all blog posts →
+          </Link>
+        </div>
       </section>
     )
   }
