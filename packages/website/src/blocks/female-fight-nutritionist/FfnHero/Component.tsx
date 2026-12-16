@@ -43,14 +43,14 @@ export const FfnHeroBlock: React.FC<{
   const logoUrl = getImageUrl(logo)
 
   return (
-    <header className="relative flex flex-col overflow-hidden bg-gray-900 text-white">
+    <header className="relative flex min-h-96 flex-col overflow-hidden bg-gray-900 text-white lg:h-screen lg:min-h-screen">
       <video
         autoPlay
         loop
         muted
         playsInline
         poster={bgUrl || undefined}
-        className="absolute inset-0 z-0 h-96 min-h-96 w-full object-cover lg:h-screen lg:min-h-screen"
+        className="absolute inset-0 z-0 h-full w-full object-cover"
       >
         <source src={FFN_DEFAULT_VIDEO} type="video/mp4" />
       </video>
@@ -69,8 +69,8 @@ export const FfnHeroBlock: React.FC<{
 
       <div className="absolute inset-0 z-[1] bg-gray-500/50" />
 
-      <div className="relative z-10 flex min-h-96 w-full flex-col px-4 pt-24 text-2xl lg:min-h-screen lg:pt-40">
-        <div className="container relative mx-auto flex h-full flex-1 flex-col">
+      <div className="relative z-10 flex min-h-96 w-full flex-1 flex-col px-4 pt-24 text-2xl lg:min-h-0 lg:pt-40">
+        <div className="container mx-auto flex flex-1 flex-col">
           {logoUrl ? (
             <Image
               src={logoUrl}
@@ -110,7 +110,7 @@ export const FfnHeroBlock: React.FC<{
           </div>
 
           {tagline ? (
-            <h5 className="absolute bottom-20 right-0 mb-5 text-right text-lg uppercase lg:bottom-8 lg:mb-4">
+            <h5 className="mt-auto mb-6 self-end text-right text-lg uppercase lg:mb-8">
               {tagline}
             </h5>
           ) : null}
