@@ -16,7 +16,7 @@ export const FfnTestimonialsBlock: React.FC<{
   testimonials?: Testimonial[] | null
 }> = ({ title = 'Client Testimonials', testimonials }) => {
   return (
-    <section className="w-full bg-white px-4 py-6 text-gray-600">
+    <section className="w-full bg-white py-6 text-gray-600">
       <div className="container mx-auto">
         {title ? (
           <h1 className="mb-8 text-3xl text-gray-900 lg:hidden">{title}</h1>

@@ -57,7 +57,7 @@ export const DhPricingBlock: React.FC<PricingProps> = ({
                   <h2 className="title-font mb-1 text-base font-medium tracking-widest sm:text-lg">
                     {option.title}
                   </h2>
-                  <h1 className="mb-4 border-b border-border pb-4 text-4xl leading-none text-foreground sm:text-5xl">
+                  <h1 className="mb-4 border-b border-border pb-4 text-4xl leading-none text-foreground">
                     {option.price}
                   </h1>
                   {option.features.map((feature, idx) => (

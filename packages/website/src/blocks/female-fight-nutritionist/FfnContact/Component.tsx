@@ -22,7 +22,7 @@ export const FfnContactBlock: React.FC<{
   }
 }> = ({ title, description, form }) => {
   return (
-    <section id="contact" className="w-full bg-white px-4 py-16 text-gray-900 lg:py-24">
+    <section id="contact" className="w-full bg-white py-16 text-gray-900 lg:py-24">
       <div className="container mx-auto items-center justify-between lg:flex lg:flex-row lg:gap-12">
         <div className="mb-8 w-full max-w-screen-sm lg:mb-0">
           <h1 className="mb-4 text-3xl font-medium">{title}</h1>

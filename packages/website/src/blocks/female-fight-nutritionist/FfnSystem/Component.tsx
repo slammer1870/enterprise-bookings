@@ -27,7 +27,7 @@ export const FfnSystemBlock: React.FC<{
   return (
     <section
       id="features"
-      className="w-full bg-white px-4 py-6 text-gray-900 xl:py-16"
+      className="w-full bg-white py-6 text-gray-900 xl:py-16"
     >
       <div className="container mx-auto">
         {title ? (

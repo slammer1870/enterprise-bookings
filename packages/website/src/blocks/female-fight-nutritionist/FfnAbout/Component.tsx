@@ -27,9 +27,9 @@ export const FfnAboutBlock: React.FC<{
 
   return (
     <section className="w-full bg-white py-6 text-gray-900 xl:py-12">
-      {/* Avoid `container` here — its padding-inline wins over px-0 and leaves a gray strip left of the pink panel. */}
-      <div className="mx-auto w-full px-4 sm:max-w-screen-sm md:max-w-screen-md md:px-8 lg:mb-16 lg:flex lg:max-w-screen-lg lg:flex-row-reverse lg:items-stretch lg:bg-gray-400 lg:px-0 xl:mb-20 xl:max-w-screen-xl 2xl:max-w-[86rem]">
-        <div className="p-4 md:mx-20 lg:mx-0 lg:flex lg:w-7/12 lg:flex-col lg:justify-center lg:p-20 lg:text-white">
+      {/* No outer horizontal padding — pink panel is full-bleed on mobile; text columns pad themselves. */}
+      <div className="mx-auto w-full sm:max-w-screen-sm md:max-w-screen-md lg:mb-16 lg:flex lg:max-w-screen-lg lg:flex-row-reverse lg:items-stretch lg:bg-gray-400 xl:mb-20 xl:max-w-screen-xl 2xl:max-w-[86rem]">
+        <div className="px-4 py-4 md:px-8 lg:mx-0 lg:flex lg:w-7/12 lg:flex-col lg:justify-center lg:p-20 lg:text-white">
           {title ? (
             <h3 className="mb-4 text-3xl font-normal lg:text-4xl">{title}</h3>
           ) : null}
@@ -78,7 +78,7 @@ export const FfnAboutBlock: React.FC<{
         </div>
 
         {quote ? (
-          <div className="p-4 md:mx-20 lg:hidden">
+          <div className="px-4 py-4 md:px-8 lg:hidden">
             <h5 className="mb-4 text-xl font-light">
               &ldquo;{formatQuote(quote)}&rdquo; - Lindsey
             </h5>

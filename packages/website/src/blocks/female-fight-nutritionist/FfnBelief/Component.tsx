@@ -16,7 +16,7 @@ export const FfnBeliefBlock: React.FC<{
   const ctaLinks = (links || []).filter((item) => item?.link)
 
   return (
-    <section className="w-full bg-white px-4 py-6 text-gray-900 md:px-20 lg:hidden">
+    <section className="w-full bg-white py-6 text-gray-900 md:px-20 lg:hidden">
       <div className="container mx-auto">
         {headline ? <h5 className="mb-5 text-2xl font-normal">{headline}</h5> : null}
         {subheadline ? (
