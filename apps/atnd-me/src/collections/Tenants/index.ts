@@ -78,6 +78,12 @@ const EXTRA_BLOCK_LABELS: Record<string, string> = {
   clMission: 'Croí Lán – Mission / Story',
   clPillars: 'Croí Lán – Pillars (Release / Relax / Recover)',
   clSaunaBenefits: 'Croí Lán – Sauna health benefits',
+  ffnHero: 'Hero (FFN)',
+  ffnBelief: 'Belief + CTA (FFN)',
+  ffnSystem: 'System Steps (FFN)',
+  ffnAbout: 'About (FFN)',
+  ffnTestimonials: 'Testimonials (FFN)',
+  ffnContact: 'Contact (FFN)',
 }
 
 /** Stripe Connect onboarding status (step 2.1). */

@@ -129,4 +129,28 @@ export const blockLoaders: Record<string, BlockLoader> = {
     import('@repo/website/src/blocks/holohan-wellness/HwHeroServices').then(
       (m) => m.HwHeroServicesBlock,
     ),
+  ffnHero: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnHero').then(
+      (m) => m.FfnHeroBlock,
+    ),
+  ffnBelief: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnBelief').then(
+      (m) => m.FfnBeliefBlock,
+    ),
+  ffnSystem: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnSystem').then(
+      (m) => m.FfnSystemBlock,
+    ),
+  ffnAbout: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnAbout').then(
+      (m) => m.FfnAboutBlock,
+    ),
+  ffnTestimonials: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnTestimonials').then(
+      (m) => m.FfnTestimonialsBlock,
+    ),
+  ffnContact: () =>
+    import('@repo/website/src/blocks/female-fight-nutritionist/FfnContact').then(
+      (m) => m.FfnContactBlock,
+    ),
 }
