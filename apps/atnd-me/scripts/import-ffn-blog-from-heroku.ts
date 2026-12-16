@@ -146,7 +146,8 @@ function scrapeIndex(html: string, baseUrl: string): ScrapedIndexEntry[] {
   const seen = new Set<string>()
   const entries: ScrapedIndexEntry[] = []
 
-  for (const anchor of Array.from(doc.querySelectorAll('a[href*="/blog/"]'))) {
+  for (const el of Array.from(doc.querySelectorAll('a[href*="/blog/"]'))) {
+    const anchor = el as HTMLAnchorElement
     const href = anchor.getAttribute('href') || ''
     const pathMatch = href.match(/\/blog\/([^/?#]+)\/?/)
     if (!pathMatch) continue
@@ -192,8 +193,8 @@ function extractPostBody(html: string): { title: string; bodyHtml: string } {
   }
 
   // Drop nested title if the CMS put the h1 inside the prose wrapper.
-  for (const h1 of Array.from(prose.querySelectorAll('h1'))) {
-    h1.remove()
+  for (const heading of Array.from(prose.querySelectorAll('h1'))) {
+    ;(heading as HTMLHeadingElement).remove()
   }
 
   return { title, bodyHtml: prose.innerHTML }
@@ -212,7 +213,7 @@ async function materializeImageSrc(
 ): Promise<{ data: Buffer; mimetype: string; ext: string } | null> {
   if (src.startsWith('data:')) {
     const match = src.match(/^data:([^;]+);base64,([\s\S]+)$/)
-    if (!match) return null
+    if (!match?.[1] || !match[2]) return null
     const mimetype = match[1]
     const data = Buffer.from(match[2], 'base64')
     return { data, mimetype, ext: mimeToExt(mimetype) }
@@ -341,7 +342,10 @@ async function ensureMediaFromSrc(args: {
     return null
   }
 
-  const hash = createHash('sha256').update(materialized.data).digest('hex').slice(0, 12)
+  const hash = createHash('sha256')
+    .update(Uint8Array.from(materialized.data))
+    .digest('hex')
+    .slice(0, 12)
   const filename = `ffn-blog-${slug}-${imageIndex}-${hash}.${materialized.ext}`
 
   const existing = await payload.find({
@@ -427,7 +431,8 @@ async function bodyHtmlToLexical(args: {
   }
 
   if (root) {
-    for (const node of Array.from(root.childNodes)) {
+    for (const childNode of Array.from(root.childNodes)) {
+      const node = childNode as ChildNode
       if (node.nodeType === node.TEXT_NODE) {
         const text = (node.textContent || '').replace(/\u00a0/g, ' ').trim()
         if (!text) continue
