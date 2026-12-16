@@ -205,6 +205,7 @@ import * as migration_20261124_000001_class_pass_checkout_block from './20261124
 import * as migration_20261125_000001_subscription_checkout_block from './20261125_000001_subscription_checkout_block'
 import * as migration_20261215_000001_ffn_blocks from './20261215_000001_ffn_blocks'
 import * as migration_20261215_000002_dh_pricing_popular from './20261215_000002_dh_pricing_popular'
+import * as migration_20261216_000001_ffn_hero_background_video from './20261216_000001_ffn_hero_background_video'
 
 export const migrations = [
   {
@@ -1241,5 +1242,10 @@ export const migrations = [
     up: migration_20261215_000002_dh_pricing_popular.up,
     down: migration_20261215_000002_dh_pricing_popular.down,
     name: '20261215_000002_dh_pricing_popular',
+  },
+  {
+    up: migration_20261216_000001_ffn_hero_background_video.up,
+    down: migration_20261216_000001_ffn_hero_background_video.down,
+    name: '20261216_000001_ffn_hero_background_video',
   },
 ]

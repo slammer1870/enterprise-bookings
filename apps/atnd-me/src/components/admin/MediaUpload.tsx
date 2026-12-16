@@ -42,7 +42,7 @@ export function MediaUpload() {
         }}
       >
         Maximum upload file size: {MEDIA_MAX_FILE_SIZE_LABEL}. Recommended for images:{' '}
-        &lt;500KB.
+        &lt;500KB. Videos: MP4/WebM only.
       </p>
       <Upload
         collectionSlug={collectionSlug}
