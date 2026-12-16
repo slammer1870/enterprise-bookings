@@ -9,14 +9,31 @@ export const FfnHero: Block = {
   },
   fields: [
     {
+      name: 'backgroundVideo',
+      type: 'upload',
+      relationTo: 'media',
+      required: false,
+      label: 'Background Video',
+      filterOptions: {
+        mimeType: { contains: 'video' },
+      },
+      admin: {
+        description:
+          'MP4/WebM looping background. Upload under Media first (max 12MB). Falls back to the default FFN clip if empty.',
+      },
+    },
+    {
       name: 'backgroundImage',
       type: 'upload',
       relationTo: 'media',
       required: false,
       label: 'Background Image (poster / fallback)',
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
       admin: {
         description:
-          'Optional still used as the video poster. The hero video defaults to the live-site background clip.',
+          'Optional still used as the video poster while the clip loads (and as a fallback).',
       },
     },
     {

@@ -3528,7 +3528,11 @@ export interface HwHeroServicesBlock {
  */
 export interface FfnHeroBlock {
   /**
-   * Optional still used as the video poster. The hero video defaults to the live-site background clip.
+   * MP4/WebM looping background. Upload under Media first (max 12MB). Falls back to the default FFN clip if empty.
+   */
+  backgroundVideo?: (number | null) | Media;
+  /**
+   * Optional still used as the video poster while the clip loads (and as a fallback).
    */
   backgroundImage?: (number | null) | Media;
   /**
@@ -7022,6 +7026,7 @@ export interface HwHeroServicesBlockSelect<T extends boolean = true> {
  * via the `definition` "FfnHeroBlock_select".
  */
 export interface FfnHeroBlockSelect<T extends boolean = true> {
+  backgroundVideo?: T;
   backgroundImage?: T;
   logo?: T;
   titleLine1?: T;

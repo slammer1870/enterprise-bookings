@@ -26,6 +26,7 @@ const DESKTOP_CTAS = [
 ] as const
 
 export const FfnHeroBlock: React.FC<{
+  backgroundVideo?: ImageLike | null
   backgroundImage?: ImageLike | null
   logo?: ImageLike | null
   titleLine1?: string | null
@@ -33,6 +34,7 @@ export const FfnHeroBlock: React.FC<{
   titleLine3?: string | null
   tagline?: string | null
 }> = ({
+  backgroundVideo,
   backgroundImage,
   logo,
   titleLine1 = 'Female',
@@ -40,6 +42,7 @@ export const FfnHeroBlock: React.FC<{
   titleLine3 = 'Nutritionist',
   tagline = 'Creating output optimised by input',
 }) => {
+  const videoUrl = getImageUrl(backgroundVideo) || FFN_DEFAULT_VIDEO
   const bgUrl = getImageUrl(backgroundImage)
   const logoUrl = getImageUrl(logo)
 
@@ -53,7 +56,7 @@ export const FfnHeroBlock: React.FC<{
         poster={bgUrl || undefined}
         className="absolute inset-0 z-0 h-full w-full object-cover"
       >
-        <source src={FFN_DEFAULT_VIDEO} type="video/mp4" />
+        <source src={videoUrl} type="video/mp4" />
       </video>
 
       {!bgUrl ? null : (
