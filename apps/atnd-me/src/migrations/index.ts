@@ -207,6 +207,7 @@ import * as migration_20261214_000001_password_reset_requested_at from './202612
 import * as migration_20261215_000001_ffn_blocks from './20261215_000001_ffn_blocks'
 import * as migration_20261215_000002_dh_pricing_popular from './20261215_000002_dh_pricing_popular'
 import * as migration_20261216_000001_ffn_hero_background_video from './20261216_000001_ffn_hero_background_video'
+import * as migration_20261217_000001_media_object_key from './20261217_000001_media_object_key'
 
 export const migrations = [
   {
@@ -1238,6 +1239,8 @@ export const migrations = [
     up: migration_20261214_000001_password_reset_requested_at.up,
     down: migration_20261214_000001_password_reset_requested_at.down,
     name: '20261214_000001_password_reset_requested_at',
+  },
+  {
     up: migration_20261215_000001_ffn_blocks.up,
     down: migration_20261215_000001_ffn_blocks.down,
     name: '20261215_000001_ffn_blocks',
@@ -1251,5 +1254,10 @@ export const migrations = [
     up: migration_20261216_000001_ffn_hero_background_video.up,
     down: migration_20261216_000001_ffn_hero_background_video.down,
     name: '20261216_000001_ffn_hero_background_video',
+  },
+  {
+    up: migration_20261217_000001_media_object_key.up,
+    down: migration_20261217_000001_media_object_key.down,
+    name: '20261217_000001_media_object_key',
   },
 ]
