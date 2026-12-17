@@ -220,9 +220,18 @@ async function loadTimeslotReceipt(
 
 type ReceiptOverrides = Partial<Pick<ReceiptData, 'paymentMethod' | 'amountPaidCents' | 'currency'>>
 
+function parsePositiveInt(value: string | undefined): number | null {
+  if (!value || !/^\d+$/.test(value)) return null
+  const parsed = parseInt(value, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
 /**
  * Fetch receipt data from a Stripe PaymentIntent (drop-in payment).
  * Verifies the payment belongs to the current user via transaction -> booking -> user.
+ *
+ * Slot count comes from transactions for this PaymentIntent (one per booked spot).
+ * Metadata `quantity` is only used as a fallback cap when transactions are not yet readable.
  */
 export async function getReceiptFromPaymentIntent(
   payload: Payload,
@@ -236,109 +245,83 @@ export async function getReceiptFromPaymentIntent(
       stripePaymentIntentId: { equals: paymentIntentId },
       paymentMethod: { equals: 'stripe' },
     },
-    depth: 2,
+    depth: 0,
+    // Multi-quantity drop-ins create one transaction per slot; default Payload limit is 10.
+    limit: 100,
     overrideAccess: true,
     select: { booking: true } as any,
   })
 
-  const bookings: {
-    id: number
-    user: number | { id: number }
-    timeslot: number | { id: number }
-  }[] = []
-
-  for (const tx of transactions.docs) {
-    const b = tx.booking
-    if (typeof b === 'object' && b !== null && 'id' in b) {
-      const uid =
-        typeof b.user === 'object' && b.user !== null && 'id' in b.user ? b.user.id : b.user
-      if (Number(uid) === userId) {
-        bookings.push(
-          b as { id: number; user: number | { id: number }; timeslot: number | { id: number } },
-        )
-      }
-    }
-  }
-
-  if (bookings.length === 0) {
-    const pi = await retrieveSucceededPaymentIntent(
-      paymentIntentId,
-      opts?.stripeAccountId ?? null,
-    )
-    if (!pi) return null
-
-    const metadataBookingIds = parseBookingIds(pi.metadata ?? {})
-    if (metadataBookingIds.length > 0) {
-      return getReceiptFromBookingIds(payload, metadataBookingIds, userId, {
-        paymentMethod: 'stripe',
-        amountPaidCents: typeof pi.amount === 'number' ? pi.amount : null,
-        currency: pi.currency ?? 'eur',
-      })
-    }
-
-    const metaUserId = pi.metadata?.userId ? parseInt(pi.metadata.userId, 10) : NaN
-    const metaTimeslotId = pi.metadata?.timeslotId
-      ? parseInt(pi.metadata.timeslotId, 10)
-      : pi.metadata?.lessonId
-        ? parseInt(pi.metadata.lessonId, 10)
-        : NaN
-
-    if (!Number.isNaN(metaUserId) && metaUserId === userId && !Number.isNaN(metaTimeslotId)) {
-      const recentBookings = await payload.find({
-        collection: 'bookings',
-        where: {
-          user: { equals: userId },
-          timeslot: { equals: metaTimeslotId },
-          status: { equals: 'confirmed' },
-        },
-        depth: 0,
-        sort: '-createdAt',
-        limit: 10,
-        overrideAccess: true,
-        select: { id: true } as any,
-      })
-
-      const ids = recentBookings.docs
-        .map((doc) => (doc as { id?: number }).id)
-        .filter((id): id is number => typeof id === 'number')
-
-      if (ids.length > 0) {
-        return getReceiptFromBookingIds(payload, ids, userId, {
-          paymentMethod: 'stripe',
-          amountPaidCents: typeof pi.amount === 'number' ? pi.amount : null,
-          currency: pi.currency ?? 'eur',
-        })
-      }
-    }
-
-    return null
-  }
-
-  const firstBooking = bookings[0]
-  if (!firstBooking) return null
-
-  const timeslotRef = firstBooking.timeslot
-  const timeslotId =
-    typeof timeslotRef === 'object' && timeslotRef !== null && 'id' in timeslotRef
-      ? (timeslotRef as { id: number }).id
-      : timeslotRef
-
-  const loaded = await loadTimeslotReceipt(payload, timeslotId)
-  if (!loaded?.timeslot) return null
+  const bookingIdsFromTx = [
+    ...new Set(
+      transactions.docs
+        .map((tx) => relationId((tx as { booking?: unknown }).booking))
+        .filter((id): id is number => typeof id === 'number'),
+    ),
+  ]
 
   const { amountPaidCents, currency } = await fetchStripeAmount(
     paymentIntentId,
     opts?.stripeAccountId ?? null,
   )
-
-  return {
-    timeslot: loaded.timeslot,
-    timeZone: loaded.timeZone,
-    bookingCount: bookings.length,
+  const stripeOverrides: ReceiptOverrides = {
+    paymentMethod: 'stripe',
     amountPaidCents,
     currency,
-    paymentMethod: 'stripe',
   }
+
+  if (bookingIdsFromTx.length > 0) {
+    return getReceiptFromBookingIds(payload, bookingIdsFromTx, userId, stripeOverrides)
+  }
+
+  const pi = await retrieveSucceededPaymentIntent(
+    paymentIntentId,
+    opts?.stripeAccountId ?? null,
+  )
+  if (!pi) return null
+
+  const piOverrides: ReceiptOverrides = {
+    paymentMethod: 'stripe',
+    amountPaidCents: typeof pi.amount === 'number' ? pi.amount : null,
+    currency: pi.currency ?? 'eur',
+  }
+
+  const metadataBookingIds = parseBookingIds(pi.metadata ?? {})
+  if (metadataBookingIds.length > 0) {
+    return getReceiptFromBookingIds(payload, metadataBookingIds, userId, piOverrides)
+  }
+
+  const metaUserId = parsePositiveInt(pi.metadata?.userId)
+  const metaTimeslotId =
+    parsePositiveInt(pi.metadata?.timeslotId) ?? parsePositiveInt(pi.metadata?.lessonId)
+  // Prefer the paid quantity so we do not include earlier bookings on the same timeslot.
+  const metaQuantity = parsePositiveInt(pi.metadata?.quantity) ?? 1
+
+  if (metaUserId != null && metaUserId === userId && metaTimeslotId != null) {
+    const recentBookings = await payload.find({
+      collection: 'bookings',
+      where: {
+        user: { equals: userId },
+        timeslot: { equals: metaTimeslotId },
+        status: { equals: 'confirmed' },
+      },
+      depth: 0,
+      sort: '-createdAt',
+      limit: metaQuantity,
+      overrideAccess: true,
+      select: { id: true } as any,
+    })
+
+    const ids = recentBookings.docs
+      .map((doc) => (doc as { id?: number }).id)
+      .filter((id): id is number => typeof id === 'number')
+
+    if (ids.length > 0) {
+      return getReceiptFromBookingIds(payload, ids, userId, piOverrides)
+    }
+  }
+
+  return null
 }
 
 /**

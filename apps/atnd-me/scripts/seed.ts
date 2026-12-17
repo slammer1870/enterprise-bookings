@@ -60,7 +60,7 @@ async function main() {
     const payload = await getPayload()
 
     // Find or create an admin user for the request context
-    let adminUser = await payload.find({
+    const adminUser = await payload.find({
       collection: 'users',
       where: {
         role: {
