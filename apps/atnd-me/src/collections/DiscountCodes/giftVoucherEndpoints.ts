@@ -2,6 +2,7 @@ import { APIError, type Endpoint, type PayloadRequest } from 'payload'
 
 import {
   buildGiftVoucherPdfBytes,
+  loadGiftVoucherPdfLogo,
   sendGiftVoucherEmail,
 } from '@/lib/stripe-connect/giftVoucherDelivery'
 import { isGiftVoucherAdminEligible } from '@/lib/stripe-connect/giftVoucherEligibility'
@@ -147,11 +148,15 @@ export const downloadGiftVoucherEndpoint: Endpoint = {
     const { doc, tenantId } = await loadGiftVoucherForRequest(req, req.routeParams?.id)
     const branding = await resolveTenantEmailBranding(req.payload, tenantId)
     const details = deliveryDetailsFromDoc(doc)
-    const pdf = buildGiftVoucherPdfBytes({
-      ...details,
-      tenantName: branding.name,
-      logoUrl: branding.logoUrl,
-    })
+    const logo = await loadGiftVoucherPdfLogo(branding.logoUrl)
+    const pdf = buildGiftVoucherPdfBytes(
+      {
+        ...details,
+        tenantName: branding.name,
+        logoUrl: branding.logoUrl,
+      },
+      logo,
+    )
     const filename = `gift-voucher-${details.code || doc.id}.pdf`
 
     return new Response(new Uint8Array(pdf), {

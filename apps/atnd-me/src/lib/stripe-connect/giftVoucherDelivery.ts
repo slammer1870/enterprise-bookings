@@ -1,8 +1,9 @@
 /**
  * Email + downloadable PDF for prepaid gift vouchers (purchase flow + admin).
- * PDF mirrors the customer email card: tenant header + the same body copy.
+ * PDF mirrors the customer email card: tenant header (logo + name) + the same body copy.
  */
 import type { Payload } from 'payload'
+import sharp from 'sharp'
 
 import {
   resolveTenantEmailBranding,
@@ -172,23 +173,91 @@ function pdfCenteredText(
   return pdfTextAt(font, size, x, y, safe)
 }
 
+/** Email header logo: width 160, max-height 48. */
+const EMAIL_LOGO_MAX_W = 160
+const EMAIL_LOGO_MAX_H = 48
+const LOGO_FETCH_MAX_BYTES = 8 * 1024 * 1024
+
+export type GiftVoucherPdfLogo = {
+  jpeg: Uint8Array
+  width: number
+  height: number
+}
+
+function concatPdfParts(parts: Array<string | Uint8Array>): Uint8Array {
+  const enc = new TextEncoder()
+  const bins = parts.map((p) => (typeof p === 'string' ? enc.encode(p) : p))
+  const total = bins.reduce((n, b) => n + b.byteLength, 0)
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const b of bins) {
+    out.set(b, offset)
+    offset += b.byteLength
+  }
+  return out
+}
+
 /**
- * Minimal single-page PDF that mirrors the customer email card layout.
- * Logo images are omitted (email-only); tenant name + body copy match the email.
+ * Fetch + normalize a tenant logo for PDF embedding (JPEG XObject).
+ * Returns null when missing or unloadable so download still works without a logo.
  */
-export function buildGiftVoucherPdfBytes(details: GiftVoucherDeliveryDetails): Uint8Array {
+export async function loadGiftVoucherPdfLogo(
+  logoUrl?: string | null,
+): Promise<GiftVoucherPdfLogo | null> {
+  if (typeof logoUrl !== 'string' || !logoUrl.trim()) return null
+  try {
+    const res = await fetch(logoUrl.trim(), { signal: AbortSignal.timeout(8000) })
+    if (!res.ok) return null
+    const input = Buffer.from(await res.arrayBuffer())
+    if (input.byteLength === 0 || input.byteLength > LOGO_FETCH_MAX_BYTES) return null
+
+    const { data, info } = await sharp(input)
+      .rotate()
+      .resize({
+        width: EMAIL_LOGO_MAX_W,
+        height: EMAIL_LOGO_MAX_H,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      // JPEG has no alpha; match the white email card behind transparent PNGs.
+      .flatten({ background: { r: 255, g: 255, b: 255 } })
+      .jpeg({ quality: 90 })
+      .toBuffer({ resolveWithObject: true })
+
+    if (!info.width || !info.height) return null
+    return { jpeg: new Uint8Array(data), width: info.width, height: info.height }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Minimal single-page PDF that mirrors the customer email card layout
+ * (logo + tenant name header, then the same body copy).
+ */
+export function buildGiftVoucherPdfBytes(
+  details: GiftVoucherDeliveryDetails,
+  logo?: GiftVoucherPdfLogo | null,
+): Uint8Array {
   const copy = buildGiftVoucherCopy(details)
+  const hasLogo = Boolean(logo && logo.width > 0 && logo.height > 0 && logo.jpeg.byteLength > 0)
 
   // Email-like card on #f6f9fc page (US Letter).
   const pageW = 612
   const pageH = 792
   const cardX = 56
   const cardW = 500
-  const cardY = 250
-  const cardH = 420
+  const cardH = hasLogo ? 480 : 420
+  const cardY = hasLogo ? 200 : 250
   const padX = cardX + 24
-  const headerBaseline = cardY + cardH - 48
-  const dividerY = cardY + cardH - 72
+  const nameSize = 22
+
+  const logoDrawW = hasLogo ? logo!.width : 0
+  const logoDrawH = hasLogo ? logo!.height : 0
+  const headerTop = cardY + cardH - 28
+  const logoBottom = hasLogo ? headerTop - logoDrawH : headerTop
+  const nameBaseline = hasLogo ? logoBottom - 12 - nameSize * 0.75 : headerTop - nameSize * 0.75
+  const dividerY = nameBaseline - 20
 
   const ops: string[] = [
     // Page background (#f6f9fc)
@@ -201,12 +270,25 @@ export function buildGiftVoucherPdfBytes(details: GiftVoucherDeliveryDetails): U
     '0.933 0.933 0.933 RG',
     '1 w',
     `${cardX} ${cardY} ${cardW} ${cardH} re S`,
+  ]
+
+  if (hasLogo) {
+    const logoX = (pageW - logoDrawW) / 2
+    ops.push(
+      'q',
+      `${logoDrawW} 0 0 ${logoDrawH} ${logoX.toFixed(2)} ${logoBottom.toFixed(2)} cm`,
+      '/Im1 Do',
+      'Q',
+    )
+  }
+
+  ops.push(
     // Header divider (#eaeaea)
     '0.918 0.918 0.918 RG',
-    `${cardX + 16} ${dividerY} m ${cardX + cardW - 16} ${dividerY} l S`,
+    `${cardX + 16} ${dividerY.toFixed(2)} m ${cardX + cardW - 16} ${dividerY.toFixed(2)} l S`,
     // Header tenant name (email uses 28px bold, centered)
     '0 0 0 rg',
-    pdfCenteredText('F2', 22, headerBaseline, copy.tenantName),
+    pdfCenteredText('F2', nameSize, nameBaseline, copy.tenantName),
     // Body (email body color #444)
     '0.267 0.267 0.267 rg',
     pdfTextAt('F1', 12, padX, dividerY - 36, copy.greeting),
@@ -215,37 +297,57 @@ export function buildGiftVoucherPdfBytes(details: GiftVoucherDeliveryDetails): U
     pdfTextAt('F1', 12, padX, dividerY - 116, `Amount: ${copy.amount}`),
     pdfTextAt('F1', 12, padX, dividerY - 136, `Expires: ${copy.expiryLabel}`),
     pdfTextAt('F1', 11, padX, dividerY - 172, copy.redeemHint),
+  )
+
+  const contentStream = `${ops.join('\n')}\n`
+  const enc = new TextEncoder()
+  const contentBytes = enc.encode(contentStream)
+
+  const pageResources = hasLogo
+    ? '/Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << /Im1 7 0 R >> >>'
+    : '/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>'
+
+  const objects: Array<string | Uint8Array> = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R ${pageResources} >>\nendobj\n`,
+    concatPdfParts([
+      `4 0 obj\n<< /Length ${contentBytes.byteLength} >>\nstream\n`,
+      contentBytes,
+      'endstream\nendobj\n',
+    ]),
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
   ]
 
-  const stream = `${ops.join('\n')}\n`
-  const encoder = new TextEncoder()
-  const streamLength = encoder.encode(stream).byteLength
+  if (hasLogo) {
+    objects.push(
+      concatPdfParts([
+        `7 0 obj\n<< /Type /XObject /Subtype /Image /Width ${logo!.width} /Height ${logo!.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo!.jpeg.byteLength} >>\nstream\n`,
+        logo!.jpeg,
+        '\nendstream\nendobj\n',
+      ]),
+    )
+  }
 
-  const objects: string[] = []
-  objects.push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n')
-  objects.push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n')
-  objects.push(
-    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
-  )
-  objects.push(`4 0 obj\n<< /Length ${streamLength} >>\nstream\n${stream}endstream\nendobj\n`)
-  objects.push('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n')
-  objects.push('6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n')
-
-  let pdf = '%PDF-1.4\n'
+  const parts: Array<string | Uint8Array> = ['%PDF-1.4\n']
   const offsets: number[] = [0]
+  let size = enc.encode('%PDF-1.4\n').byteLength
   for (const obj of objects) {
-    offsets.push(encoder.encode(pdf).byteLength)
-    pdf += obj
+    offsets.push(size)
+    parts.push(obj)
+    size += typeof obj === 'string' ? enc.encode(obj).byteLength : obj.byteLength
   }
-  const xrefStart = encoder.encode(pdf).byteLength
-  pdf += `xref\n0 ${objects.length + 1}\n`
-  pdf += '0000000000 65535 f \n'
-  for (let i = 1; i < offsets.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`
 
-  return encoder.encode(pdf)
+  let xref = `xref\n0 ${objects.length + 1}\n`
+  xref += '0000000000 65535 f \n'
+  for (let i = 1; i < offsets.length; i++) {
+    xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
+  }
+  xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${size}\n%%EOF\n`
+  parts.push(xref)
+
+  return concatPdfParts(parts)
 }
 
 export async function sendGiftVoucherEmail(params: {

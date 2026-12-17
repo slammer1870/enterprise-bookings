@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,6 +6,7 @@ import {
   buildGiftVoucherPdfBytes,
   formatGiftVoucherAmount,
   formatGiftVoucherExpiry,
+  loadGiftVoucherPdfLogo,
 } from '@/lib/stripe-connect/giftVoucherDelivery'
 import {
   isGiftVoucherAdminEligible,
@@ -112,5 +114,39 @@ describe('gift voucher delivery copy', () => {
     expect(text).toContain(
       'Enter this code at checkout on a drop-in, class pass, or membership purchase.',
     )
+  })
+
+  it('embeds a JPEG logo in the PDF header', async () => {
+    const jpeg = await sharp({
+      create: {
+        width: 80,
+        height: 40,
+        channels: 3,
+        background: { r: 200, g: 40, b: 40 },
+      },
+    })
+      .jpeg()
+      .toBuffer()
+
+    const pdf = buildGiftVoucherPdfBytes(
+      {
+        code: 'GIFT100',
+        value: 100,
+        currency: 'eur',
+        tenantName: 'Float Therapy',
+      },
+      { jpeg: new Uint8Array(jpeg), width: 80, height: 40 },
+    )
+    const bytes = Buffer.from(pdf)
+    const text = bytes.toString('latin1')
+    expect(text).toContain('/Subtype /Image')
+    expect(text).toContain('/Im1 Do')
+    expect(text).toContain('/Filter /DCTDecode')
+    expect(bytes.includes(Buffer.from([0xff, 0xd8]))).toBe(true)
+  })
+
+  it('returns null when logo URL is missing', async () => {
+    expect(await loadGiftVoucherPdfLogo(null)).toBeNull()
+    expect(await loadGiftVoucherPdfLogo('')).toBeNull()
   })
 })
