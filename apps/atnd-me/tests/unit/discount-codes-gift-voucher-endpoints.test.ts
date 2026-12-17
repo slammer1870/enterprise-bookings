@@ -155,7 +155,11 @@ describe('discount-codes gift voucher endpoints', () => {
     const bytes = Buffer.from(await res.arrayBuffer())
     expect(bytes.subarray(0, 5).toString('utf8')).toBe('%PDF-')
     expect(bytes.toString('latin1')).toContain('GIFT9')
-    expect(bytes.toString('latin1')).toContain('STUDIO')
+    expect(bytes.toString('latin1')).toContain('Studio')
+    expect(bytes.toString('latin1')).toContain('Code: GIFT9')
+    expect(bytes.toString('latin1')).toContain(
+      'Enter this code at checkout on a drop-in, class pass, or membership purchase.',
+    )
   })
 
   it('requires auth', async () => {

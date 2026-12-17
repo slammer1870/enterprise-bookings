@@ -90,19 +90,27 @@ describe('gift voucher delivery copy', () => {
     expect(bodyHtml).toContain('25.00')
   })
 
-  it('builds a PDF that includes the code', () => {
+  it('builds a PDF that mirrors the email body layout', () => {
     const pdf = buildGiftVoucherPdfBytes({
       code: 'GIFT100',
       value: 100,
       currency: 'eur',
       redeemBy: '2030-01-01T00:00:00.000Z',
       tenantName: 'Float Therapy',
+      recipientName: 'Sam',
+      introHtml: '<p>Thank you for your purchase. Here is your gift voucher code:</p>',
     })
     const text = Buffer.from(pdf).toString('latin1')
     expect(text.startsWith('%PDF-1.4')).toBe(true)
-    expect(text).toContain('GIFT100')
-    expect(text).toContain('FLOAT THERAPY')
-    expect(text).toContain('Gift voucher')
-    expect(text).toContain('EUR 100.00')
+    expect(text).toContain('Float Therapy')
+    expect(text).toContain('Hi Sam,')
+    expect(text).toContain('Thank you for your purchase. Here is your gift voucher code:')
+    expect(text).toContain('Code: GIFT100')
+    expect(text).toContain('Amount:')
+    expect(text).toMatch(/100\.00/)
+    expect(text).toContain('Expires:')
+    expect(text).toContain(
+      'Enter this code at checkout on a drop-in, class pass, or membership purchase.',
+    )
   })
 })
