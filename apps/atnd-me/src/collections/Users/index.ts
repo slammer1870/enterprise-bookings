@@ -38,7 +38,7 @@ import {
   sanitizeUserTenantsAndRolesForWrite,
 } from './sanitizeUserWrite'
 import { stripForeignTenantsBeforeValidate } from './stripForeignTenantsBeforeValidate'
-import { usersTenantsTenantFilterOptions } from './tenantsTenantFilterOptions'
+import { usersTenantsTenantFilterOptions, validateTenantMembership } from './tenantsTenantFilterOptions'
 import { validateTenantsMembershipArray } from './validateTenantsMembershipArray'
 import { ensureCreateTenantScope } from './ensureCreateTenantScope'
 import { attachExistingUserOnAdminCreate } from './attachExistingUserOnAdminCreate'
@@ -146,10 +146,8 @@ const tenantsMembershipArrayField = tenantsArrayField({
     (f) => 'name' in f && f.name === 'tenant',
   )
   if (tenantRel && tenantRel.type === 'relationship') {
-    // Org admins: filterOptions returns true for relationship validation because
-    // beforeChange re-merges foreign DB rows before field validate runs. The picker
-    // is scoped by Tenants.read → resolveOrgAdminTenantIds.
     tenantRel.filterOptions = usersTenantsTenantFilterOptions
+    tenantRel.validate = validateTenantMembership
   }
 }
 

@@ -15,7 +15,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
     payload.logger.info(`Revalidating page at path: ${path}`)
 
     revalidatePath(path)
-    revalidateTag('pages-sitemap')
+    revalidateTag('pages-sitemap', { expire: 0 })
 
     // If the slug changed, also revalidate the old slug path
     if (_previousDoc && _previousDoc.slug !== doc.slug) {
@@ -33,7 +33,7 @@ export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({
   if (!_context.disableRevalidate) {
     const path = doc?.slug === 'home' ? '/' : `/${doc?.slug}`
     revalidatePath(path)
-    revalidateTag('pages-sitemap')
+    revalidateTag('pages-sitemap', { expire: 0 })
   }
 
   return doc

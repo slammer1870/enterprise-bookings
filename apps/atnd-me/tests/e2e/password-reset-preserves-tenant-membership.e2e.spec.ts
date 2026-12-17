@@ -186,14 +186,15 @@ test.describe('Password reset / change preserves tenant memberships', () => {
       expect(before.length, 'should have 1 tenant membership before changePassword').toBeGreaterThan(0)
 
       // Sign in via Better Auth.
-      const signInRes = await request.post('http://localhost:3000/api/auth/sign-in/email', {
+      const signInRes = await request.post('/api/auth/sign-in/email', {
         data: { email, password: initialPassword },
         failOnStatusCode: false,
       })
       expect(signInRes.ok(), `sign-in failed: ${await signInRes.text()}`).toBe(true)
 
-      // Change password while authenticated.
-      const changePwRes = await request.post('http://localhost:3000/api/auth/change-password', {
+      // Playwright's API client does not send the browser Origin on authenticated POSTs.
+      const changePwRes = await request.post('/api/auth/change-password', {
+        headers: { Origin: new URL(signInRes.url()).origin },
         data: { currentPassword: initialPassword, newPassword },
         failOnStatusCode: false,
       })

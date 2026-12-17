@@ -10,7 +10,7 @@
     "lint": "ESLINT_USE_FLAT_CONFIG=false eslint . --max-warnings 0"
   },
   "dependencies": {
-    "next": "15.4.8",
+    "next": "16.5.1",
     "@repo/shared-services": "workspace:*",
     "@repo/shared-types": "workspace:*",
     "@repo/shared-utils": "workspace:*",
@@ -23,7 +23,7 @@
     "@repo/eslint-config": "workspace:*",
     "@types/react": "*",
     "@types/react-dom": "*",
-    "@payloadcms/richtext-lexical": "3.84.1",
+    "@payloadcms/richtext-lexical": "3.90.2",
     "@repo/bookings-plugin": "workspace:*",
     "@repo/payload-testing": "workspace:*",
     "@repo/testing-config": "workspace:*",
@@ -31,7 +31,7 @@
     "eslint": "^9.39.1",
     "payload": "*",
     "typescript": "5.9.3",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "vitest": "4.0.12"
   },
   "peerDependencies": {

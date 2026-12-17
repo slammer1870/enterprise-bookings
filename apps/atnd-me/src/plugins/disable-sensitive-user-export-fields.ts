@@ -6,6 +6,7 @@ const USERS_SENSITIVE_EXPORT_FIELDS = new Set([
   'salt',
   'resetPasswordToken',
   'resetPasswordExpiration',
+  'resetPasswordRequestedAt',
   'loginAttempts',
   'lockUntil',
   'sessions',

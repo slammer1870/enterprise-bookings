@@ -6,7 +6,7 @@ export const revalidateNavbar: GlobalAfterChangeHook = ({ doc, req: { payload, c
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating navbar`)
 
-    revalidateTag('global_navbar')
+    revalidateTag('global_navbar', { expire: 0 })
   }
 
   return doc

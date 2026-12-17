@@ -159,6 +159,31 @@ describe('tRPC Tenant Compatibility Tests', () => {
   })
 
   describe('Multi-tenant app scenarios (with tenants collection)', () => {
+    it('rejects a waitlist request for a timeslot on a different tenant', async () => {
+      const other = await payload.create({
+        collection: 'tenants',
+        data: { name: 'Other studio', slug: `other-waitlist-${Date.now()}` },
+        overrideAccess: true,
+      })
+      try {
+        const ctx = await createTRPCContext({
+          headers: new Headers({ cookie: `tenant-slug=${other.slug}` }),
+          payload,
+          user: regularUser,
+          bookingsCollectionSlugs: ATND_ME_BOOKINGS_COLLECTION_SLUGS,
+        })
+        const caller = appRouter.createCaller(ctx)
+        await expect(
+          caller.bookings.setMyBookingForTimeslot({
+            timeslotId: testTimeslot.id,
+            intent: 'joinWaitlist',
+          }),
+        ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+      } finally {
+        await payload.delete({ collection: 'tenants', id: other.id, overrideAccess: true })
+      }
+    })
+
     it(
       'timeslots.getByDate: returns timeslots for subdomain tenant even when user does not have tenant in tenants array',
       async () => {

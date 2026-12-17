@@ -203,9 +203,11 @@ import * as migration_20261023_000003_drop_event_type_allowed_courses from './20
 import * as migration_20261023_000004_event_type_override_pools from './20261023_000004_event_type_override_pools'
 import * as migration_20261124_000001_class_pass_checkout_block from './20261124_000001_class_pass_checkout_block'
 import * as migration_20261125_000001_subscription_checkout_block from './20261125_000001_subscription_checkout_block'
+import * as migration_20261214_000001_password_reset_requested_at from './20261214_000001_password_reset_requested_at'
 import * as migration_20261215_000001_ffn_blocks from './20261215_000001_ffn_blocks'
 import * as migration_20261215_000002_dh_pricing_popular from './20261215_000002_dh_pricing_popular'
 import * as migration_20261216_000001_ffn_hero_background_video from './20261216_000001_ffn_hero_background_video'
+import * as migration_20261217_000001_media_object_key from './20261217_000001_media_object_key'
 
 export const migrations = [
   {
@@ -1234,6 +1236,11 @@ export const migrations = [
     name: '20261125_000001_subscription_checkout_block',
   },
   {
+    up: migration_20261214_000001_password_reset_requested_at.up,
+    down: migration_20261214_000001_password_reset_requested_at.down,
+    name: '20261214_000001_password_reset_requested_at',
+  },
+  {
     up: migration_20261215_000001_ffn_blocks.up,
     down: migration_20261215_000001_ffn_blocks.down,
     name: '20261215_000001_ffn_blocks',
@@ -1247,5 +1254,10 @@ export const migrations = [
     up: migration_20261216_000001_ffn_hero_background_video.up,
     down: migration_20261216_000001_ffn_hero_background_video.down,
     name: '20261216_000001_ffn_hero_background_video',
+  },
+  {
+    up: migration_20261217_000001_media_object_key.up,
+    down: migration_20261217_000001_media_object_key.down,
+    name: '20261217_000001_media_object_key',
   },
 ]

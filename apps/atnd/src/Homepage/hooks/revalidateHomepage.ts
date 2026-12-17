@@ -6,7 +6,7 @@ export const revalidateHomepage: GlobalAfterChangeHook = ({ doc, req: { payload,
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating homepage`)
 
-    revalidateTag('global_homepage')
+    revalidateTag('global_homepage', { expire: 0 })
   }
 
   return doc

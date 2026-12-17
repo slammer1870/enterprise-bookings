@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { originHostnamesForTenant } from '../../src/lib/tenantDbResolve'
 import {
+  betterAuthPluginOptions,
   getTrustedOrigins,
   getTrustedOriginsWithCustomDomains,
 } from '../../src/lib/auth/options'
@@ -22,6 +23,22 @@ describe('getTrustedOrigins', () => {
     beforeEach(() => {
       process.env.NEXT_PUBLIC_SERVER_URL = 'https://atnd-me.com'
       delete process.env.VERCEL_PROJECT_PRODUCTION_URL
+    })
+
+    it('limits requestless Better Auth startup to configured origins', async () => {
+      const provider = betterAuthPluginOptions.betterAuthOptions.trustedOrigins
+      const previous = process.env.BETTER_AUTH_TRUSTED_ORIGINS_EXTRA
+      process.env.BETTER_AUTH_TRUSTED_ORIGINS_EXTRA = 'studio.example.com'
+      try {
+        expect(await provider()).toEqual([
+          'https://atnd-me.com',
+          'https://*.atnd-me.com',
+          'https://studio.example.com',
+        ])
+      } finally {
+        if (previous == null) delete process.env.BETTER_AUTH_TRUSTED_ORIGINS_EXTRA
+        else process.env.BETTER_AUTH_TRUSTED_ORIGINS_EXTRA = previous
+      }
     })
 
     it('includes base URL and wildcard origin for subdomains', () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const resolveOrgAdminTenantIds = vi.hoisted(() => vi.fn())
 const getTenantMembershipIdsFromUserDoc = vi.hoisted(() => vi.fn())
@@ -18,7 +18,11 @@ vi.mock('@/access/userTenantAccess', () => ({
   },
 }))
 
-import { usersTenantsTenantFilterOptions } from '@/collections/Users/tenantsTenantFilterOptions'
+import { validations } from 'payload'
+import {
+  usersTenantsTenantFilterOptions,
+  validateTenantMembership,
+} from '@/collections/Users/tenantsTenantFilterOptions'
 
 describe('usersTenantsTenantFilterOptions', () => {
   beforeEach(() => {
@@ -37,7 +41,7 @@ describe('usersTenantsTenantFilterOptions', () => {
     expect(resolveOrgAdminTenantIds).not.toHaveBeenCalled()
   })
 
-  it('returns true for org admins so merged foreign IDs pass relationship validation', async () => {
+  it('leaves org admin picker visibility to the Tenants read policy', async () => {
     resolveOrgAdminTenantIds.mockResolvedValue([10])
 
     const result = await usersTenantsTenantFilterOptions({
@@ -80,4 +84,40 @@ describe('usersTenantsTenantFilterOptions', () => {
 
     expect(result).toEqual({ id: { in: [10, 20] } })
   })
+})
+
+describe('membership relationship validation', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it.each([
+    ['unchanged foreign membership', 'update', 20, 20, [10], false],
+    ['changed tenant', 'update', 10, 20, [10], true],
+    ['new row', 'update', undefined, 20, [10], true],
+    ['new user', 'create', undefined, 20, [10], true],
+    ['own tenant', 'update', 10, 10, [10], true],
+    ['non-admin', 'update', 20, 20, [], true],
+  ] as const)(
+    'uses the expected membership filter for %s',
+    async (_, operation, previousValue, value, ids, checkFilter) => {
+      const validate = vi.spyOn(validations, 'relationship').mockResolvedValue(true)
+      resolveOrgAdminTenantIds.mockResolvedValue(ids)
+      const options = {
+        operation,
+        event: 'submit',
+        previousValue,
+        overrideAccess: false,
+        req: { user: { id: 2 }, payload: {}, context: {} },
+        filterOptions: usersTenantsTenantFilterOptions,
+      } as Parameters<typeof validateTenantMembership>[1]
+
+      await validateTenantMembership(value, options)
+
+      expect(validate).toHaveBeenCalledWith(value, {
+        ...options,
+        filterOptions: checkFilter ? usersTenantsTenantFilterOptions : undefined,
+      })
+    },
+  )
 })

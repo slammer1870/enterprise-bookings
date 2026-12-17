@@ -52,9 +52,11 @@ const path = require('path')
 const { createRequire } = require('module')
 
 const requireFromApp = createRequire('/app/apps/atnd-me/package.json')
-const sharpPkgJson = requireFromApp.resolve('sharp/package.json')
-const requireFromSharp = createRequire(sharpPkgJson)
-const sharpStoreNm = path.dirname(path.dirname(sharpPkgJson)) // .../sharp@x/node_modules
+// Sharp 0.35 no longer exports its package.json. Follow pnpm's app link
+// to resolve the native packages beside this exact installation.
+const sharpDir = fs.realpathSync('/app/apps/atnd-me/node_modules/sharp')
+const requireFromSharp = createRequire(path.join(sharpDir, 'package.json'))
+const sharpStoreNm = path.dirname(sharpDir)
 const standaloneRoot = '/app/apps/atnd-me/.next/standalone'
 const targets = [
   path.join(standaloneRoot, 'node_modules'),
@@ -67,6 +69,8 @@ function copyPkg(name, resolver) {
   for (const destRoot of targets) {
     fs.mkdirSync(destRoot, { recursive: true })
     const dest = path.join(destRoot, name)
+    // Next 16 may have already traced a pnpm symlink here. Preserve it.
+    if (fs.existsSync(path.join(dest, 'package.json'))) continue
     fs.cpSync(src, dest, { recursive: true, dereference: true })
     console.log(`copied ${name} -> ${dest}`)
   }
@@ -97,6 +101,8 @@ const sharpPkg = path.join(
 if (!fs.existsSync(sharpPkg)) {
   throw new Error(`Expected sharp in standalone at ${sharpPkg}`)
 }
+const requireStandaloneApp = createRequire(path.join(standaloneRoot, 'apps/atnd-me/package.json'))
+requireStandaloneApp('require-in-the-middle')
 const requireStandaloneSharp = createRequire(sharpPkg)
 requireStandaloneSharp.resolve('detect-libc')
 // Load sharp itself so missing linuxmusl binaries fail the image build.

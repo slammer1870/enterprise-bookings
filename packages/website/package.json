@@ -17,7 +17,7 @@
     "react-hook-form": "*"
   },
   "devDependencies": {
-    "@payloadcms/ui": "3.84.1",
+    "@payloadcms/ui": "3.90.2",
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@repo/ui": "workspace:*",

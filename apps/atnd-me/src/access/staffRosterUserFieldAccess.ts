@@ -88,6 +88,7 @@ export const STAFF_ROSTER_SENSITIVE_FIELD_NAMES = new Set([
   'sessions',
   'resetPasswordToken',
   'resetPasswordExpiration',
+  'resetPasswordRequestedAt',
   'salt',
   'hash',
   'loginAttempts',

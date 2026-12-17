@@ -25,6 +25,7 @@ import * as migration_20260203_000001_plans_allow_multiple_bookings_per_lesson f
 import * as migration_20260211_200934 from './20260211_200934';
 import * as migration_20260226_users_stripe_customers_table from './20260226_users_stripe_customers_table';
 import * as migration_20260329_091923 from './20260329_091923';
+import * as migration_20261214_000001_password_reset_requested_at from './20261214_000001_password_reset_requested_at';
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20260329_091923.up,
     down: migration_20260329_091923.down,
     name: '20260329_091923'
+  },
+  {
+    up: migration_20261214_000001_password_reset_requested_at.up,
+    down: migration_20261214_000001_password_reset_requested_at.down,
+    name: '20261214_000001_password_reset_requested_at',
   },
 ];

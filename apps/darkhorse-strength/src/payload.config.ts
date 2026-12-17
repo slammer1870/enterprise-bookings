@@ -162,7 +162,6 @@ export default buildConfig({
       stripeSecretKey: process.env.STRIPE_SECRET_KEY as string,
       stripeWebhooksEndpointSecret: process.env.STRIPE_WEBHOOK_SECRET,
       isTestKey: Boolean(process.env.PAYLOAD_PUBLIC_STRIPE_IS_TEST_KEY),
-      rest: false,
       webhooks: {
         'customer.subscription.created': subscriptionCreated,
         'customer.subscription.updated': subscriptionUpdated,

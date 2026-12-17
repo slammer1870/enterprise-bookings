@@ -1,10 +1,16 @@
 import configPromise from '@payload-config'
+import type { magicLink } from 'better-auth/plugins'
 import { getPayloadAuth } from 'payload-auth/better-auth/plugin'
 
-// Matches other apps (bru-grappling/kyuzo/etc) so `payload.betterAuth` is properly typed.
-let cachedPayloadPromise: ReturnType<typeof getPayloadAuth> | null = null
+// The shared plugin factory widens the plugin array. This app enables magic links
+// in lib/auth/options.ts, so preserve that endpoint in the inferred server API.
+type AppAuthOptions = {
+  betterAuthOptions: { plugins: [ReturnType<typeof magicLink>] }
+}
 
-export const getPayload = async (): Promise<Awaited<ReturnType<typeof getPayloadAuth>>> => {
-  cachedPayloadPromise ??= getPayloadAuth(configPromise)
-  return await cachedPayloadPromise
+let cachedPayloadPromise: ReturnType<typeof getPayloadAuth<AppAuthOptions>> | null = null
+
+export const getPayload = () => {
+  cachedPayloadPromise ??= getPayloadAuth<AppAuthOptions>(configPromise)
+  return cachedPayloadPromise
 }
