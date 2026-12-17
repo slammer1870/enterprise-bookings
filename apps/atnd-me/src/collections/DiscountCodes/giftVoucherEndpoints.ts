@@ -4,7 +4,7 @@ import {
   buildGiftVoucherPrintHtml,
   sendGiftVoucherEmail,
 } from '@/lib/stripe-connect/giftVoucherDelivery'
-import { isPrepaidGiftVoucher } from '@/lib/stripe-connect/giftVoucherEligibility'
+import { isGiftVoucherAdminEligible } from '@/lib/stripe-connect/giftVoucherEligibility'
 import { resolveTenantEmailBranding } from '@/lib/email/tenant-email-branding'
 
 type DiscountCodeDoc = {
@@ -14,6 +14,7 @@ type DiscountCodeDoc = {
   value?: number | null
   currency?: string | null
   maxRedemptions?: number | null
+  duration?: string | null
   redeemBy?: string | null
   status?: string | null
   tenant?: number | { id?: number | null } | null
@@ -48,20 +49,29 @@ async function loadGiftVoucherForRequest(
   }
 
   const id = parseDocId(rawId)
-  let doc: DiscountCodeDoc
+  // Enforce collection/field read access for the current user (tenant-admins included).
   try {
-    doc = (await req.payload.findByID({
+    await req.payload.findByID({
       collection: 'discount-codes',
       id,
       depth: 0,
       user: req.user,
       overrideAccess: false,
-    })) as DiscountCodeDoc
+    })
   } catch {
     throw new APIError('Discount code not found.', 404)
   }
 
-  if (!isPrepaidGiftVoucher(doc)) {
+  // Reload without field stripping so eligibility sees duration/value even when
+  // gift-marker sidebar fields are admin-only for tenant-admins.
+  const doc = (await req.payload.findByID({
+    collection: 'discount-codes',
+    id,
+    depth: 0,
+    overrideAccess: true,
+  })) as DiscountCodeDoc
+
+  if (!isGiftVoucherAdminEligible(doc)) {
     throw new APIError('This discount code is not a gift voucher.', 400)
   }
 

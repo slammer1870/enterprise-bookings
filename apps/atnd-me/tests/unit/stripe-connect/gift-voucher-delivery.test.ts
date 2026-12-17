@@ -6,10 +6,13 @@ import {
   formatGiftVoucherAmount,
   formatGiftVoucherExpiry,
 } from '@/lib/stripe-connect/giftVoucherDelivery'
-import { isPrepaidGiftVoucher } from '@/lib/stripe-connect/giftVoucherEligibility'
+import {
+  isGiftVoucherAdminEligible,
+  isPrepaidGiftVoucher,
+} from '@/lib/stripe-connect/giftVoucherEligibility'
 
-describe('isPrepaidGiftVoucher (admin eligibility)', () => {
-  it('accepts a purchased amount-off single-use code', () => {
+describe('gift voucher eligibility', () => {
+  it('accepts a purchased amount-off single-use code as prepaid', () => {
     expect(
       isPrepaidGiftVoucher({
         type: 'amount_off',
@@ -20,22 +23,46 @@ describe('isPrepaidGiftVoucher (admin eligibility)', () => {
     ).toBe(true)
   })
 
-  it('rejects an ordinary amount-off promo without gift markers', () => {
+  it('does not treat a manual amount-off code as prepaid without gift markers', () => {
     expect(
       isPrepaidGiftVoucher({
         type: 'amount_off',
         value: 50,
         maxRedemptions: 1,
+        duration: 'once',
+      }),
+    ).toBe(false)
+  })
+
+  it('lets admins send/download manual one-time amount-off single-use codes', () => {
+    expect(
+      isGiftVoucherAdminEligible({
+        type: 'amount_off',
+        value: 10,
+        maxRedemptions: 1,
+        duration: 'once',
+      }),
+    ).toBe(true)
+  })
+
+  it('rejects forever amount-off promos for admin gift actions', () => {
+    expect(
+      isGiftVoucherAdminEligible({
+        type: 'amount_off',
+        value: 10,
+        maxRedemptions: 1,
+        duration: 'forever',
       }),
     ).toBe(false)
   })
 
   it('rejects percentage codes', () => {
     expect(
-      isPrepaidGiftVoucher({
+      isGiftVoucherAdminEligible({
         type: 'percentage_off',
         value: 20,
         maxRedemptions: 1,
+        duration: 'once',
         rootPurchasedAt: '2026-01-01T00:00:00.000Z',
       }),
     ).toBe(false)

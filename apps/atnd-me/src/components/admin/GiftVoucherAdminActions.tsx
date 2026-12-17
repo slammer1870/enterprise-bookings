@@ -3,13 +3,43 @@
 import { Button, toast, useConfig, useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import * as React from 'react'
 
-import { isPrepaidGiftVoucher } from '@/lib/stripe-connect/giftVoucherEligibility'
+import {
+  isGiftVoucherAdminEligible,
+  type PrepaidGiftVoucher,
+} from '@/lib/stripe-connect/giftVoucherEligibility'
+
+function pickGiftFields(
+  source: Record<string, unknown> | null | undefined,
+): PrepaidGiftVoucher {
+  if (!source) return {}
+  return {
+    type: typeof source.type === 'string' ? source.type : null,
+    value:
+      typeof source.value === 'number' || typeof source.value === 'string'
+        ? source.value
+        : null,
+    duration: typeof source.duration === 'string' ? source.duration : null,
+    maxRedemptions:
+      typeof source.maxRedemptions === 'number' || typeof source.maxRedemptions === 'string'
+        ? source.maxRedemptions
+        : null,
+    sourcePaymentIntentId:
+      typeof source.sourcePaymentIntentId === 'string' ? source.sourcePaymentIntentId : null,
+    parentDiscountCode:
+      typeof source.parentDiscountCode === 'number' || typeof source.parentDiscountCode === 'object'
+        ? (source.parentDiscountCode as number | { id?: number | null })
+        : null,
+    rootPurchasedAt: typeof source.rootPurchasedAt === 'string' ? source.rootPurchasedAt : null,
+    externalId: typeof source.externalId === 'string' ? source.externalId : null,
+  }
+}
 
 export const GiftVoucherAdminActions: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, data } = useDocumentInfo()
   const { config } = useConfig()
   const type = useFormFields(([fields]) => fields.type?.value)
   const value = useFormFields(([fields]) => fields.value?.value)
+  const duration = useFormFields(([fields]) => fields.duration?.value)
   const maxRedemptions = useFormFields(([fields]) => fields.maxRedemptions?.value)
   const sourcePaymentIntentId = useFormFields(([fields]) => fields.sourcePaymentIntentId?.value)
   const parentDiscountCode = useFormFields(([fields]) => fields.parentDiscountCode?.value)
@@ -18,35 +48,33 @@ export const GiftVoucherAdminActions: React.FC = () => {
 
   const [email, setEmail] = React.useState('')
   const [recipientName, setRecipientName] = React.useState('')
-  const [sendOpen, setSendOpen] = React.useState(false)
   const [sending, setSending] = React.useState(false)
   const [downloading, setDownloading] = React.useState(false)
-  const panelRef = React.useRef<HTMLDivElement | null>(null)
 
   const docId = typeof id === 'string' || typeof id === 'number' ? String(id) : ''
-  const eligible = isPrepaidGiftVoucher({
-    type: typeof type === 'string' ? type : null,
-    value: typeof value === 'number' ? value : null,
-    maxRedemptions: typeof maxRedemptions === 'number' ? maxRedemptions : null,
-    sourcePaymentIntentId: typeof sourcePaymentIntentId === 'string' ? sourcePaymentIntentId : null,
-    parentDiscountCode:
-      typeof parentDiscountCode === 'number' || typeof parentDiscountCode === 'object'
-        ? (parentDiscountCode as number | { id?: number | null })
-        : null,
-    rootPurchasedAt: typeof rootPurchasedAt === 'string' ? rootPurchasedAt : null,
-    externalId: typeof externalId === 'string' ? externalId : null,
+  const fromForm = pickGiftFields({
+    type,
+    value,
+    duration,
+    maxRedemptions,
+    sourcePaymentIntentId,
+    parentDiscountCode,
+    rootPurchasedAt,
+    externalId,
   })
-
-  React.useEffect(() => {
-    if (!sendOpen) return
-    const onPointerDown = (event: MouseEvent) => {
-      if (!panelRef.current?.contains(event.target as Node)) {
-        setSendOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    return () => document.removeEventListener('mousedown', onPointerDown)
-  }, [sendOpen])
+  // Document data covers fields tenant-admins cannot read (gift markers) and
+  // any form paths that are not hydrated yet for sidebar-only fields.
+  const fromDoc = pickGiftFields((data as Record<string, unknown> | undefined) ?? null)
+  const eligible = isGiftVoucherAdminEligible({
+    type: fromForm.type ?? fromDoc.type,
+    value: fromForm.value ?? fromDoc.value,
+    duration: fromForm.duration ?? fromDoc.duration,
+    maxRedemptions: fromForm.maxRedemptions ?? fromDoc.maxRedemptions,
+    sourcePaymentIntentId: fromForm.sourcePaymentIntentId ?? fromDoc.sourcePaymentIntentId,
+    parentDiscountCode: fromForm.parentDiscountCode ?? fromDoc.parentDiscountCode,
+    rootPurchasedAt: fromForm.rootPurchasedAt ?? fromDoc.rootPurchasedAt,
+    externalId: fromForm.externalId ?? fromDoc.externalId,
+  })
 
   if (!docId || !eligible) {
     return null
@@ -66,17 +94,16 @@ export const GiftVoucherAdminActions: React.FC = () => {
           ...(recipientName.trim() ? { recipientName: recipientName.trim() } : {}),
         }),
       })
-      const data = (await res.json().catch(() => ({}))) as {
+      const body = (await res.json().catch(() => ({}))) as {
         message?: string
         errors?: Array<{ message?: string }>
       }
       if (!res.ok) {
         throw new Error(
-          data.errors?.[0]?.message || data.message || 'Could not send the gift voucher email.',
+          body.errors?.[0]?.message || body.message || 'Could not send the gift voucher email.',
         )
       }
       toast.success('Gift voucher email sent.')
-      setSendOpen(false)
     } catch (error) {
       toast.error((error as Error).message || 'Could not send the gift voucher email.')
     } finally {
@@ -92,12 +119,12 @@ export const GiftVoucherAdminActions: React.FC = () => {
         { method: 'GET', credentials: 'include' },
       )
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
+        const body = (await res.json().catch(() => ({}))) as {
           message?: string
           errors?: Array<{ message?: string }>
         }
         throw new Error(
-          data.errors?.[0]?.message || data.message || 'Could not download the gift voucher.',
+          body.errors?.[0]?.message || body.message || 'Could not download the gift voucher.',
         )
       }
       const blob = await res.blob()
@@ -121,76 +148,55 @@ export const GiftVoucherAdminActions: React.FC = () => {
   }
 
   return (
-    <div ref={panelRef} style={{ position: 'relative', display: 'flex', gap: 8, alignItems: 'center' }}>
-      <Button
-        buttonStyle="secondary"
-        disabled={sending}
-        onClick={() => setSendOpen((open) => !open)}
-        size="small"
-        type="button"
-      >
-        Send gift voucher
-      </Button>
-      <Button
-        buttonStyle="secondary"
-        disabled={downloading}
-        onClick={() => void download()}
-        size="small"
-        type="button"
-      >
-        {downloading ? 'Downloading…' : 'Download gift voucher'}
-      </Button>
-      {sendOpen ? (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            zIndex: 20,
-            width: 320,
-            padding: 12,
-            borderRadius: 6,
-            border: '1px solid var(--theme-elevation-250)',
-            background: 'var(--theme-elevation-0)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-            display: 'grid',
-            gap: 8,
-          }}
-        >
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: 12, color: 'var(--theme-elevation-600)' }}>Recipient email</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="customer@example.com"
-              autoFocus
-              style={inputStyle}
-            />
-          </label>
-          <label style={{ display: 'grid', gap: 4 }}>
-            <span style={{ fontSize: 12, color: 'var(--theme-elevation-600)' }}>
-              Recipient name (optional)
-            </span>
-            <input
-              type="text"
-              value={recipientName}
-              onChange={(event) => setRecipientName(event.target.value)}
-              placeholder="Alex"
-              style={inputStyle}
-            />
-          </label>
+    <div className="field-type" style={{ marginBottom: '1rem' }}>
+      <p className="field-label">Gift voucher</p>
+      <div style={{ display: 'grid', gap: '0.75rem' }}>
+        <label style={{ display: 'grid', gap: 4 }}>
+          <span style={{ fontSize: 13, color: 'var(--theme-elevation-600)' }}>Recipient email</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="customer@example.com"
+            style={inputStyle}
+          />
+        </label>
+        <label style={{ display: 'grid', gap: 4 }}>
+          <span style={{ fontSize: 13, color: 'var(--theme-elevation-600)' }}>
+            Recipient name (optional)
+          </span>
+          <input
+            type="text"
+            value={recipientName}
+            onChange={(event) => setRecipientName(event.target.value)}
+            placeholder="Alex"
+            style={inputStyle}
+          />
+        </label>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button
             buttonStyle="primary"
             disabled={sending || !email.trim()}
             onClick={() => void send()}
-            size="small"
+            size="medium"
             type="button"
           >
-            {sending ? 'Sending…' : 'Send email'}
+            {sending ? 'Sending…' : 'Send gift voucher'}
+          </Button>
+          <Button
+            buttonStyle="secondary"
+            disabled={downloading}
+            onClick={() => void download()}
+            size="medium"
+            type="button"
+          >
+            {downloading ? 'Downloading…' : 'Download gift voucher'}
           </Button>
         </div>
-      ) : null}
+      </div>
+      <p className="field-description">
+        Email the code to a customer, or download a printable voucher.
+      </p>
     </div>
   )
 }

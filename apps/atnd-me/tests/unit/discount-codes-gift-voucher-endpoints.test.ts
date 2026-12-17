@@ -36,7 +36,11 @@ const giftDoc = {
 }
 
 function makeReq(overrides: Record<string, unknown> = {}) {
-  const findByID = vi.fn().mockResolvedValue(giftDoc)
+  // Access check then full reload (tenant-admin path).
+  const findByID = vi
+    .fn()
+    .mockResolvedValueOnce(giftDoc)
+    .mockResolvedValue(giftDoc)
   return {
     user: { id: 1 },
     routeParams: { id: '9' },
@@ -79,13 +83,64 @@ describe('discount-codes gift voucher endpoints', () => {
     expect(mockSendGiftVoucherEmail).not.toHaveBeenCalled()
   })
 
-  it('rejects non-gift discount codes', async () => {
-    const req = makeReq()
-    ;(req as { payload: { findByID: ReturnType<typeof vi.fn> } }).payload.findByID.mockResolvedValue({
+  it('allows send for a manual one-time amount-off gift-shaped code', async () => {
+    const manual = {
       ...giftDoc,
       sourcePaymentIntentId: null,
+      duration: 'once',
+      maxRedemptions: 1,
+    }
+    const req = makeReq()
+    ;(req as { payload: { findByID: ReturnType<typeof vi.fn> } }).payload.findByID
+      .mockReset()
+      .mockResolvedValueOnce(manual)
+      .mockResolvedValue(manual)
+    const res = await sendGiftVoucherEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    expect(mockSendGiftVoucherEmail).toHaveBeenCalled()
+  })
+
+  it('allows tenant-admins when the access-scoped read omits gift markers', async () => {
+    const scoped = {
+      id: 9,
+      code: 'GIFT0JUJAQK1AV',
+      type: 'amount_off',
+      value: 25,
+      currency: 'eur',
+      duration: 'once',
+      maxRedemptions: 1,
+      tenant: 3,
+      // gift markers stripped by admin-only field access
+      sourcePaymentIntentId: undefined,
+      rootPurchasedAt: undefined,
+    }
+    const full = {
+      ...scoped,
+      sourcePaymentIntentId: 'pi_gift',
+      rootPurchasedAt: '2026-12-16T00:00:00.000Z',
+    }
+    const req = makeReq()
+    ;(req as { payload: { findByID: ReturnType<typeof vi.fn> } }).payload.findByID
+      .mockReset()
+      .mockResolvedValueOnce(scoped)
+      .mockResolvedValue(full)
+    const res = await sendGiftVoucherEndpoint.handler(req)
+    expect(res.status).toBe(200)
+    expect(mockSendGiftVoucherEmail).toHaveBeenCalled()
+  })
+
+  it('rejects non-gift discount codes', async () => {
+    const notGift = {
+      ...giftDoc,
+      sourcePaymentIntentId: null,
+      duration: 'forever',
       maxRedemptions: 10,
-    })
+    }
+    const req = makeReq()
+    ;(req as { payload: { findByID: ReturnType<typeof vi.fn> } }).payload.findByID
+      .mockReset()
+      .mockResolvedValueOnce(notGift)
+      .mockResolvedValue(notGift)
     await expect(sendGiftVoucherEndpoint.handler(req)).rejects.toMatchObject({
       status: 400,
     })

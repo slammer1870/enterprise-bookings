@@ -19,6 +19,7 @@ import {
   deactivateTenantPromotionCode,
 } from '@/lib/stripe-connect/coupons'
 import { getTenantStripeContext, type TenantStripeLike } from '@/lib/stripe-connect/tenantStripe'
+import { isGiftVoucherAdminEligible } from '@/lib/stripe-connect/giftVoucherEligibility'
 import {
   downloadGiftVoucherEndpoint,
   sendGiftVoucherEndpoint,
@@ -84,13 +85,6 @@ export const DiscountCodes: CollectionConfig = {
     group: 'Products',
     defaultColumns: ['name', 'code', 'type', 'value', 'status'],
     description: 'Promotion codes for customers (e.g. SUMMER20). Synced to Stripe on the tenant Connect account.',
-    components: {
-      edit: {
-        beforeDocumentControls: [
-          '@/components/admin/GiftVoucherAdminActions#GiftVoucherAdminActions',
-        ],
-      },
-    },
   },
   access: {
     admin: productsRequireStripeConnectAdmin,
@@ -401,6 +395,17 @@ export const DiscountCodes: CollectionConfig = {
               label: 'View promotion code in Stripe',
             },
           },
+        },
+      },
+    },
+    {
+      name: 'giftVoucherActions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => isGiftVoucherAdminEligible(data),
+        components: {
+          Field: '@/components/admin/GiftVoucherAdminActions#GiftVoucherAdminActions',
         },
       },
     },
