@@ -48,6 +48,12 @@ import {
   ClPillars,
   ClSaunaBenefits,
   HwHeroServices,
+  FfnHero,
+  FfnBelief,
+  FfnSystem,
+  FfnAbout,
+  FfnTestimonials,
+  FfnContact,
   createTwoColumnLayout,
 } from '@repo/website'
 
@@ -114,6 +120,13 @@ const allBlocks: Block[] = [
   ClSaunaBenefits,
   // Holohan Wellness (tenant-scoped extras)
   HwHeroServices,
+  // Female Fight Nutritionist (tenant-scoped extras)
+  FfnHero,
+  FfnBelief,
+  FfnSystem,
+  FfnAbout,
+  FfnTestimonials,
+  FfnContact,
 ]
 
 const TwoColumnLayout = createTwoColumnLayout(allBlocks)

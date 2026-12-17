@@ -47,6 +47,12 @@ import {
   ClPillars,
   ClSaunaBenefits,
   HwHeroServices,
+  FfnHero,
+  FfnBelief,
+  FfnSystem,
+  FfnAbout,
+  FfnTestimonials,
+  FfnContact,
   createTwoColumnLayout,
 } from '@repo/website'
 import { Archive } from '../../blocks/ArchiveBlock/config'
@@ -136,6 +142,13 @@ const availableBlocks = [
   ClSaunaBenefits,
   // Holohan Wellness (tenant-scoped extras)
   HwHeroServices,
+  // Female Fight Nutritionist (tenant-scoped extras)
+  FfnHero,
+  FfnBelief,
+  FfnSystem,
+  FfnAbout,
+  FfnTestimonials,
+  FfnContact,
 ]
 
 /**

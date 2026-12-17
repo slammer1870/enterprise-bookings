@@ -145,7 +145,7 @@ export const Media: CollectionConfig = {
       return media.sizes?.thumbnail?.url || media.url || null
     },
     focalPoint: true,
-    mimeTypes: ['image/*'],
+    mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
     imageSizes: [
       {
         name: 'thumbnail',

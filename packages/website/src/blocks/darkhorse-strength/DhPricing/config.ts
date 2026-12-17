@@ -4,8 +4,8 @@ export const DhPricing: Block = {
   interfaceName: 'DhPricingBlock',
   slug: 'dhPricing',
   labels: {
-    singular: 'Pricing (Dark Horse)',
-    plural: 'Pricing (Dark Horse)',
+    singular: 'Pricing',
+    plural: 'Pricing',
   },
   fields: [
     {
@@ -59,6 +59,15 @@ export const DhPricing: Block = {
           label: 'Note',
           defaultValue:
             'If you have any questions about membership please contact info@darkhorsestrength.ie',
+        },
+        {
+          name: 'popular',
+          type: 'checkbox',
+          label: 'Popular',
+          defaultValue: false,
+          admin: {
+            description: 'Highlight this option with a Popular tag and accent border.',
+          },
         },
       ],
     },
