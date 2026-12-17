@@ -4,10 +4,7 @@
  */
 import type { Payload } from 'payload'
 
-import {
-  resolveTenantEmailBranding,
-  wrapCustomerEmailHtml,
-} from '@/lib/email/tenant-email-branding'
+import { sendGiftVoucherEmail } from '@/lib/stripe-connect/giftVoucherDelivery'
 import { addYearsIso } from '@/lib/stripe-connect/giftVoucherImport'
 import { GIFT_VOUCHER_PURCHASE_TYPE } from '@/lib/stripe-connect/giftVoucherConstants'
 
@@ -175,30 +172,19 @@ export async function issuePurchasedGiftVoucher(
   const redeemByOut = created.redeemBy ? String(created.redeemBy) : redeemBy
 
   try {
-    const expiryLabel = new Date(redeemByOut).toLocaleDateString('en-IE', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-    const branding = await resolveTenantEmailBranding(payload, tenantId)
-    const subject = `Your gift voucher code: ${issuedCode}`
-    const bodyHtml = `
-        <p>Hi${purchaserName ? ` ${String(purchaserName).trim()}` : ''},</p>
-        <p>Thank you for your purchase. Here is your gift voucher code:</p>
-        <p><strong>Code:</strong> ${issuedCode}<br/>
-        <strong>Amount:</strong> €${value.toFixed(2)}<br/>
-        <strong>Expires:</strong> ${expiryLabel}</p>
-          <p>Enter this code at checkout on a drop-in, class pass, or membership purchase.</p>
-      `
-    await payload.sendEmail({
+    await sendGiftVoucherEmail({
+      payload,
+      tenantId,
       to: email,
-      subject,
-      html: wrapCustomerEmailHtml({
-        name: branding.name,
-        logoUrl: branding.logoUrl,
-        bodyHtml,
-        title: subject,
-      }),
+      details: {
+        code: issuedCode,
+        value,
+        currency: 'eur',
+        redeemBy: redeemByOut,
+        recipientName: purchaserName,
+        introHtml:
+          '<p>Thank you for your purchase. Here is your gift voucher code:</p>',
+      },
     })
   } catch (emailErr) {
     payload.logger?.error?.(

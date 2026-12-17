@@ -19,6 +19,10 @@ import {
   deactivateTenantPromotionCode,
 } from '@/lib/stripe-connect/coupons'
 import { getTenantStripeContext, type TenantStripeLike } from '@/lib/stripe-connect/tenantStripe'
+import {
+  downloadGiftVoucherEndpoint,
+  sendGiftVoucherEndpoint,
+} from './giftVoucherEndpoints'
 
 const stripeImmutableFieldAccess = {
   update: ({ doc }: { doc?: Record<string, unknown> | null }) =>
@@ -80,6 +84,13 @@ export const DiscountCodes: CollectionConfig = {
     group: 'Products',
     defaultColumns: ['name', 'code', 'type', 'value', 'status'],
     description: 'Promotion codes for customers (e.g. SUMMER20). Synced to Stripe on the tenant Connect account.',
+    components: {
+      edit: {
+        beforeDocumentControls: [
+          '@/components/admin/GiftVoucherAdminActions#GiftVoucherAdminActions',
+        ],
+      },
+    },
   },
   access: {
     admin: productsRequireStripeConnectAdmin,
@@ -88,6 +99,7 @@ export const DiscountCodes: CollectionConfig = {
     update: productsRequireStripeConnectUpdate,
     delete: productsRequireStripeConnectDelete,
   },
+  endpoints: [sendGiftVoucherEndpoint, downloadGiftVoucherEndpoint],
   fields: [
     {
       name: 'name',
