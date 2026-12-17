@@ -73,11 +73,32 @@ export function sanitizeBetterAuthUser(u: unknown): SanitizedBetterAuthUser | nu
   const id = toId(o.id)
   if (!id) return null
 
-  const roles = Array.isArray(o.roles)
-    ? (o.roles as unknown[]).filter((x): x is string => typeof x === 'string')
-    : Array.isArray(o.role)
-      ? (o.role as unknown[]).filter((x): x is string => typeof x === 'string')
-      : []
+  // Better Auth often stores `role` as a comma-separated string; Payload hasMany
+  // uses string[]. Accept both (and `{ value }` objects) so customSession does
+  // not wipe portal roles to [].
+  const roles = (() => {
+    if (Array.isArray(o.roles) || Array.isArray(o.role)) {
+      const list = Array.isArray(o.roles) ? o.roles : (o.role as unknown[])
+      const out: string[] = []
+      for (const entry of list) {
+        if (typeof entry === 'string' && entry) out.push(entry)
+        else if (entry && typeof entry === 'object' && 'value' in entry) {
+          const v = (entry as { value: unknown }).value
+          if (typeof v === 'string' && v) out.push(v)
+        }
+      }
+      return out
+    }
+    if (typeof o.role === 'string' && o.role) {
+      return o.role.includes(',')
+        ? o.role
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [o.role]
+    }
+    return []
+  })()
 
   let registrationTenantId: number | null = null
   if (typeof o.registrationTenant === 'number') {

@@ -128,7 +128,9 @@ const defaultAccess: AccessControls = {
 const defaultAdmin: CollectionAdminOptions = {
   group: "Billing",
   useAsTitle: "stripeSubscriptionId",
-  listSearchableFields: ["id", "user.email", "user.name", "status"],
+  // Do not include `status`: it is a Postgres enum and `ilike` is invalid on that type
+  // (letter search blanked the admin list page).
+  listSearchableFields: ["id", "user.email", "user.name"],
   components: {
     beforeListTable: [
       "@repo/memberships/src/components/sync/sync-stripe#SyncStripe",

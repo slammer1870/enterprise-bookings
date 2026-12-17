@@ -592,6 +592,11 @@ const defaultLabels: Labels = {
 const defaultAdmin: CollectionAdminOptions = {
   useAsTitle: "user",
   group: false,
+  // List search: nested paths on the `user` relationship (see Payload listSearchableFields docs).
+  // Without this, search falls back to useAsTitle (`user`) and runs `like` on the FK integer,
+  // which coerces the query to NaN and blanks the admin list page.
+  // Do not include `status`: it is a Postgres enum and `ilike` is invalid on that type.
+  listSearchableFields: ["id", "user.email", "user.name"],
 };
 
 function createBookingDefaultHooks(slugs: BookingCollectionSlugs): HooksConfig {

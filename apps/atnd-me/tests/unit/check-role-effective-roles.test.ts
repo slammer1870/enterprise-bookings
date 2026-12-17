@@ -22,4 +22,19 @@ describe('checkRole with Better Auth `role`', () => {
     expect(getEffectiveUserRoles(u)).toEqual(['admin', 'user'])
     expect(checkRole(['user'], u)).toBe(true)
   })
+
+  it('matches hasMany roles stored as { value } objects', () => {
+    const u = {
+      id: 1,
+      role: [{ value: 'admin' }, { value: 'user' }],
+    } as unknown as User
+    expect(getEffectiveUserRoles(u)).toEqual(['admin', 'user'])
+    expect(checkRole(['admin'], u)).toBe(true)
+  })
+
+  it('matches a single Better Auth string role', () => {
+    const u = { id: 1, role: 'admin' } as unknown as User
+    expect(getEffectiveUserRoles(u)).toEqual(['admin'])
+    expect(checkRole(['admin'], u)).toBe(true)
+  })
 })
