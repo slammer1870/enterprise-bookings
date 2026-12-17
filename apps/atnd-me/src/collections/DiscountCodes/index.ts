@@ -19,6 +19,11 @@ import {
   deactivateTenantPromotionCode,
 } from '@/lib/stripe-connect/coupons'
 import { getTenantStripeContext, type TenantStripeLike } from '@/lib/stripe-connect/tenantStripe'
+import { isGiftVoucherAdminEligible } from '@/lib/stripe-connect/giftVoucherEligibility'
+import {
+  downloadGiftVoucherEndpoint,
+  sendGiftVoucherEndpoint,
+} from './giftVoucherEndpoints'
 
 const stripeImmutableFieldAccess = {
   update: ({ doc }: { doc?: Record<string, unknown> | null }) =>
@@ -88,6 +93,7 @@ export const DiscountCodes: CollectionConfig = {
     update: productsRequireStripeConnectUpdate,
     delete: productsRequireStripeConnectDelete,
   },
+  endpoints: [sendGiftVoucherEndpoint, downloadGiftVoucherEndpoint],
   fields: [
     {
       name: 'name',
@@ -389,6 +395,17 @@ export const DiscountCodes: CollectionConfig = {
               label: 'View promotion code in Stripe',
             },
           },
+        },
+      },
+    },
+    {
+      name: 'giftVoucherActions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => isGiftVoucherAdminEligible(data),
+        components: {
+          Field: '@/components/admin/GiftVoucherAdminActions#GiftVoucherAdminActions',
         },
       },
     },
