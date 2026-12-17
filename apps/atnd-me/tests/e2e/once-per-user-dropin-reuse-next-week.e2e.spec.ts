@@ -9,7 +9,6 @@
 import { uniqueClassName } from '@repo/testing-config/src/playwright'
 import { test, expect } from './helpers/fixtures'
 import { loginAsRegularUserViaApi } from './helpers/auth-helpers'
-import { navigateToTenant } from './helpers/subdomain-helpers'
 import { postHoldFulfillmentWebhook } from './helpers/stripe-webhook-helpers'
 import {
   createTestEventType,

@@ -22,7 +22,7 @@ function tenantBaseUrl(tenantSlug: string): string {
  * @param logicalOrigin - e.g. `http://slug.localhost:3000` or `http://tenant.example.127.0.0.1.nip.io:3000`
  * @param apiPath - path starting with `/`, e.g. `/api/users/login`
  */
-function resolveLoopbackTenantApiRequest(
+export function resolveLoopbackTenantApiRequest(
   logicalOrigin: string,
   apiPath: string
 ): { url: string; extraHeaders?: Record<string, string> } {
@@ -30,7 +30,8 @@ function resolveLoopbackTenantApiRequest(
   try {
     const logical = new URL(logicalOrigin)
     const root = new URL(BASE_URL)
-    if (logical.origin === root.origin) {
+    // A local Playwright server may be running on a custom E2E_PORT.
+    if (logical.hostname === root.hostname && logical.protocol === root.protocol) {
       return { url: `${logical.origin}${path}` }
     }
     return {
@@ -436,19 +437,13 @@ export async function loginAsRegularUser(
   }
 }
 
-/**
- * Log in as regular user via Better Auth API (sign-in/email).
- * Session cookies are stored in the page context. Use before navigating to protected routes (e.g. booking page).
- * @param opts.tenantSlug - When set, copies session cookies to this subdomain (tenantSlug.localhost) so protected routes on the tenant host receive auth; also sets tenant-slug cookie.
- */
-export async function loginAsRegularUserViaApi(
-  page: Page,
+/** Sign in on the supplied request context, retrying only explicit HTTP 429 responses. */
+export async function signInWithEmail(
+  apiRequest: APIRequestContext,
   email: string,
   password: string,
-  opts?: { baseURL?: string; request?: APIRequestContext; tenantSlug?: string }
+  baseURL = BASE_URL
 ): Promise<void> {
-  const baseURL = opts?.baseURL ?? BASE_URL
-  const apiRequest = opts?.request ?? page.request
   // Better Auth can rate limit sign-in. In E2E, multiple workers/tests can hit this concurrently.
   // Prefer avoiding repeated logins entirely (storageState per worker), but keep this resilient.
   const maxAttempts = 10
@@ -494,6 +489,22 @@ export async function loginAsRegularUserViaApi(
     backoffMs = delayMs
     await new Promise((r) => setTimeout(r, delayMs))
   }
+}
+
+/**
+ * Log in as regular user via Better Auth API (sign-in/email).
+ * Session cookies are stored in the page context. Use before navigating to protected routes (e.g. booking page).
+ * @param opts.tenantSlug - When set, copies session cookies to this subdomain (tenantSlug.localhost) so protected routes on the tenant host receive auth; also sets tenant-slug cookie.
+ */
+export async function loginAsRegularUserViaApi(
+  page: Page,
+  email: string,
+  password: string,
+  opts?: { baseURL?: string; request?: APIRequestContext; tenantSlug?: string }
+): Promise<void> {
+  const baseURL = opts?.baseURL ?? BASE_URL
+  const apiRequest = opts?.request ?? page.request
+  await signInWithEmail(apiRequest, email, password, baseURL)
 
   // Copy cookies from the request context into the browser context.
   // Playwright's API request cookie jar is not guaranteed to sync to the page context automatically.

@@ -10,6 +10,7 @@
  *   3. Payload admin account page PATCH (authenticated, admin-panel form submit)
  */
 import { test, expect } from './helpers/fixtures'
+import { signInWithEmail } from './helpers/auth-helpers'
 import { createTestUser, getPayloadInstance } from './helpers/data-helpers'
 
 // ---------------------------------------------------------------------------
@@ -157,6 +158,7 @@ test.describe('Password reset / change preserves tenant memberships', () => {
    * Their tenant membership must remain intact.
    */
   test('Better Auth changePassword keeps tenant membership', async ({
+    baseURL,
     request,
     testData,
   }) => {
@@ -185,16 +187,13 @@ test.describe('Password reset / change preserves tenant memberships', () => {
       const before = await getUserTenants(staffUser.id)
       expect(before.length, 'should have 1 tenant membership before changePassword').toBeGreaterThan(0)
 
-      // Sign in via Better Auth.
-      const signInRes = await request.post('/api/auth/sign-in/email', {
-        data: { email, password: initialPassword },
-        failOnStatusCode: false,
-      })
-      expect(signInRes.ok(), `sign-in failed: ${await signInRes.text()}`).toBe(true)
+      // Other tests on this shard share Better Auth's sign-in rate limit.
+      if (!baseURL) throw new Error('Expected Playwright baseURL')
+      await signInWithEmail(request, email, initialPassword, baseURL)
 
       // Playwright's API client does not send the browser Origin on authenticated POSTs.
       const changePwRes = await request.post('/api/auth/change-password', {
-        headers: { Origin: new URL(signInRes.url()).origin },
+        headers: { Origin: new URL(baseURL).origin },
         data: { currentPassword: initialPassword, newPassword },
         failOnStatusCode: false,
       })

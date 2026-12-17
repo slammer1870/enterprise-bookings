@@ -11,13 +11,13 @@ import {
   getPayloadInstance,
 } from './helpers/data-helpers'
 
-async function countActiveHolds(
+async function activeHoldQuantities(
   payload: Awaited<ReturnType<typeof getPayloadInstance>>,
   lessonId: number,
   userId: number,
 ) {
   const result = await payload.find({
-    collection: 'booking-checkout-holds' as import('payload').CollectionSlug,
+    collection: 'booking-checkout-holds',
     where: {
       and: [
         { timeslot: { equals: lessonId } },
@@ -29,7 +29,7 @@ async function countActiveHolds(
     limit: 20,
     overrideAccess: true,
   })
-  return result.totalDocs ?? 0
+  return result.docs.map((hold) => hold.quantity)
 }
 
 test.describe('Booking page: multi-slot exit with drop-in', () => {
@@ -92,48 +92,18 @@ test.describe('Booking page: multi-slot exit with drop-in', () => {
     })
 
     await navigateToTenant(page, tenant.slug, `/bookings/${lesson.id}`)
-    await page.waitForLoadState('domcontentloaded').catch(() => null)
 
     await expect(page.getByText(/payment methods/i).first()).toBeVisible({ timeout: 15000 })
     await page.getByRole('tab', { name: /drop-?in/i }).click()
 
-    await page
-      .waitForResponse(
-        (r) =>
-          r.url().includes('create-payment-intent') &&
-          r.request().method() === 'POST' &&
-          r.status() === 200,
-        { timeout: 20_000 },
-      )
-      .catch(() => null)
+    // The first payment request can finish during navigation. Verify the reservation itself.
+    const quantities = () => activeHoldQuantities(payload, lesson.id, user.id)
+    await expect.poll(quantities, { timeout: 30_000 }).toEqual([1])
+    await page.getByRole('button', { name: /increase quantity/i }).click()
+    await expect.poll(quantities, { timeout: 30_000 }).toEqual([2])
 
-    const inc = page.getByRole('button', { name: /increase quantity/i })
-    const holdQuantityResponse = page.waitForResponse(
-      (r) =>
-        r.url().includes('create-payment-intent') &&
-        r.request().method() === 'POST' &&
-        r.status() === 200,
-      { timeout: 20_000 },
-    )
-    await inc.click()
-    await holdQuantityResponse.catch(() => null)
-
-    // Payment UI load reserves a checkout hold for the selected quantity.
-    await expect
-      .poll(() => countActiveHolds(payload, lesson.id as number, user.id as number), {
-        timeout: 30_000,
-      })
-      .toBeGreaterThanOrEqual(1)
-
-    // Leave the page – cleanup should release the hold (keepalive may not be observable on goto).
     await navigateToTenant(page, tenant.slug, '/')
-    await page.waitForLoadState('domcontentloaded').catch(() => null)
-
-    await expect
-      .poll(() => countActiveHolds(payload, lesson.id as number, user.id as number), {
-        timeout: 25_000,
-      })
-      .toBe(0)
+    await expect.poll(quantities, { timeout: 25_000 }).toEqual([])
 
     await expect(page).toHaveURL(/\/(home\/?)?$/, { timeout: 15000 })
   })

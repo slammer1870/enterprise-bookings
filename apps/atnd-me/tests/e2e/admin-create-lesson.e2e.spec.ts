@@ -106,8 +106,6 @@ async function ensureTenantSelectedForCreate(
   const modalVisible = await dialog.isVisible().catch(() => false)
   if (modalVisible) {
     await chooseTenantInCreateModal(page, tenant.name)
-    // Tenant modal may open first; after continuing, location modal may appear.
-    await chooseLocationInCreateModal(page)
     return
   }
 
@@ -127,17 +125,9 @@ async function ensureTenantSelectedForCreate(
   await expect(
     getTenantSelector(page).getByText(new RegExp(escapeRegex(tenant.name), 'i')).first(),
   ).toBeVisible({ timeout: 20_000 })
-
-  // If we ended up on a multi-location create route without a payload-location cookie,
-  // the location selection modal will be present and must be dismissed before interacting
-  // with the form.
-  await chooseLocationInCreateModal(page)
 }
 
-async function openTimeslotsDashboardForDate(
-  page: Page,
-  targetDate: Date,
-) {
+async function openTimeslotsDashboard(page: Page) {
   await page.goto('/admin/collections/timeslots', {
     waitUntil: 'domcontentloaded',
     timeout: process.env.CI ? 120000 : 60000,
@@ -147,18 +137,14 @@ async function openTimeslotsDashboardForDate(
     timeout: process.env.CI ? 120000 : 60000,
   })
 
-  // The DatePickerInner mounts with no date filter and immediately fires router.replace()
-  // with today's date. That replace() changes selectedDateFromUrl, which triggers a
-  // setMonth(today) reset. If we start navigating months before this settles, the reset
-  // will undo our click — causing the loop to run all 12 iterations with no progress.
-  // Wait for the URL to gain a startTime filter (indicating the replace() has landed)
-  // so the calendar month state is stable before we attempt to navigate it.
-  await page
-    .waitForURL((url) => url.search.includes('startTime'), {
-      timeout: process.env.CI ? 30000 : 15000,
-    })
-    .catch(() => {})
+  // The date picker replaces the URL on mount. An early click can lose its navigation.
+  await expect(page).toHaveURL((url) => url.search.includes('startTime'), {
+    timeout: process.env.CI ? 30_000 : 15_000,
+  })
+}
 
+async function openTimeslotsDashboardForDate(page: Page, targetDate: Date) {
+  await openTimeslotsDashboard(page)
   const calendar = page.locator('[data-slot="calendar"]').first()
   await expect(calendar).toBeVisible({ timeout: process.env.CI ? 120000 : 60000 })
 
@@ -208,13 +194,7 @@ test.describe('Admin lesson creation date regression', () => {
       timeout: 20_000,
     })
 
-    await page.goto('/admin/collections/timeslots', {
-      waitUntil: 'domcontentloaded',
-      timeout: process.env.CI ? 120000 : 60000,
-    })
-    await expect(page.getByRole('heading', { name: /timeslots/i }).first()).toBeVisible({
-      timeout: process.env.CI ? 120000 : 60000,
-    })
+    await openTimeslotsDashboard(page)
 
     const createNewLink = page.getByRole('link', { name: /create new/i }).first()
     const createNewButton = page.getByRole('button', { name: /create new/i }).first()
@@ -272,6 +252,7 @@ test.describe('Admin lesson creation date regression', () => {
     })
 
     await ensureTenantSelectedForCreate(page, tenant)
+    await chooseLocationInCreateModal(page)
     await selectEventTypeInTimeslotForm(page, className)
     await setTimeslotDateAndTime(page, targetDate)
     await saveTimeslot(page)

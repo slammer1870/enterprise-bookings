@@ -23,7 +23,7 @@ import {
   resetE2eHoldReadSplit,
   signalE2eHoldReadSplit,
 } from '../../src/lib/booking/e2e-hold-read-split'
-import { loginAsRegularUserViaApi } from './helpers/auth-helpers'
+import { loginAsRegularUserViaApi, resolveLoopbackTenantApiRequest } from './helpers/auth-helpers'
 import { navigateToTenant } from './helpers/subdomain-helpers'
 import {
   createTestEventType,
@@ -105,6 +105,7 @@ async function countActiveHolds(
  * and the follow-up release-hold is held until the caller flushes it.
  */
 async function holdReloadRelease(page: Page) {
+  const bookingOrigin = new URL(page.url()).origin
   const releasers: Array<() => void> = []
   let asyncStarted = 0
   let asyncFinished = 0
@@ -136,7 +137,19 @@ async function holdReloadRelease(page: Page) {
     await new Promise<void>((resolve) => {
       releasers.push(resolve)
     })
-    const response = await route.fetch()
+    // Node replays this browser request and may not resolve tenant.localhost.
+    // Keep the tenant host and session cookies when connecting over loopback.
+    const request = route.request()
+    const target = new URL(request.url())
+    expect(target.origin).toBe(bookingOrigin)
+    const { url, extraHeaders } = resolveLoopbackTenantApiRequest(
+      target.origin,
+      target.pathname + target.search,
+    )
+    const response = await route.fetch({
+      url,
+      headers: { ...(await request.allHeaders()), ...extraHeaders },
+    })
     await route.fulfill({ response }).catch(() => {})
     asyncFinished += 1
   }

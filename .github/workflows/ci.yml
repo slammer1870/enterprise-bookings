@@ -16,28 +16,14 @@ env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
   NODE_ENV: test
-  # Shard counts are literal in job env/matrix (GitHub Actions cannot use env context in services/job env).
-  # Int: 8 shards (~OOM-safe). E2E: 4 shards. Tune matrix + VITEST_SHARD/PLAYWRIGHT_SHARD together.
+  # The planner and workers must compare against the same immutable PR base.
+  TURBO_FILTER_SUFFIX: ${{ github.event.pull_request.base.sha && format('...[{0}]', github.event.pull_request.base.sha) || '' }}
 
 jobs:
-  set-turbo-filter:
+  lint-and-types:
     runs-on: ubuntu-latest
     outputs:
-      repo_filter: ${{ steps.filter.outputs.repo_filter }}
-    steps:
-      - name: Set Turbo package filter
-        id: filter
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "repo_filter=@repo/*...[origin/${{ github.base_ref }}]" >> "$GITHUB_OUTPUT"
-          else
-            echo "repo_filter=@repo/*" >> "$GITHUB_OUTPUT"
-          fi
-
-  quality:
-    runs-on: ubuntu-latest
-    needs: set-turbo-filter
+      packages: ${{ steps.plan.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,12 +34,12 @@ jobs:
           turbo-token: ${{ secrets.TURBO_TOKEN }}
           turbo-team: ${{ vars.TURBO_TEAM }}
 
-      - name: Fetch base branch for affected filter
-        if: github.event_name == 'pull_request'
-        run: git fetch origin "${{ github.base_ref }}"
+      - name: Plan package tests
+        id: plan
+        run: pnpm exec node scripts/ci-package-matrix.mjs >> "$GITHUB_OUTPUT"
 
       - name: Lint + typecheck (Turbo)
-        run: pnpm turbo run lint check-types --filter="${{ needs.set-turbo-filter.outputs.repo_filter }}"
+        run: pnpm turbo run lint check-types --filter="@repo/*${TURBO_FILTER_SUFFIX}"
 
   unit-tests:
     runs-on: ubuntu-latest
@@ -70,20 +56,12 @@ jobs:
 
   package-tests:
     runs-on: ubuntu-latest
-    needs: set-turbo-filter
+    needs: lint-and-types
+    if: needs.lint-and-types.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - auth-plugin
-          - bookings-plugin
-          - bookings-next
-          - bookings-payments
-          - payments-plugin
-          - memberships
-          - integration-testing
-          - plugin-clearable-tenant
-          - shared-services
+        package: ${{ fromJSON(needs.lint-and-types.outputs.packages) }}
     env:
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       NEXT_PUBLIC_SERVER_URL: ${{ github.server_url }}
@@ -97,19 +75,8 @@ jobs:
           turbo-token: ${{ secrets.TURBO_TOKEN }}
           turbo-team: ${{ vars.TURBO_TEAM }}
 
-      - name: Fetch base branch for affected filter
-        if: github.event_name == 'pull_request'
-        run: git fetch origin "${{ github.base_ref }}"
-
       - name: Run package tests (Turbo)
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FILTER="@repo/${{ matrix.package }}...[origin/${{ github.base_ref }}]"
-          else
-            FILTER="@repo/${{ matrix.package }}"
-          fi
-          pnpm turbo run test --filter="$FILTER"
+        run: pnpm turbo run test --filter="@repo/${{ matrix.package }}${TURBO_FILTER_SUFFIX}"
         env:
           DOCKER_HOST: unix:///var/run/docker.sock
 
@@ -184,8 +151,11 @@ jobs:
           path: atnd-me-db.dump
           retention-days: 1
 
+  # Keep VITEST_SHARD in sync with the integration matrix.
   int-tests:
-    needs: atnd-me-db
+    needs: [atnd-me-db, lint-and-types, unit-tests, package-tests]
+    # The package matrix is intentionally skipped when Turbo has no tasks.
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -347,14 +317,15 @@ jobs:
           compression-level: 1
 
   e2e-tests:
-    needs: [e2e-build, atnd-me-db]
+    needs: [e2e-build, atnd-me-db, lint-and-types, unit-tests, package-tests]
+    if: ${{ !cancelled() && !failure() }}
     # Playwright 1.56 has no ubuntu26.04 browser builds (that starts in 1.61).
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     env:
       DATABASE_URI: postgres://postgres:brugrappling@localhost:5432/e2e_atnd_me
       PAYLOAD_SECRET: test-secret-key-for-ci-builds-only
@@ -372,7 +343,7 @@ jobs:
       PW_E2E_SKIP_WEBSERVER_MIGRATE: "true"
       PW_E2E_MAX_FAILURES: "0"
       PW_E2E_SKIP_DEFAULT_TENANT_DATA: "true"
-      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/4
+      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     services:
       postgres:
         image: postgres:16
@@ -461,7 +432,7 @@ jobs:
         run: pnpm exec playwright install --only-shell chromium
         working-directory: apps/atnd-me
 
-      - name: Run E2E tests shard ${{ matrix.shard }}/4 (Turbo)
+      - name: Run E2E tests shard ${{ matrix.shard }}/${{ strategy.job-total }} (Turbo)
         run: pnpm ci:atnd-me:e2e
 
       - name: Upload test results
@@ -472,3 +443,22 @@ jobs:
           path: apps/atnd-me/test-results/
           retention-days: 30
           if-no-files-found: ignore
+
+  # Branch protection requires "quality" and only the first four browser shards.
+  # Check the whole matrix, even if an upstream failure skipped dependent jobs.
+  quality:
+    if: always()
+    needs: [lint-and-types, unit-tests, package-tests, atnd-me-db, e2e-build, int-tests, e2e-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            (.["lint-and-types"].outputs.packages == "[]") as $no_packages |
+            to_entries | all(.[];
+              .value.result == "success" or
+              ($no_packages and .key == "package-tests" and .value.result == "skipped")
+            )
+          ' <<< "$RESULTS"
