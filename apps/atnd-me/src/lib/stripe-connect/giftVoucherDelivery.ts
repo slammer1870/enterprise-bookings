@@ -1,5 +1,5 @@
 /**
- * Email + printable HTML for prepaid gift vouchers (purchase flow + admin).
+ * Email + downloadable PDF for prepaid gift vouchers (purchase flow + admin).
  */
 import type { Payload } from 'payload'
 
@@ -41,6 +41,12 @@ export function formatGiftVoucherAmount(value: number, currency?: string | null)
   }
 }
 
+/** Helvetica / WinAnsi-safe amount for PDF content streams. */
+export function formatGiftVoucherAmountForPdf(value: number, currency?: string | null): string {
+  const code = (currency || 'eur').toUpperCase()
+  return `${code} ${value.toFixed(2)}`
+}
+
 export function formatGiftVoucherExpiry(redeemBy?: string | null): string {
   if (!redeemBy) return 'No expiry'
   const ts = new Date(redeemBy).getTime()
@@ -79,73 +85,78 @@ export function buildGiftVoucherEmailParts(details: GiftVoucherDeliveryDetails):
   return { subject, bodyHtml }
 }
 
-export function buildGiftVoucherPrintHtml(details: GiftVoucherDeliveryDetails): string {
+function escapePdfText(input: string): string {
+  return input.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+}
+
+/** Strip to WinAnsi-ish printable ASCII so Helvetica can render the line. */
+function toPdfLatin1(input: string): string {
+  return input
+    .normalize('NFKD')
+    .replace(/€/g, 'EUR ')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim()
+}
+
+function pdfTextLine(font: 'F1' | 'F2', size: number, y: number, text: string, pageWidth = 612): string {
+  const safe = escapePdfText(toPdfLatin1(text))
+  // Approximate centering with Helvetica average glyph width ~0.5em.
+  const textWidth = safe.length * size * 0.5
+  const x = Math.max(36, (pageWidth - textWidth) / 2)
+  return `BT /${font} ${size} Tf ${x.toFixed(2)} ${y} Td (${safe}) Tj ET`
+}
+
+/**
+ * Minimal single-page PDF (US Letter) for admin download — no external deps.
+ */
+export function buildGiftVoucherPdfBytes(details: GiftVoucherDeliveryDetails): Uint8Array {
   const code = String(details.code).trim().toUpperCase()
-  const amount = formatGiftVoucherAmount(details.value, details.currency)
+  const amount = formatGiftVoucherAmountForPdf(details.value, details.currency)
   const expiryLabel = formatGiftVoucherExpiry(details.redeemBy)
   const tenantName =
     typeof details.tenantName === 'string' && details.tenantName.trim()
       ? details.tenantName.trim()
       : 'Gift voucher'
-  const logoUrl =
-    typeof details.logoUrl === 'string' && details.logoUrl.trim() ? details.logoUrl.trim() : null
-  const logoBlock = logoUrl
-    ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(tenantName)}" style="max-height:48px;width:auto;margin:0 auto 16px;display:block;" />`
-    : ''
 
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gift voucher ${escapeHtml(code)}</title>
-    <style>
-      :root { color-scheme: light; }
-      body {
-        margin: 0;
-        padding: 40px 16px;
-        background: #f4f4f5;
-        font-family: Georgia, 'Times New Roman', serif;
-        color: #18181b;
-      }
-      .card {
-        max-width: 520px;
-        margin: 0 auto;
-        background: #fff;
-        border: 1px solid #e4e4e7;
-        padding: 40px 32px;
-        text-align: center;
-      }
-      .brand { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a; margin: 0 0 8px; font-family: system-ui, sans-serif; }
-      h1 { font-size: 28px; font-weight: 400; margin: 0 0 28px; }
-      .amount { font-size: 40px; margin: 0 0 24px; }
-      .code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 22px;
-        letter-spacing: 0.12em;
-        padding: 14px 18px;
-        border: 1px dashed #a1a1aa;
-        display: inline-block;
-        margin: 0 0 24px;
-      }
-      .meta { font-family: system-ui, sans-serif; font-size: 14px; color: #52525b; line-height: 1.6; margin: 0; }
-      @media print {
-        body { background: #fff; padding: 0; }
-        .card { border: none; max-width: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <article class="card">
-      ${logoBlock}
-      <p class="brand">${escapeHtml(tenantName)}</p>
-      <h1>Gift voucher</h1>
-      <p class="amount">${escapeHtml(amount)}</p>
-      <p class="code">${escapeHtml(code)}</p>
-      <p class="meta">Expires ${escapeHtml(expiryLabel)}<br/>Redeem at checkout on a drop-in, class pass, or membership.</p>
-    </article>
-  </body>
-</html>`
+  const lines = [
+    pdfTextLine('F1', 12, 700, tenantName.toUpperCase()),
+    pdfTextLine('F2', 28, 650, 'Gift voucher'),
+    pdfTextLine('F2', 36, 580, amount),
+    pdfTextLine('F2', 22, 510, code),
+    pdfTextLine('F1', 12, 450, `Expires ${expiryLabel}`),
+    pdfTextLine('F1', 11, 420, 'Redeem at checkout on a drop-in, class pass, or membership.'),
+  ]
+  const stream = `${lines.join('\n')}\n`
+  const encoder = new TextEncoder()
+  const streamLength = encoder.encode(stream).byteLength
+
+  const objects: string[] = []
+  objects.push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n')
+  objects.push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n')
+  objects.push(
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+  )
+  objects.push(
+    `4 0 obj\n<< /Length ${streamLength} >>\nstream\n${stream}endstream\nendobj\n`,
+  )
+  objects.push('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n')
+  objects.push('6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n')
+
+  let pdf = '%PDF-1.4\n'
+  const offsets: number[] = [0]
+  for (const obj of objects) {
+    offsets.push(encoder.encode(pdf).byteLength)
+    pdf += obj
+  }
+  const xrefStart = encoder.encode(pdf).byteLength
+  pdf += `xref\n0 ${objects.length + 1}\n`
+  pdf += '0000000000 65535 f \n'
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`
+
+  return encoder.encode(pdf)
 }
 
 export async function sendGiftVoucherEmail(params: {

@@ -146,15 +146,16 @@ describe('discount-codes gift voucher endpoints', () => {
     })
   })
 
-  it('downloads printable HTML for an eligible code', async () => {
+  it('downloads a PDF for an eligible code', async () => {
     const req = makeReq()
     const res = await downloadGiftVoucherEndpoint.handler(req)
     expect(res.status).toBe(200)
-    expect(res.headers.get('Content-Type')).toContain('text/html')
-    expect(res.headers.get('Content-Disposition')).toContain('gift-voucher-GIFT9.html')
-    const html = await res.text()
-    expect(html).toContain('GIFT9')
-    expect(html).toContain('Studio')
+    expect(res.headers.get('Content-Type')).toBe('application/pdf')
+    expect(res.headers.get('Content-Disposition')).toContain('gift-voucher-GIFT9.pdf')
+    const bytes = Buffer.from(await res.arrayBuffer())
+    expect(bytes.subarray(0, 5).toString('utf8')).toBe('%PDF-')
+    expect(bytes.toString('latin1')).toContain('GIFT9')
+    expect(bytes.toString('latin1')).toContain('STUDIO')
   })
 
   it('requires auth', async () => {

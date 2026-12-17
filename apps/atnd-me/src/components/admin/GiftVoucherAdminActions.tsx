@@ -130,7 +130,7 @@ export const GiftVoucherAdminActions: React.FC = () => {
       const blob = await res.blob()
       const disposition = res.headers.get('Content-Disposition') || ''
       const match = /filename="([^"]+)"/i.exec(disposition)
-      const filename = match?.[1] || `gift-voucher-${docId}.html`
+      const filename = match?.[1] || `gift-voucher-${docId}.pdf`
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
@@ -195,7 +195,7 @@ export const GiftVoucherAdminActions: React.FC = () => {
         </div>
       </div>
       <p className="field-description">
-        Email the code to a customer, or download a printable voucher.
+        Email the code to a customer, or download a PDF voucher.
       </p>
     </div>
   )

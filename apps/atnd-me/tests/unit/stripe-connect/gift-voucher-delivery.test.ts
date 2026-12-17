@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildGiftVoucherEmailParts,
-  buildGiftVoucherPrintHtml,
+  buildGiftVoucherPdfBytes,
   formatGiftVoucherAmount,
   formatGiftVoucherExpiry,
 } from '@/lib/stripe-connect/giftVoucherDelivery'
@@ -90,16 +90,19 @@ describe('gift voucher delivery copy', () => {
     expect(bodyHtml).toContain('25.00')
   })
 
-  it('builds printable HTML that includes the code', () => {
-    const html = buildGiftVoucherPrintHtml({
+  it('builds a PDF that includes the code', () => {
+    const pdf = buildGiftVoucherPdfBytes({
       code: 'GIFT100',
       value: 100,
       currency: 'eur',
       redeemBy: '2030-01-01T00:00:00.000Z',
       tenantName: 'Float Therapy',
     })
-    expect(html).toContain('GIFT100')
-    expect(html).toContain('Float Therapy')
-    expect(html).toContain('Gift voucher')
+    const text = Buffer.from(pdf).toString('latin1')
+    expect(text.startsWith('%PDF-1.4')).toBe(true)
+    expect(text).toContain('GIFT100')
+    expect(text).toContain('FLOAT THERAPY')
+    expect(text).toContain('Gift voucher')
+    expect(text).toContain('EUR 100.00')
   })
 })

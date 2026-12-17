@@ -76,7 +76,8 @@ export function expiredGiftVoucherBreakageCents(
 ): number | null {
   if (!doc || !isPrepaidGiftVoucher(doc) || doc.id == null) return null
   if (typeof doc.breakageCents === 'number') return null
-  if (doc.maxRedemptions != null && (doc.timesRedeemed ?? 0) >= doc.maxRedemptions) return null
+  const maxRedemptions = Number(doc.maxRedemptions)
+  if (Number.isFinite(maxRedemptions) && (doc.timesRedeemed ?? 0) >= maxRedemptions) return null
   if (!doc.redeemBy) return null
   const redeemBy = new Date(doc.redeemBy).getTime()
   if (!Number.isFinite(redeemBy) || redeemBy > now.getTime()) return null
