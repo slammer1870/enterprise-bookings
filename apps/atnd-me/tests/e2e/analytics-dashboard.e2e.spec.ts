@@ -1,6 +1,7 @@
 /**
  * E2E: custom admin dashboard (analytics) loads and /api/analytics returns real aggregates.
  */
+import type { Response } from '@playwright/test'
 import { test, expect } from './helpers/fixtures'
 import { BASE_URL, loginAsSuperAdmin, loginAsTenantAdmin } from './helpers/auth-helpers'
 import {
@@ -13,6 +14,20 @@ import {
   getCalendarDatesWithTimeslotsInRangeE2E,
   countConfirmedBookingsForResolvedTimeslotsE2E,
 } from './helpers/analytics-timeslot-helpers'
+
+// Retention loads in parallel and can return a placeholder summary before the booking counts.
+function isDashboardSummary(response: Response): boolean {
+  const { pathname, searchParams } = new URL(response.url())
+  return (
+    pathname === '/api/analytics' &&
+    response.request().method() === 'GET' &&
+    !searchParams.has('onlyLikelyChurn') &&
+    !searchParams.has('onlyTopCustomers') &&
+    !searchParams.has('onlyRevenue') &&
+    !searchParams.has('onlyChart') &&
+    !searchParams.has('previousPeriodOnly')
+  )
+}
 
 test.describe('Admin analytics dashboard', () => {
   test('super admin: analytics API returns 200 with counts after a confirmed booking in range', async ({
@@ -36,13 +51,7 @@ test.describe('Admin analytics dashboard', () => {
     const lesson = await createTestTimeslot(tenantId, co.id, start, end, undefined, true)
     await createTestBooking(testData.users.user1.id, lesson.id, 'confirmed')
 
-    const analyticsResponse = page.waitForResponse(
-      (resp) =>
-        resp.url().includes('/api/analytics') &&
-        resp.request().method() === 'GET' &&
-        resp.status() === 200,
-      { timeout: 45_000 },
-    )
+    const analyticsResponse = page.waitForResponse(isDashboardSummary, { timeout: 45_000 })
 
     await loginAsSuperAdmin(page, testData.users.superAdmin.email, { request })
 
@@ -73,13 +82,7 @@ test.describe('Admin analytics dashboard', () => {
     const slug = testData.tenants[0]?.slug
     if (!slug) throw new Error('Tenant slug required')
 
-    const analyticsResponse = page.waitForResponse(
-      (resp) =>
-        resp.url().includes('/api/analytics') &&
-        resp.request().method() === 'GET' &&
-        resp.status() === 200,
-      { timeout: 45_000 },
-    )
+    const analyticsResponse = page.waitForResponse(isDashboardSummary, { timeout: 45_000 })
 
     await loginAsTenantAdmin(page, 1, testData.users.tenantAdmin1.email, {
       request,
