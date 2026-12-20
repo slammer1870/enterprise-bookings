@@ -100,6 +100,7 @@ import {
 import { refundCancelPaymentIntent } from '@/lib/stripe-connect/refundCancelPaymentIntent'
 import { shouldApplyCancelRefundForActor } from '@/lib/refund-policy/should-apply-cancel-refund'
 import { payloadAuth } from './better-auth'
+import { addBetterAuthOAuthCollections } from './add-better-auth-oauth-collections'
 import { fixBetterAuthTimestamps } from '@repo/better-auth-config/fix-better-auth-timestamps'
 import { fixBetterAuthRoleField } from './fix-better-auth-role-field'
 import { fixBetterAuthImageField } from './fix-better-auth-image-field'
@@ -455,6 +456,7 @@ export const plugins: Plugin[] = [
   }),
   payloadAuth(),
   // Must run after `payloadAuth()` so the Better Auth collections exist.
+  addBetterAuthOAuthCollections(),
   fixBetterAuthTimestamps(),
   // Restrict who can edit the Better Auth `role` field (RBAC lives on `role` only).
   fixBetterAuthRoleField(),

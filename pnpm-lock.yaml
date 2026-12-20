@@ -32,14 +32,14 @@ overrides:
   '@payloadcms/ui': 3.90.2
   next: 16.5.1
   payload-auth: 1.8.4
-  better-auth: 1.6.35
+  better-auth: 1.7.31
   sharp: 0.35.6
   '@payloadcms/plugin-sentry>@sentry/nextjs': 10.78.1
   '@aws-sdk/xml-builder>fast-xml-parser': 5.12.1
 
 patchedDependencies:
   payload-auth@1.8.4:
-    hash: b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9
+    hash: 415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748
     path: packages/auth/better-auth-config/patches/payload-auth@1.8.4.patch
 
 importers:
@@ -246,12 +246,24 @@ importers:
 
   apps/atnd-me:
     dependencies:
+      '@better-auth/cimd':
+        specifier: 1.7.31
+        version: 1.7.31(7f1c47fa3a094aeb80179006b1f7d418)
+      '@better-auth/mcp':
+        specifier: 1.7.31
+        version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))
+      '@better-auth/oauth-provider':
+        specifier: 1.7.31
+        version: 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))
       '@date-fns/tz':
         specifier: ^1.4.1
         version: 1.4.1
       '@daveyplate/better-auth-ui':
         specifier: ^3.2.11
-        version: 3.3.15(40669d0db89f4c41ff0719521b6a610c)
+        version: 3.3.15(ecd356222f8731857ca289e8b52ffd24)
+      '@modelcontextprotocol/server':
+        specifier: 2.6.0
+        version: 2.6.0
       '@payloadcms/admin-bar':
         specifier: 3.90.2
         version: 3.90.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -379,8 +391,8 @@ importers:
         specifier: ^11.7.1
         version: 11.8.1(typescript@5.9.3)
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -416,7 +428,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(041e850d24888daeb4f168911a6eaef6)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(f1e7d6e6454d3e768f906c174c8f7a0c)
       prism-react-renderer:
         specifier: ^2.3.1
         version: 2.4.1(react@19.2.9)
@@ -456,6 +468,9 @@ importers:
       tldts:
         specifier: ^7.0.19
         version: 7.0.19
+      zod:
+        specifier: ^4.3.6
+        version: 4.6.7
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3.2.0
@@ -543,7 +558,7 @@ importers:
     dependencies:
       '@daveyplate/better-auth-ui':
         specifier: ^3.2.11
-        version: 3.3.15(0a1e365443f9bca96ca09ea8527172f4)
+        version: 3.3.15(954795c290cdc3c869208f7f78b46edd)
       '@hookform/resolvers':
         specifier: '*'
         version: 5.2.2(react-hook-form@7.56.3(react@19.2.9))
@@ -644,8 +659,8 @@ importers:
         specifier: ^11.7.1
         version: 11.8.1(@tanstack/react-query@5.90.18(react@19.2.9))(@trpc/client@11.8.1(@trpc/server@11.8.1(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.8.1(typescript@5.9.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -678,7 +693,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(a31373090eac50b994be17018142985a)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(df0d3672bf212c48a94616b2c56f411c)
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -778,7 +793,7 @@ importers:
     dependencies:
       '@daveyplate/better-auth-ui':
         specifier: ^3.2.11
-        version: 3.3.15(ced657ca701498c714f387491456e8b6)
+        version: 3.3.15(82abb29c5fc1fecc95b7f982c2443f71)
       '@payloadcms/db-postgres':
         specifier: 3.90.2
         version: 3.90.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(kysely@0.29.9)(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))
@@ -855,8 +870,8 @@ importers:
         specifier: ^11.7.1
         version: 11.8.1(typescript@5.9.3)
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -880,7 +895,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(5f44b16e7581c67c2bd67cb3034111a8)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(d71ac6e4244ead61d29dcf045c7e495f)
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -1002,7 +1017,7 @@ importers:
     dependencies:
       '@daveyplate/better-auth-ui':
         specifier: ^3.2.11
-        version: 3.3.15(0a1e365443f9bca96ca09ea8527172f4)
+        version: 3.3.15(954795c290cdc3c869208f7f78b46edd)
       '@hookform/resolvers':
         specifier: '*'
         version: 5.2.2(react-hook-form@7.56.3(react@19.2.9))
@@ -1103,8 +1118,8 @@ importers:
         specifier: ^3.0.21
         version: 3.0.22
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -1131,7 +1146,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(a31373090eac50b994be17018142985a)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(df0d3672bf212c48a94616b2c56f411c)
       payload-plugin-masquerade:
         specifier: ^1.4.1
         version: 1.4.3(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))
@@ -1287,8 +1302,8 @@ importers:
         specifier: ^2.0.6
         version: 2.0.6
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       cross-env:
         specifier: ^10.1.0
         version: 10.1.0
@@ -1318,7 +1333,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(78e01c317a1e8dab0372d59ef586a1cd)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(f16af737e44cd306c9efd92ccafd2612)
       pnpm:
         specifier: ^10.34.10
         version: 10.34.10
@@ -1479,8 +1494,8 @@ importers:
         specifier: workspace:*
         version: link:../../ui
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
@@ -1637,8 +1652,8 @@ importers:
         specifier: workspace:*
         version: link:../../shared-utils
       better-auth:
-        specifier: 1.6.35
-        version: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+        specifier: 1.7.31
+        version: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       payload:
         specifier: 3.90.2
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
@@ -2774,7 +2789,7 @@ importers:
         version: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       payload-auth:
         specifier: 1.8.4
-        version: 1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(561812b205d5d1fcc809740aa12263aa)
+        version: 1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(20a211cb040ccf189d87694ee3f673f5)
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -3364,6 +3379,14 @@ packages:
   '@balena/dockerignore@1.0.2':
     resolution: {integrity: sha512-wMue2Sy4GAVTk6Ic4tJVcnfdau+gx2EnG7S+uAEe+TWJFqE4YoWN4/H8MSLj4eYJKxGg26lZwboEniNiNwZQ6Q==}
 
+  '@better-auth/cimd@1.7.31':
+    resolution: {integrity: sha512-j2cfDv7F+8+OvI7XT37oERBjYMVOrhcpx2/O/rb/N/lfNz7LbiY3Zur8eiZnwGNk8tfn9orOfxgaw13/D2Gh4w==}
+    peerDependencies:
+      '@better-auth/core': ^1.7.31
+      '@better-auth/oauth-provider': ^1.7.31
+      better-auth: 1.7.31
+      better-call: ~1.4.5
+
   '@better-auth/core@1.4.14':
     resolution: {integrity: sha512-2zskCRAd+oaMwgf4joC/tJVuKl+BUB9OhH6nhDHJsoe69Xkxaf/XyRpKpU7Cjeth8SVAUNKaCInF21zBBrj6Ow==}
     peerDependencies:
@@ -3374,13 +3397,13 @@ packages:
       kysely: ^0.28.5
       nanostores: ^1.0.1
 
-  '@better-auth/core@1.6.35':
-    resolution: {integrity: sha512-yp+MIXG3bd9D4iUxMO8PWgj7h1aiOzKogma/QzBNZLlT3nalsxAZiyJQ1LsQa8QMQlZoU9r5dloJd4uQUnUvZA==}
+  '@better-auth/core@1.7.31':
+    resolution: {integrity: sha512-CaviFqhCgLB4gBqxFMwE41nxh1AULmtCaddDyZsppAGMm0NDYiLVIQNoLpN80X8qO9CfXheEZth4t1PCX0LAVg==}
     peerDependencies:
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+      '@better-fetch/fetch': 1.3.3
       '@opentelemetry/api': ^1.9.0
-      better-call: 1.4.0
+      better-call: ~1.4.5
       jose: ^6.1.0
       kysely: ^0.28.5 || ^0.29.0
       nanostores: ^1.0.1
@@ -3388,41 +3411,57 @@ packages:
       '@opentelemetry/api':
         optional: true
 
-  '@better-auth/drizzle-adapter@1.6.35':
-    resolution: {integrity: sha512-sCSppi7kSlbaaRxjcPN3Xxd/prl9VnZRWDUZ/uZXG1V9w77pZGElHVJxZD2NE03iXu2KzYw0w1Rikod10P74kw==}
+  '@better-auth/drizzle-adapter@1.7.31':
+    resolution: {integrity: sha512-UyqcnIVP2lFqMxKsCJBjs0KWYiVhXu7pF6iYBHdVgn2r5ID9CizpOhf5IciMncph+rGkLrl/w33wNPWiLaSxwg==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
-      drizzle-orm: ^0.45.2
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+      drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
     peerDependenciesMeta:
       drizzle-orm:
         optional: true
 
-  '@better-auth/kysely-adapter@1.6.35':
-    resolution: {integrity: sha512-/4g8fKS7ZWa3fx+5vx7OnEwOvM7w4F9tAFRjIHc4tj0pbx4aWPqkEe+it+zIcTldlPirJQyv8Wr+rLpxUamd+g==}
+  '@better-auth/kysely-adapter@1.7.31':
+    resolution: {integrity: sha512-n4W1oA5781PsQ4bIn2GFDENYDRUVIG4J31NGiQzYUvsWRhoobFXyJD6y1/KcIi0GYPp+9DTSfYJATavTawgATw==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
       kysely: ^0.28.17 || ^0.29.0
     peerDependenciesMeta:
       kysely:
         optional: true
 
-  '@better-auth/memory-adapter@1.6.35':
-    resolution: {integrity: sha512-/L3L4xBVUySPofL6p9zrNRDGsjn4h+jTRrPkXxQJ836NtpUAhJttppXFmrTQTfMuMhE8I0wsGLEXf+HBLXi5ug==}
+  '@better-auth/mcp@1.7.31':
+    resolution: {integrity: sha512-VKLzzUFWQ/CI9c4s953GzS4ya/nAQLvBvn4F28/aQKnApMmV4cjDWi7uGowWit/dvuJrE9/QU+kq/X7f+Pp9kg==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': ^1.7.31
+      better-auth: 1.7.31
+      better-call: ~1.4.5
 
-  '@better-auth/mongo-adapter@1.6.35':
-    resolution: {integrity: sha512-W4r0Oe8NmfADItoB76ZDPYeCrQ5Fq1+1xmHB74s7BWgwKuFoa6cu/dkGmqx+UYAC4TpaHx+591P/Kw83XQAdww==}
+  '@better-auth/memory-adapter@1.7.31':
+    resolution: {integrity: sha512-G21P3oW3WPKsPnA+gMWWWuRTUYPuq/gG6R2/ih24I0dJuXQ3Gy6MRG5N4owez2zEMXcHPBuFo8Ci9Ij8ltwgKA==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+
+  '@better-auth/mongo-adapter@1.7.31':
+    resolution: {integrity: sha512-n+/2quaeF/4Y6Zl9ydxnZ9IShBafnZxjYJ+FJTvd6IF6L8ZWB7NJoomc5gjdglYqunNEjRoKScPSyCZ4DJLlwg==}
+    peerDependencies:
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
       mongodb: ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
       mongodb:
         optional: true
+
+  '@better-auth/oauth-provider@1.7.31':
+    resolution: {integrity: sha512-y7uUsLModioxH4nBLI4f2CNspzqomOvRT4uMFNIdkAJiqiJPvSoYBVE55SbiSd3cunzyuwhM+mnzuO/9gupQ3g==}
+    peerDependencies:
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+      '@better-fetch/fetch': 1.3.3
+      better-auth: 1.7.31
+      better-call: ~1.4.5
 
   '@better-auth/passkey@1.4.14':
     resolution: {integrity: sha512-R/frtPYH1D8fEd0DAeTPs2kfiwhMNEX22SgIlNLXuXx5IeVFKiS/8GRbWY2tZT3p7uJ6a6MweDdKeIQfd2t9Gw==}
@@ -3430,15 +3469,15 @@ packages:
       '@better-auth/core': 1.4.14
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
-      better-auth: 1.6.35
+      better-auth: 1.7.31
       better-call: 1.1.8
       nanostores: ^1.0.1
 
-  '@better-auth/prisma-adapter@1.6.35':
-    resolution: {integrity: sha512-wvQr06lNx14WKrbYiP6fWIXcRKpMzmOjnCGfmz+AeB+/hb5dj270Urx639Rybf6dhwRamKEoZupZiOYOmVhEYw==}
+  '@better-auth/prisma-adapter@1.7.31':
+    resolution: {integrity: sha512-1t5hg4R6ALmtk905vUSdW/L/scPONvFDpZ+Cq5TEIhNu3U/FGlhfD5TSOdD+IoYuRr9pSr7FgEKbllLbg/q3OQ==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
       '@prisma/client': ^5.0.0 || ^6.0.0 || ^7.0.0
       prisma: ^5.0.0 || ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
@@ -3447,12 +3486,12 @@ packages:
       prisma:
         optional: true
 
-  '@better-auth/telemetry@1.6.35':
-    resolution: {integrity: sha512-a0oSxf2OlNnFu8jRvn8ruNLh8tsX3xw11mpn4mKIMATPxHcgmrRF2xBQIIb/NDRsd+fBXWO7Nv5y6Wk9sQKKOQ==}
+  '@better-auth/telemetry@1.7.31':
+    resolution: {integrity: sha512-FF3sZjJpBwfU7WQTHpfuvFLALz1Z3H6jvH+heqkwXWQQ8EoLDxJ6Xcw1hyeOkQ4skhvTfqWAMq34CZOQqG0WRQ==}
     peerDependencies:
-      '@better-auth/core': ^1.6.35
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
+      '@better-auth/core': ^1.7.31
+      '@better-auth/utils': ^0.4.2 || ^0.5.0
+      '@better-fetch/fetch': 1.3.3
 
   '@better-auth/utils@0.3.0':
     resolution: {integrity: sha512-W+Adw6ZA6mgvnSnhOki270rwJ42t4XzSK6YWGF//BbVXL6SwCLWfyzBc1lN2m/4RM28KubdBKQ4X5VMoLRNPQw==}
@@ -3460,17 +3499,14 @@ packages:
   '@better-auth/utils@0.3.1':
     resolution: {integrity: sha512-+CGp4UmZSUrHHnpHhLPYu6cV+wSUSvVbZbNykxhUDocpVNTo9uFFxw/NqJlh1iC4wQ9HKKWGCKuZ5wUgS0v6Kg==}
 
-  '@better-auth/utils@0.4.2':
-    resolution: {integrity: sha512-AUxrvu+HaaODsUyzDxFgwd/8RZ1yZaYo42LXKSrU2oGgR38pS1ij8nqQKNgtTWoYGpNevNXtCfgTy6loHveW9A==}
-
   '@better-auth/utils@0.5.3':
     resolution: {integrity: sha512-UnfEmnnjA7guhVS3Z4R4y1yOA1AZPoST/4W/BVTSQK3cEjnnmh7QEStC7cGMkV2J3jRS1EoyfnnohzatpC/nTw==}
 
   '@better-fetch/fetch@1.1.21':
     resolution: {integrity: sha512-/ImESw0sskqlVR94jB+5+Pxjf+xBwDZF/N5+y2/q4EqD7IARUTSpPfIo8uf39SYpCxyOCtbyYpUrZ3F/k0zT4A==}
 
-  '@better-fetch/fetch@1.3.1':
-    resolution: {integrity: sha512-ABkD1WhyfPZprKRQI3bhATjeiFuNWC9PXhfGWqL+sg/gKrM977oFrYkdb4msM3hgUGonr7KlOsOFT5TU2rht9g==}
+  '@better-fetch/fetch@1.3.3':
+    resolution: {integrity: sha512-U6SlDt/GUWtK2JAxS/NhdoYTEim+EL1G5byz2TUj83KjLZBUpYzb5SmX0aXaCnbGkAjFKnV/o/0+cyXMbEcqqg==}
 
   '@borewit/text-codec@0.2.1':
     resolution: {integrity: sha512-k7vvKPbf7J2fZ5klGRD9AeKfUvojuZIQ3BT5u7Jfv+puwXkUBUT5PVyMDfJZpy30CBDXGMgw7fguK/lpOMBvgw==}
@@ -3537,7 +3573,7 @@ packages:
     peerDependencies:
       '@tanstack/query-core': '>=5.65.0'
       '@tanstack/react-query': '>=5.65.0'
-      better-auth: 1.6.35
+      better-auth: 1.7.31
       react: 19.2.9
       react-dom: 19.2.9
 
@@ -3567,7 +3603,7 @@ packages:
       '@tanstack/react-query': '>=5.66.0'
       '@triplit/client': '>=1.0.0'
       '@triplit/react': '>=1.0.0'
-      better-auth: 1.6.35
+      better-auth: 1.7.31
       class-variance-authority: '>=0.7.0'
       clsx: '>=2.1.0'
       input-otp: '>=1.4.0'
@@ -4908,6 +4944,14 @@ packages:
   '@microsoft/tsdoc@0.14.2':
     resolution: {integrity: sha512-9b8mPpKrfeGRuhFH5iO1iwCLeIIsV6+H1sRfxbkoGXIyQE2BTsPd9zqSqQJ+pv5sJ/hT5M1zvOFL02MnEezFug==}
 
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
+    engines: {node: '>=20'}
+
   '@monaco-editor/loader@1.7.0':
     resolution: {integrity: sha512-gIwR1HrJrrx+vfyOhYmCZ0/JcWqG5kbfG7+d3f/C1LXk2EvzAbHSg3MQ5lO2sMlo9izoAZ04shohfKLVT6crVA==}
 
@@ -5183,12 +5227,16 @@ packages:
   '@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1':
     resolution: {integrity: sha512-54/JRvkLIzzDWshCWfuhadfrfZVPiElY8Fcgmg1HroEly/EDSszzhBAsarCux+D/kOslTRquNzuyGSmUSTTHGg==}
 
-  '@noble/ciphers@2.1.1':
-    resolution: {integrity: sha512-bysYuiVfhxNJuldNXlFEitTVdNnYUc+XNJZd7Qm2a5j1vZHgY+fazadNFWFaMK/2vye0JVlxV3gHmC0WDfAOQw==}
+  '@noble/ciphers@2.5.0':
+    resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
     engines: {node: '>= 20.19.0'}
 
   '@noble/hashes@2.0.1':
     resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
 
   '@nodable/entities@3.1.0':
@@ -8244,17 +8292,16 @@ packages:
   bcrypt-pbkdf@1.0.2:
     resolution: {integrity: sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJRCf2qShWzPeAMRnOgCrq0sg/KLv5ES9w==}
 
-  better-auth@1.6.35:
-    resolution: {integrity: sha512-AjESIE4zF586CtXeSXnmOGuq2FLjhgWbwpdOmsKlKeVsNXTd6p6lN+q0pFmRFiVLI4q9AtVVQgZg9rgSKDlpRQ==}
+  better-auth@1.7.31:
+    resolution: {integrity: sha512-TfrkmNSNjK+EqOr3yyul66CpYbuNo9mjQdjcZLkbwKugdgWQTX8v39QOpSrL/awmMGgFJ5K8P+qPZumqv8qR6g==}
     peerDependencies:
       '@lynx-js/react': '*'
       '@prisma/client': ^5.0.0 || ^6.0.0 || ^7.0.0
-      '@sveltejs/kit': ^2.0.0
+      '@sveltejs/kit': ^2.0.0 || ^3.0.0
       '@tanstack/react-start': ^1.0.0
       '@tanstack/solid-start': ^1.0.0
-      better-sqlite3: ^12.0.0
-      drizzle-kit: '>=0.31.4'
-      drizzle-orm: ^0.45.2
+      drizzle-kit: '>=0.31.4 || >=1.0.0-beta.1'
+      drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
       mongodb: ^6.0.0 || ^7.0.0
       mysql2: ^3.0.0
       next: 16.5.1
@@ -8264,7 +8311,7 @@ packages:
       react-dom: 19.2.9
       solid-js: ^1.0.0
       svelte: ^4.0.0 || ^5.0.0
-      vitest: ^2.0.0 || ^3.0.0 || ^4.0.0
+      vitest: ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0
       vue: ^3.0.0
     peerDependenciesMeta:
       '@lynx-js/react':
@@ -8276,8 +8323,6 @@ packages:
       '@tanstack/react-start':
         optional: true
       '@tanstack/solid-start':
-        optional: true
-      better-sqlite3:
         optional: true
       drizzle-kit:
         optional: true
@@ -8314,8 +8359,8 @@ packages:
       zod:
         optional: true
 
-  better-call@1.4.0:
-    resolution: {integrity: sha512-bBKOT4vv1kZLDgxVePdilk/Jwkn+dtRRsmi3DzHcDP+WnswyVl6dR59l2HEeP/0cB+bDoopASAesWDPIdd/zZA==}
+  better-call@1.4.6:
+    resolution: {integrity: sha512-tJ3lkMFeQProwiuZiQApwgVmYmBfXM4sAP7HxMsnAFtl4NWZhamG+RGoMNgHwGYkmcB+3eWyo3vgt4sWUUSdQA==}
     peerDependencies:
       zod: ^4.0.0
     peerDependenciesMeta:
@@ -10452,6 +10497,9 @@ packages:
   jose@6.1.3:
     resolution: {integrity: sha512-0TpaTfihd4QMNwrz/ob2Bp7X04yuxJkjRGi4aKmOqwhov54i6u79oCv7T+C7lo70MKH6BesI3vscD1yb/yzKXQ==}
 
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+
   joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
     engines: {node: '>=10'}
@@ -11399,7 +11447,7 @@ packages:
       '@better-auth/passkey': '>=1.4.0 <2'
       '@payloadcms/next': 3.90.2
       '@payloadcms/ui': 3.90.2
-      better-auth: 1.6.35
+      better-auth: 1.7.31
       next: 16.5.1
       payload: 3.90.2
       react: 19.2.9
@@ -14284,159 +14332,182 @@ snapshots:
 
   '@balena/dockerignore@1.0.2': {}
 
-  '@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)':
+  '@better-auth/cimd@1.7.31(7f1c47fa3a094aeb80179006b1f7d418)':
+    dependencies:
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/oauth-provider': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-call: 1.4.6(zod@4.6.7)
+
+  '@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)':
     dependencies:
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@standard-schema/spec': 1.1.0
       better-call: 1.1.8(zod@4.3.5)
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
 
-  '@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)':
+  '@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)':
     dependencies:
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@standard-schema/spec': 1.1.0
       better-call: 1.1.8(zod@4.6.7)
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
 
-  '@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)':
+  '@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)':
     dependencies:
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
-      '@opentelemetry/semantic-conventions': 1.39.0
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
       '@standard-schema/spec': 1.1.0
-      better-call: 1.4.0(zod@4.3.5)
-      jose: 6.1.3
+      better-call: 1.4.6(zod@4.6.7)
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
 
-  '@better-auth/drizzle-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))':
+  '@better-auth/drizzle-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))':
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
     optionalDependencies:
       drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1)
 
-  '@better-auth/drizzle-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))':
+  '@better-auth/drizzle-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))':
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
     optionalDependencies:
       drizzle-orm: 0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0)
 
-  '@better-auth/kysely-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(kysely@0.29.9)':
+  '@better-auth/kysely-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.9)':
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
     optionalDependencies:
       kysely: 0.29.9
 
-  '@better-auth/memory-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)':
+  '@better-auth/mcp@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))':
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/oauth-provider': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-call: 1.4.6(zod@4.6.7)
+      jose: 6.1.3
+    transitivePeerDependencies:
+      - '@better-auth/utils'
+      - '@better-fetch/fetch'
 
-  '@better-auth/mongo-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)':
+  '@better-auth/memory-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
 
-  '@better-auth/passkey@1.4.14(2bedf5dfca5f9bd73a46bbefa3adbbdc)':
+  '@better-auth/mongo-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
     dependencies:
-      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
+
+  '@better-auth/oauth-provider@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))':
+    dependencies:
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-call: 1.4.6(zod@4.6.7)
+      jose: 6.3.1
+      zod: 4.6.7
+
+  '@better-auth/passkey@1.4.14(6bfd3de39574297e1a6fb38d90240eac)':
+    dependencies:
+      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@simplewebauthn/browser': 13.2.2
       '@simplewebauthn/server': 13.2.2
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-call: 1.1.8(zod@4.3.5)
+      nanostores: 1.5.5
+      zod: 4.6.7
+
+  '@better-auth/passkey@1.4.14(753ff4ba1b36dff4d67ca4e8adeee882)':
+    dependencies:
+      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.3.0
+      '@better-fetch/fetch': 1.1.21
+      '@simplewebauthn/browser': 13.2.2
+      '@simplewebauthn/server': 13.2.2
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       better-call: 1.1.8(zod@4.6.7)
       nanostores: 1.5.5
       zod: 4.6.7
 
-  ? '@better-auth/passkey@1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(better-call@1.1.8(zod@4.3.5))(nanostores@1.5.5)'
+  ? '@better-auth/passkey@1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(better-call@1.1.8(zod@4.3.5))(nanostores@1.5.5)'
   : dependencies:
-      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@simplewebauthn/browser': 13.2.2
       '@simplewebauthn/server': 13.2.2
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       better-call: 1.1.8(zod@4.3.5)
       nanostores: 1.5.5
       zod: 4.6.7
 
-  '@better-auth/passkey@1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.1.8(zod@4.6.7))(nanostores@1.5.5)':
+  ? '@better-auth/passkey@1.4.14(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)'
+  : dependencies:
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      '@simplewebauthn/browser': 13.2.2
+      '@simplewebauthn/server': 13.2.2
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-call: 1.4.6(zod@4.6.7)
+      nanostores: 1.5.5
+      zod: 4.6.7
+
+  '@better-auth/passkey@1.4.14(aabd724920504e5f60ebc9d610354a53)':
     dependencies:
-      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@simplewebauthn/browser': 13.2.2
       '@simplewebauthn/server': 13.2.2
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       better-call: 1.1.8(zod@4.6.7)
       nanostores: 1.5.5
       zod: 4.6.7
 
-  '@better-auth/passkey@1.4.14(a46b11a673e09990c384ab45cc9e776a)':
+  '@better-auth/prisma-adapter@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
     dependencies:
-      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.3.0
-      '@better-fetch/fetch': 1.1.21
-      '@simplewebauthn/browser': 13.2.2
-      '@simplewebauthn/server': 13.2.2
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
-      better-call: 1.1.8(zod@4.6.7)
-      nanostores: 1.5.5
-      zod: 4.6.7
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
 
-  '@better-auth/passkey@1.4.14(ad8163316a834af4ab3f08615648a20a)':
+  '@better-auth/telemetry@1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)':
     dependencies:
-      '@better-auth/core': 1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.3.0
-      '@better-fetch/fetch': 1.1.21
-      '@simplewebauthn/browser': 13.2.2
-      '@simplewebauthn/server': 13.2.2
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
-      better-call: 1.1.8(zod@4.3.5)
-      nanostores: 1.5.5
-      zod: 4.6.7
-
-  '@better-auth/prisma-adapter@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)':
-    dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
-
-  '@better-auth/telemetry@1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)':
-    dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
 
   '@better-auth/utils@0.3.0': {}
 
   '@better-auth/utils@0.3.1': {}
 
-  '@better-auth/utils@0.4.2':
-    dependencies:
-      '@noble/hashes': 2.0.1
-
   '@better-auth/utils@0.5.3':
     dependencies:
-      '@noble/hashes': 2.0.1
+      '@noble/hashes': 2.5.1
 
   '@better-fetch/fetch@1.1.21': {}
 
-  '@better-fetch/fetch@1.3.1': {}
+  '@better-fetch/fetch@1.3.3': {}
 
   '@borewit/text-codec@0.2.1': {}
 
@@ -14483,28 +14554,28 @@ snapshots:
 
   '@date-fns/tz@1.4.1': {}
 
-  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
       '@tanstack/query-core': 5.90.18
       '@tanstack/react-query': 5.90.18(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
 
-  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
+  '@daveyplate/better-auth-tanstack@1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
       '@tanstack/query-core': 5.90.18
       '@tanstack/react-query': 5.90.18(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       react: 19.2.9
       react-dom: 19.2.9(react@19.2.9)
 
-  '@daveyplate/better-auth-ui@3.3.15(0a1e365443f9bca96ca09ea8527172f4)':
+  '@daveyplate/better-auth-ui@3.3.15(82abb29c5fc1fecc95b7f982c2443f71)':
     dependencies:
-      '@better-auth/passkey': 1.4.14(ad8163316a834af4ab3f08615648a20a)
+      '@better-auth/passkey': 1.4.14(753ff4ba1b36dff4d67ca4e8adeee882)
       '@better-fetch/fetch': 1.1.21
       '@captchafox/react': 1.10.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@hookform/resolvers': 5.2.2(react-hook-form@7.56.3(react@19.2.9))
       '@instantdb/react': 0.22.105(react@19.2.9)
@@ -14529,7 +14600,57 @@ snapshots:
       '@triplit/client': 1.0.50(typescript@5.9.3)
       '@triplit/react': 1.0.51(react@19.2.9)(typescript@5.9.3)
       '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      class-variance-authority: 0.7.1
+      clsx: 2.1.1
+      input-otp: 1.4.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      lucide-react: 0.562.0(react@19.2.9)
+      react: 19.2.9
+      react-dom: 19.2.9(react@19.2.9)
+      react-google-recaptcha: 3.1.0(react@19.2.9)
+      react-hook-form: 7.56.3(react@19.2.9)
+      react-qr-code: 2.0.18(react@19.2.9)
+      sonner: 2.0.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      tailwind-merge: 3.4.0
+      tailwindcss: 4.1.18
+      ua-parser-js: 2.0.8
+      vaul: 1.1.2(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@types/react'
+      - '@types/react-dom'
+
+  '@daveyplate/better-auth-ui@3.3.15(954795c290cdc3c869208f7f78b46edd)':
+    dependencies:
+      '@better-auth/passkey': 1.4.14(6bfd3de39574297e1a6fb38d90240eac)
+      '@better-fetch/fetch': 1.1.21
+      '@captchafox/react': 1.10.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@hookform/resolvers': 5.2.2(react-hook-form@7.56.3(react@19.2.9))
+      '@instantdb/react': 0.22.105(react@19.2.9)
+      '@marsidev/react-turnstile': 1.4.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@noble/hashes': 2.0.1
+      '@radix-ui/react-avatar': 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-checkbox': 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-context': 1.1.3(@types/react@19.2.8)(react@19.2.9)
+      '@radix-ui/react-dialog': 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-dropdown-menu': 2.1.16(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-label': 2.1.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-primitive': 2.1.4(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-select': 2.2.6(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-separator': 1.1.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-slot': 1.2.4(@types/react@19.2.8)(react@19.2.9)
+      '@radix-ui/react-tabs': 1.1.13(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-tooltip': 1.2.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@radix-ui/react-use-callback-ref': 1.1.1(@types/react@19.2.8)(react@19.2.9)
+      '@radix-ui/react-use-layout-effect': 1.1.1(@types/react@19.2.8)(react@19.2.9)
+      '@react-email/components': 1.0.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@tanstack/react-query': 5.90.18(react@19.2.9)
+      '@triplit/client': 1.0.50(typescript@5.9.3)
+      '@triplit/react': 1.0.51(react@19.2.9)(typescript@5.9.3)
+      '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       input-otp: 1.4.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -14549,12 +14670,12 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@daveyplate/better-auth-ui@3.3.15(40669d0db89f4c41ff0719521b6a610c)':
+  '@daveyplate/better-auth-ui@3.3.15(ecd356222f8731857ca289e8b52ffd24)':
     dependencies:
-      '@better-auth/passkey': 1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.1.8(zod@4.6.7))(nanostores@1.5.5)
+      '@better-auth/passkey': 1.4.14(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@better-fetch/fetch': 1.1.21
       '@captchafox/react': 1.10.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@hookform/resolvers': 5.2.2(react-hook-form@7.56.3(react@19.2.9))
       '@instantdb/react': 0.22.105(react@19.2.9)
@@ -14579,7 +14700,7 @@ snapshots:
       '@triplit/client': 1.0.50(typescript@5.9.3)
       '@triplit/react': 1.0.51(react@19.2.9)(typescript@5.9.3)
       '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       input-otp: 1.4.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -14591,56 +14712,6 @@ snapshots:
       react-qr-code: 2.0.18(react@19.2.9)
       sonner: 2.0.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       tailwind-merge: 2.6.0
-      ua-parser-js: 2.0.8
-      vaul: 1.1.2(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@types/react'
-      - '@types/react-dom'
-
-  '@daveyplate/better-auth-ui@3.3.15(ced657ca701498c714f387491456e8b6)':
-    dependencies:
-      '@better-auth/passkey': 1.4.14(2bedf5dfca5f9bd73a46bbefa3adbbdc)
-      '@better-fetch/fetch': 1.1.21
-      '@captchafox/react': 1.10.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@daveyplate/better-auth-tanstack': 1.3.6(@tanstack/query-core@5.90.18)(@tanstack/react-query@5.90.18(react@19.2.9))(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@hcaptcha/react-hcaptcha': 1.17.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@hookform/resolvers': 5.2.2(react-hook-form@7.56.3(react@19.2.9))
-      '@instantdb/react': 0.22.105(react@19.2.9)
-      '@marsidev/react-turnstile': 1.4.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@noble/hashes': 2.0.1
-      '@radix-ui/react-avatar': 1.1.11(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-checkbox': 1.3.3(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-context': 1.1.3(@types/react@19.2.8)(react@19.2.9)
-      '@radix-ui/react-dialog': 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-dropdown-menu': 2.1.16(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-label': 2.1.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-primitive': 2.1.4(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-select': 2.2.6(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-separator': 1.1.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-slot': 1.2.4(@types/react@19.2.8)(react@19.2.9)
-      '@radix-ui/react-tabs': 1.1.13(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-tooltip': 1.2.8(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-use-callback-ref': 1.1.1(@types/react@19.2.8)(react@19.2.9)
-      '@radix-ui/react-use-layout-effect': 1.1.1(@types/react@19.2.8)(react@19.2.9)
-      '@react-email/components': 1.0.4(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@tanstack/react-query': 5.90.18(react@19.2.9)
-      '@triplit/client': 1.0.50(typescript@5.9.3)
-      '@triplit/react': 1.0.51(react@19.2.9)(typescript@5.9.3)
-      '@wojtekmaj/react-recaptcha-v3': 0.1.4(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
-      class-variance-authority: 0.7.1
-      clsx: 2.1.1
-      input-otp: 1.4.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      lucide-react: 0.562.0(react@19.2.9)
-      react: 19.2.9
-      react-dom: 19.2.9(react@19.2.9)
-      react-google-recaptcha: 3.1.0(react@19.2.9)
-      react-hook-form: 7.56.3(react@19.2.9)
-      react-qr-code: 2.0.18(react@19.2.9)
-      sonner: 2.0.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      tailwind-merge: 3.4.0
-      tailwindcss: 4.1.18
       ua-parser-js: 2.0.8
       vaul: 1.1.2(@types/react-dom@19.2.3(@types/react@19.2.8))(@types/react@19.2.8)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       zod: 4.6.7
@@ -15747,6 +15818,16 @@ snapshots:
 
   '@microsoft/tsdoc@0.14.2': {}
 
+  '@modelcontextprotocol/core@2.6.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/server@2.6.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.6.0
+      '@opentelemetry/api': 1.9.1
+      zod: 4.6.7
+
   '@monaco-editor/loader@1.7.0':
     dependencies:
       state-local: 1.0.7
@@ -15938,9 +16019,11 @@ snapshots:
     dependencies:
       eslint-scope: 5.1.1
 
-  '@noble/ciphers@2.1.1': {}
+  '@noble/ciphers@2.5.0': {}
 
   '@noble/hashes@2.0.1': {}
+
+  '@noble/hashes@2.5.1': {}
 
   '@nodable/entities@3.1.0': {}
 
@@ -20212,22 +20295,22 @@ snapshots:
     dependencies:
       tweetnacl: 0.14.5
 
-  better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)):
+  better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)):
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))
-      '@better-auth/kysely-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(kysely@0.29.9)
-      '@better-auth/memory-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/mongo-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/prisma-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/telemetry': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
-      '@noble/ciphers': 2.1.1
-      '@noble/hashes': 2.0.1
-      better-call: 1.4.0(zod@4.6.7)
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))
+      '@better-auth/kysely-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.9)
+      '@better-auth/memory-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/mongo-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/prisma-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/telemetry': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      '@noble/ciphers': 2.5.0
+      '@noble/hashes': 2.5.1
+      better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.4
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
@@ -20242,22 +20325,22 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
+  better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
-      '@better-auth/kysely-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(kysely@0.29.9)
-      '@better-auth/memory-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/mongo-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/prisma-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/telemetry': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
-      '@noble/ciphers': 2.1.1
-      '@noble/hashes': 2.0.1
-      better-call: 1.4.0(zod@4.6.7)
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
+      '@better-auth/kysely-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.9)
+      '@better-auth/memory-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/mongo-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/prisma-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/telemetry': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      '@noble/ciphers': 2.5.0
+      '@noble/hashes': 2.5.1
+      better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.4
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
@@ -20272,22 +20355,22 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
+  better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
-      '@better-auth/kysely-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(kysely@0.29.9)
-      '@better-auth/memory-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/mongo-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/prisma-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/telemetry': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
-      '@noble/ciphers': 2.1.1
-      '@noble/hashes': 2.0.1
-      better-call: 1.4.0(zod@4.6.7)
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
+      '@better-auth/kysely-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.9)
+      '@better-auth/memory-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/mongo-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/prisma-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/telemetry': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      '@noble/ciphers': 2.5.0
+      '@noble/hashes': 2.5.1
+      better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.4
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
@@ -20302,22 +20385,22 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
+  better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)):
     dependencies:
-      '@better-auth/core': 1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
-      '@better-auth/kysely-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(kysely@0.29.9)
-      '@better-auth/memory-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/mongo-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/prisma-adapter': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
-      '@better-auth/telemetry': 1.6.35(@better-auth/core@1.6.35(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)(@opentelemetry/api@1.9.1)(better-call@1.4.0(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.1)
-      '@better-auth/utils': 0.4.2
-      '@better-fetch/fetch': 1.3.1
-      '@noble/ciphers': 2.1.1
-      '@noble/hashes': 2.0.1
-      better-call: 1.4.0(zod@4.3.5)
+      '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))
+      '@better-auth/kysely-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.9)
+      '@better-auth/memory-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/mongo-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/prisma-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/telemetry': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
+      '@better-auth/utils': 0.5.3
+      '@better-fetch/fetch': 1.3.3
+      '@noble/ciphers': 2.5.0
+      '@noble/hashes': 2.5.1
+      better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.4
-      jose: 6.1.3
+      jose: 6.3.1
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
@@ -20335,7 +20418,7 @@ snapshots:
   better-call@1.1.8(zod@4.3.5):
     dependencies:
       '@better-auth/utils': 0.3.1
-      '@better-fetch/fetch': 1.3.1
+      '@better-fetch/fetch': 1.3.3
       rou3: 0.7.12
       set-cookie-parser: 2.7.2
     optionalDependencies:
@@ -20344,25 +20427,16 @@ snapshots:
   better-call@1.1.8(zod@4.6.7):
     dependencies:
       '@better-auth/utils': 0.3.1
-      '@better-fetch/fetch': 1.3.1
+      '@better-fetch/fetch': 1.3.3
       rou3: 0.7.12
       set-cookie-parser: 2.7.2
     optionalDependencies:
       zod: 4.6.7
 
-  better-call@1.4.0(zod@4.3.5):
+  better-call@1.4.6(zod@4.6.7):
     dependencies:
       '@better-auth/utils': 0.5.3
-      '@better-fetch/fetch': 1.3.1
-      rou3: 0.9.2
-      set-cookie-parser: 3.2.3
-    optionalDependencies:
-      zod: 4.3.5
-
-  better-call@1.4.0(zod@4.6.7):
-    dependencies:
-      '@better-auth/utils': 0.5.3
-      '@better-fetch/fetch': 1.3.1
+      '@better-fetch/fetch': 1.3.3
       rou3: 0.9.2
       set-cookie-parser: 3.2.3
     optionalDependencies:
@@ -22743,6 +22817,8 @@ snapshots:
 
   jose@6.1.3: {}
 
+  jose@6.3.1: {}
+
   joycon@3.1.1: {}
 
   js-base64@3.7.8: {}
@@ -23974,38 +24050,14 @@ snapshots:
 
   pathval@2.0.1: {}
 
-  payload-auth@1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(041e850d24888daeb4f168911a6eaef6):
+  payload-auth@1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(20a211cb040ccf189d87694ee3f673f5):
     dependencies:
-      '@better-auth/passkey': 1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.6.7))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.1.8(zod@4.6.7))(nanostores@1.5.5)
-      '@better-auth/utils': 0.3.0
-      '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
-      '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
-      '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
-      class-variance-authority: 0.7.1
-      clsx: 2.1.1
-      jose: 6.1.3
-      lucide-react: 0.562.0(react@19.2.9)
-      next: 16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
-      payload: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
-      qrcode.react: 4.2.0(react@19.2.9)
-      react: 19.2.9
-      react-dom: 19.2.9(react@19.2.9)
-      sonner: 2.0.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      svix: 1.84.1
-      tailwind-merge: 3.4.0
-      uncrypto: 0.1.3
-    transitivePeerDependencies:
-      - '@tanstack/react-start'
-
-  payload-auth@1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(561812b205d5d1fcc809740aa12263aa):
-    dependencies:
-      '@better-auth/passkey': 1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.1.3)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(better-call@1.1.8(zod@4.3.5))(nanostores@1.5.5)
+      '@better-auth/passkey': 1.4.14(@better-auth/core@1.4.14(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.5))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2)))(better-call@1.1.8(zod@4.3.5))(nanostores@1.5.5)
       '@better-auth/utils': 0.3.0
       '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       jose: 6.1.3
@@ -24022,14 +24074,14 @@ snapshots:
     transitivePeerDependencies:
       - '@tanstack/react-start'
 
-  payload-auth@1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(5f44b16e7581c67c2bd67cb3034111a8):
+  payload-auth@1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(d71ac6e4244ead61d29dcf045c7e495f):
     dependencies:
-      '@better-auth/passkey': 1.4.14(2bedf5dfca5f9bd73a46bbefa3adbbdc)
+      '@better-auth/passkey': 1.4.14(753ff4ba1b36dff4d67ca4e8adeee882)
       '@better-auth/utils': 0.3.0
       '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       jose: 6.1.3
@@ -24046,14 +24098,38 @@ snapshots:
     transitivePeerDependencies:
       - '@tanstack/react-start'
 
-  payload-auth@1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(78e01c317a1e8dab0372d59ef586a1cd):
+  payload-auth@1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(df0d3672bf212c48a94616b2c56f411c):
     dependencies:
-      '@better-auth/passkey': 1.4.14(a46b11a673e09990c384ab45cc9e776a)
+      '@better-auth/passkey': 1.4.14(6bfd3de39574297e1a6fb38d90240eac)
+      '@better-auth/utils': 0.3.0
+      '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
+      '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
+      '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      class-variance-authority: 0.7.1
+      clsx: 2.1.1
+      jose: 6.1.3
+      lucide-react: 0.562.0(react@19.2.9)
+      next: 16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
+      payload: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
+      qrcode.react: 4.2.0(react@19.2.9)
+      react: 19.2.9
+      react-dom: 19.2.9(react@19.2.9)
+      sonner: 2.0.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      svix: 1.84.1
+      tailwind-merge: 3.4.0
+      uncrypto: 0.1.3
+    transitivePeerDependencies:
+      - '@tanstack/react-start'
+
+  payload-auth@1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(f16af737e44cd306c9efd92ccafd2612):
+    dependencies:
+      '@better-auth/passkey': 1.4.14(aabd724920504e5f60ebc9d610354a53)
       '@better-auth/utils': 0.3.0
       '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       jose: 6.1.3
@@ -24070,19 +24146,19 @@ snapshots:
     transitivePeerDependencies:
       - '@tanstack/react-start'
 
-  payload-auth@1.8.4(patch_hash=b97449a317d0bf1e2157d7c60efb81973e4fd93e343a3bf0e95d038b0be036c9)(a31373090eac50b994be17018142985a):
+  payload-auth@1.8.4(patch_hash=415cb3b3d7c7a77df216c896d56d5a957df5f638bafeb51b01deb9b62f9a0748)(f1e7d6e6454d3e768f906c174c8f7a0c):
     dependencies:
-      '@better-auth/passkey': 1.4.14(ad8163316a834af4ab3f08615648a20a)
+      '@better-auth/passkey': 1.4.14(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2)))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@better-auth/utils': 0.3.0
-      '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
-      '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
+      '@payloadcms/next': 3.90.2(@types/react@19.2.8)(graphql@16.12.0)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
+      '@payloadcms/ui': 3.90.2(@types/react@19.2.8)(monaco-editor@0.52.2)(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.9.3)
       '@tanstack/react-form': 1.27.7(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      better-auth: 1.6.35(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.20.0)(kysely@0.29.9)(pg@8.20.0))(next@16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.20.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@4.0.12(@opentelemetry/api@1.9.1)(@types/debug@4.1.12)(@types/node@24.10.9)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@27.2.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.22.4)(yaml@2.8.2))
+      better-auth: 1.7.31(@opentelemetry/api@1.9.1)(drizzle-kit@0.31.7)(drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260317.1)(@libsql/client@0.14.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(@opentelemetry/api@1.9.1)(@types/pg@8.16.0)(kysely@0.29.9)(pg@8.17.1))(next@16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(pg@8.17.1)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(vitest@3.2.3(@types/debug@4.1.12)(@types/node@22.5.4)(happy-dom@20.10.6(bufferutil@4.1.0)(utf-8-validate@5.0.10))(jiti@2.6.1)(jsdom@26.1.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(lightningcss@1.30.2)(sass@1.77.4)(terser@5.46.0)(tsx@4.20.6)(yaml@2.8.2))
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       jose: 6.1.3
       lucide-react: 0.562.0(react@19.2.9)
-      next: 16.5.1(@babel/core@7.28.6)(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@24.10.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
+      next: 16.5.1(@opentelemetry/api@1.9.1)(@playwright/test@1.56.1)(@types/node@22.5.4)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
       payload: 3.90.2(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@5.0.10)
       qrcode.react: 4.2.0(react@19.2.9)
       react: 19.2.9

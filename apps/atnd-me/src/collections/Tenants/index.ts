@@ -223,6 +223,24 @@ export const Tenants: CollectionConfig = {
       },
     },
     {
+      name: 'mcpEnabled',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Allow studio portal users to connect Claude or ChatGPT. Only tenant admins should enable this.',
+      },
+    },
+    {
+      name: 'mcpKillSwitch',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Immediately stop outstanding MCP tokens for this studio, independent of MCP_ENABLED.',
+      },
+    },
+    {
       name: 'hostnames',
       type: 'json',
       label: 'Hostnames',
@@ -614,6 +632,14 @@ export const Tenants: CollectionConfig = {
             previousResendDomainId,
             req,
           })
+        }
+
+        if (
+          (previousDoc?.mcpEnabled === true && doc?.mcpEnabled !== true) ||
+          (previousDoc?.mcpKillSwitch !== true && doc?.mcpKillSwitch === true)
+        ) {
+          const { revokeMcpTokens } = await import('@/lib/mcp/revoke')
+          await revokeMcpTokens({ payload: req.payload, tenantId: doc.id, req })
         }
 
         void operation

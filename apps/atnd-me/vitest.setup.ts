@@ -53,3 +53,7 @@ if (!process.env.PAYLOAD_SECRET) {
 
 // Int suites create many fake Connect accounts; skip live paymentMethodDomains calls.
 process.env.SKIP_APPLE_PAY_DOMAIN_REGISTRATION = 'true'
+
+if (!process.env.MCP_ENABLED) {
+  process.env.MCP_ENABLED = '1'
+}

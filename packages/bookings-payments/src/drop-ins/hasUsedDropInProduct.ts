@@ -2,7 +2,7 @@ import type { CollectionSlug, Where } from "payload";
 
 type PayloadLike = {
   // Keep loose: callers pass the full Payload instance; we only need find().
-  find: (..._args: any[]) => Promise<{ docs: Array<{ id?: number }> }>;
+  find: (..._args: any[]) => Promise<{ docs: Array<{ id?: string | number }> }>;
 };
 
 export type HasUsedDropInProductArgs = {
@@ -15,7 +15,7 @@ export type HasUsedDropInProductArgs = {
   req?: unknown;
 };
 
-function toIds(docs: Array<{ id?: number }>): number[] {
+function toIds(docs: Array<{ id?: string | number }>): number[] {
   return docs
     .map((b) => (typeof b.id === "number" ? b.id : Number(b.id)))
     .filter((id): id is number => Number.isFinite(id) && id > 0);

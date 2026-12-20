@@ -1,36 +1,8 @@
-diff --git a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
---- a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
-+++ b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
-@@ -39,10 +39,10 @@
-     if (betterAuthOptions.emailAndPassword?.enabled && !pluginOptions.disableDefaultPayloadAuth) {
-         betterAuthOptions.emailAndPassword.password = {
--            ...betterAuthOptions.emailAndPassword.password || {},
-             verify: ({ hash, password })=>verifyPassword({
-                     hash,
-                     password
-                 }),
--            hash: (password)=>hashPassword(password)
-+            hash: (password)=>hashPassword(password),
-+            ...betterAuthOptions.emailAndPassword.password || {}
-         };
-     }
-diff --git a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
---- a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
-+++ b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
-@@ -23,5 +23,8 @@
-             return doc;
-         }
--        const [salt, hash] = account.password.split(":");
-+        const separator = account.password.indexOf(":");
-+        if (separator <= 0) return doc;
-+        const salt = account.password.slice(0, separator);
-+        const hash = account.password.slice(separator + 1);
-         if (!salt || !hash) {
-             return doc;
 diff --git a/dist/better-auth/adapter/index.js b/dist/better-auth/adapter/index.js
 --- a/dist/better-auth/adapter/index.js
 +++ b/dist/better-auth/adapter/index.js
-@@ -514,6 +514,26 @@
+@@ -514,6 +514,57 @@ const CREATE_QUERY_DEPTH = 0;
+                     return 0;
                  }
              },
 +            async consumeOne ({ model, where }) {
@@ -53,7 +25,184 @@ diff --git a/dist/better-auth/adapter/index.js b/dist/better-auth/adapter/index.
 +                const [doc] = await drizzle.delete(table).where(operators.equals(table.id, id)).returning();
 +                return doc ? transformOutput({ doc, model, payload }) : null;
 +            },
++            async incrementOne ({ model, where, increment, set }) {
++                if (!where?.length) return null;
++                const payload = await resolvePayloadClient();
++                const collectionSlug = getCollectionSlug(model);
++                await validateCollection(payload, collectionSlug, model);
++                const payloadWhere = convertWhereClause({ idType: adapterConfig.idType, model, where, payload });
++                const found = await payload.find({
++                    collection: collectionSlug,
++                    where: payloadWhere,
++                    limit: 1,
++                    depth: 0,
++                    overrideAccess: true,
++                    pagination: false
++                });
++                const doc = found.docs?.[0];
++                if (!doc) return null;
++                const next = {};
++                for (const [field, delta] of Object.entries(increment || {})) {
++                    const current = typeof doc[field] === "number" ? doc[field] : Number(doc[field] ?? 0);
++                    next[field] = current + Number(delta);
++                }
++                if (set && typeof set === "object") Object.assign(next, set);
++                const updated = await payload.update({
++                    collection: collectionSlug,
++                    id: doc.id,
++                    data: next,
++                    depth: 0,
++                    overrideAccess: true
++                });
++                return updated ? transformOutput({ doc: updated, model, payload }) : null;
++            },
              async delete ({ model, where }) {
                  const start = Date.now();
                  const payload = await resolvePayloadClient();
-                 const collectionSlug = getCollectionSlug(model);
+diff --git a/dist/better-auth/adapter/transform/index.js b/dist/better-auth/adapter/transform/index.js
+--- a/dist/better-auth/adapter/transform/index.js
++++ b/dist/better-auth/adapter/transform/index.js
+@@ -198,7 +198,13 @@ export const createTransform = (options, enableDebugLogs)=>{
+    * @param isRelatedField - Whether this field is a relationship field
+    * @param idType - The expected ID type ('number' or 'text')
+    * @returns The normalized value
+-   */ function normalizeData({ key, value, isRelatedField, idType }) {
++   */ 
++    function coerceNumericId(value) {
++        if (typeof value === "number" && Number.isFinite(value)) return value;
++        if (typeof value === "string" && /^\d+$/.test(value)) return Number(value);
++        return value;
++    }
++    function normalizeData({ key, value, isRelatedField, idType }) {
+         // Skip processing for null/undefined values
+         if (value === null || value === undefined) {
+             return value;
+@@ -208,8 +214,8 @@ export const createTransform = (options, enableDebugLogs)=>{
+             "_id"
+         ].includes(key)) {
+             if (typeof value === "string" && idType === "number") {
+-                const parsed = parseInt(value, 10);
+-                if (!isNaN(parsed)) {
++                const parsed = coerceNumericId(value);
++                if (typeof parsed === "number") {
+                     debugLog([
+                         `ID conversion: ${key} converting string ID to number`,
+                         {
+@@ -236,8 +242,8 @@ export const createTransform = (options, enableDebugLogs)=>{
+         if (isRelatedField) {
+             // Handle single ID value conversion
+             if (typeof value === "string" && idType === "number") {
+-                const parsed = parseInt(value, 10);
+-                if (!isNaN(parsed)) {
++                const parsed = coerceNumericId(value);
++                if (typeof parsed === "number") {
+                     debugLog([
+                         `ID conversion: ${key} converting string ID to number`,
+                         {
+@@ -264,8 +270,8 @@ export const createTransform = (options, enableDebugLogs)=>{
+                     // Skip null/undefined values in arrays
+                     if (id === null || id === undefined) return id;
+                     if (idType === "number" && typeof id === "string") {
+-                        const parsed = parseInt(id, 10);
+-                        return !isNaN(parsed) ? parsed : id;
++                        const parsed = coerceNumericId(id);
++                        return typeof parsed === "number" ? parsed : id;
+                     } else if (idType === "text" && typeof id === "number") {
+                         return String(id);
+                     }
+@@ -566,8 +572,8 @@ export const createTransform = (options, enableDebugLogs)=>{
+                 const id = value.id;
+                 // Use type conversion based on database configuration
+                 if (idType === "number" && typeof id === "string") {
+-                    const numId = Number(id);
+-                    return !isNaN(numId) ? numId : id;
++                    const numId = coerceNumericId(id);
++                    return typeof numId === "number" ? numId : id;
+                 }
+                 if (idType === "text" && typeof id === "number") {
+                     return String(id);
+@@ -576,8 +582,9 @@ export const createTransform = (options, enableDebugLogs)=>{
+             }
+             // Case 2: Value is a standalone ID that needs type conversion
+             // Convert string ID to number if database expects numeric IDs
+-            if (idType === "number" && typeof value === "string" && !isNaN(Number(value))) {
+-                return Number(value);
++            if (idType === "number" && typeof value === "string") {
++                const numId = coerceNumericId(value);
++                return typeof numId === "number" ? numId : value;
+             } else if (idType === "text" && typeof value === "number") {
+                 return String(value);
+             }
+diff --git a/dist/better-auth/plugin/constants.js b/dist/better-auth/plugin/constants.js
+--- a/dist/better-auth/plugin/constants.js
++++ b/dist/better-auth/plugin/constants.js
+@@ -48,6 +48,8 @@ export const supportedBAPluginIds = {
+     admin: "admin",
+     apiKey: "api-key",
+     mcp: "mcp",
++    oauthProvider: "oauth-provider",
++    cimd: "cimd",
+     organization: "organization",
+     multiSession: "multi-session",
+     openApi: "open-api",
+diff --git a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
+--- a/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
++++ b/dist/better-auth/plugin/lib/build-collections/accounts/hooks/sync-password-to-user.js
+@@ -22,7 +22,10 @@ export function getSyncPasswordToUserHook(resolvedSchemas) {
+         if (!account || !account.password) {
+             return doc;
+         }
+-        const [salt, hash] = account.password.split(":");
++        const separator = account.password.indexOf(":");
++        if (separator <= 0) return doc;
++        const salt = account.password.slice(0, separator);
++        const hash = account.password.slice(separator + 1);
+         if (!salt || !hash) {
+             return doc;
+         }
+diff --git a/dist/better-auth/plugin/lib/build-collections/index.js b/dist/better-auth/plugin/lib/build-collections/index.js
+--- a/dist/better-auth/plugin/lib/build-collections/index.js
++++ b/dist/better-auth/plugin/lib/build-collections/index.js
+@@ -25,7 +25,14 @@ import { getSchemaCollectionSlug } from "./utils/collection-schema";
+ import { buildVerificationsCollection } from "./verifications";
+ /**
+  * Builds the required collections based on the BetterAuth options and plugins
+- */ export function buildCollections({ incomingCollections, pluginOptions, resolvedSchemas }) {
++ */ 
++function isNewOauthProviderAccessTokenSchema(schema) {
++    return Boolean(schema?.fields?.token) && !schema?.fields?.accessToken;
++}
++function isNewOauthProviderConsentSchema(schema) {
++    return Boolean(schema?.fields?.scopes) && !schema?.fields?.consentGiven;
++}
++export function buildCollections({ incomingCollections, pluginOptions, resolvedSchemas }) {
+     const collectionBuilders = {
+         [baModelKey.user]: (props)=>buildUsersCollection(props),
+         [baModelKey.account]: (props)=>buildAccountsCollection(props),
+@@ -55,6 +62,8 @@ import { buildVerificationsCollection } from "./verifications";
+         const collectionSlug = getSchemaCollectionSlug(resolvedSchemas, modelKey);
+         const builder = collectionBuilders[modelKey];
+         if (!builder) continue;
++        if (modelKey === "oauthAccessToken" && isNewOauthProviderAccessTokenSchema(resolvedSchemas[modelKey])) continue;
++        if (modelKey === "oauthConsent" && isNewOauthProviderConsentSchema(resolvedSchemas[modelKey])) continue;
+         collectionMap[collectionSlug] = builder({
+             incomingCollections,
+             pluginOptions,
+diff --git a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
+--- a/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
++++ b/dist/better-auth/plugin/lib/sanitize-better-auth-options/index.js
+@@ -38,12 +38,12 @@ import { useAdminInviteAfterEmailSignUpMiddleware } from "./utils/use-admin-invi
+     // Configure password handling
+     if (betterAuthOptions.emailAndPassword?.enabled && !pluginOptions.disableDefaultPayloadAuth) {
+         betterAuthOptions.emailAndPassword.password = {
+-            ...betterAuthOptions.emailAndPassword.password || {},
+             verify: ({ hash, password })=>verifyPassword({
+                     hash,
+                     password
+                 }),
+-            hash: (password)=>hashPassword(password)
++            hash: (password)=>hashPassword(password),
++            ...betterAuthOptions.emailAndPassword.password || {}
+         };
+     }
+     // Handle admin invite for sign up

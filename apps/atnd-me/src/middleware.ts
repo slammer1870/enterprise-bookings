@@ -15,6 +15,7 @@ import {
 } from '@/utilities/resolvePublicHostLookup'
 import { PAYLOAD_LOCATION_COOKIE, PUBLIC_BRANCH_SLUG_COOKIE } from '@/utilities/tenantRequest'
 import { POST_LOGIN_REDIRECT_COOKIE } from '@/collections/Users/hooks/constants'
+import { isMcpPlatformPath } from '@/lib/mcp/paths'
 
 /** Root hostname from NEXT_PUBLIC_SERVER_URL (e.g. atnd-me.com) for cookie domain and subdomain logic. */
 function getRootHostname(): string | null {
@@ -212,6 +213,26 @@ export async function middleware(request: NextRequest) {
     })
   }
 
+  // MCP, OAuth discovery, and consent stay on the platform host. Issuer must not
+  // follow tenant custom domains, and these paths skip tenant-site rewriting.
+  if (isMcpPlatformPath(pathname)) {
+    const platformOrigin = getPlatformOrigin()
+    if (platformOrigin) {
+      const platformHost = new URL(platformOrigin).hostname.toLowerCase()
+      const localhostPlatform = hostname === 'localhost' || hostname.startsWith('127.')
+      if (!isLocalhost && hostname !== platformHost) {
+        const target = new URL(`${pathname}${request.nextUrl.search}`, platformOrigin)
+        return NextResponse.redirect(target, 302)
+      }
+      if (isLocalhost && !localhostPlatform) {
+        const target = request.nextUrl.clone()
+        target.hostname = 'localhost'
+        return NextResponse.redirect(target, 302)
+      }
+    }
+    return NextResponse.next()
+  }
+
   // Skip middleware for static/API paths (admin is handled below so we can set tenant cookie from subdomain).
   if (
     pathname.startsWith('/api') ||
@@ -301,7 +322,8 @@ export async function middleware(request: NextRequest) {
   const isApexPublicPath =
     !isPayloadAdmin &&
     !pathname.startsWith('/auth') &&
-    !pathname.startsWith('/next')
+    !pathname.startsWith('/next') &&
+    !isMcpPlatformPath(pathname)
   if (!isLocalhost && rootHostname && hostname === rootHostname && isApexPublicPath) {
     const target = new URL(request.nextUrl.href)
     target.hostname = `www.${rootHostname}`

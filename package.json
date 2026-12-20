@@ -95,7 +95,7 @@
       "@payloadcms/ui": "3.90.2",
       "next": "16.5.1",
       "payload-auth": "1.8.4",
-      "better-auth": "1.6.35",
+      "better-auth": "1.7.31",
       "sharp": "0.35.6",
       "@payloadcms/plugin-sentry>@sentry/nextjs": "10.78.1",
       "@aws-sdk/xml-builder>fast-xml-parser": "5.12.1"
