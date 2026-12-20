@@ -1,5 +1,9 @@
 import { createBetterAuthPluginOptions, createCustomExpiryMagicLinkSender } from '@repo/better-auth-config/server'
-import { customSession } from 'better-auth/plugins'
+import { cimd } from '@better-auth/cimd'
+import { fetchClientMetadataResource } from '@better-auth/cimd/node'
+import { mcp } from '@better-auth/mcp'
+import { customSession, jwt } from 'better-auth/plugins'
+import { getMcpResourceUrl, MCP_OAUTH_SCOPES } from '@/lib/mcp/enabled'
 import { buildSanitizedBetterAuthCustomSession, sanitizeTenantMemberships } from '@repo/shared-utils'
 import { namedHostnameIsAllowed, originHostnamesForTenant } from '@/lib/tenantDbResolve'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -322,16 +326,76 @@ const customSessionPlugin = customSession(async ({ user, session }: {
   return slim
 })
 
+const mcpResourceUrl = getMcpResourceUrl()
+
+const mcpPlugin = mcp({
+  loginPage: '/mcp/login',
+  consentPage: '/mcp/consent',
+  resource: mcpResourceUrl,
+  // Seed the MCP resource with an explicit scope allowlist. A string-only
+  // resource is stored with allowedScopes=null; Payload hasMany then reads
+  // that back as [], and RFC 8707 authorize rejects every requested scope.
+  resources: [
+    {
+      identifier: mcpResourceUrl,
+      name: 'ATND ME MCP',
+      allowedScopes: [...MCP_OAUTH_SCOPES],
+    },
+  ],
+  resourceSeedMode: 'merge',
+  scopes: [...MCP_OAUTH_SCOPES],
+  allowDynamicClientRegistration: true,
+  allowUnauthenticatedClientRegistration: true,
+  clientRegistrationDefaultApplicationType: 'infer',
+  postLogin: {
+    page: '/mcp/select-tenant',
+    shouldRedirect: async ({ user, session }) => {
+      const { getPayload } = await import('@/lib/payload')
+      const { mcpPostLoginShouldRedirect } = await import('@/lib/mcp/pin')
+      const payload = await getPayload()
+      return mcpPostLoginShouldRedirect({ payload, user, session })
+    },
+    consentReferenceId: async ({ user, session }) => {
+      const { getPayload } = await import('@/lib/payload')
+      const { resolvePinnedTenantId } = await import('@/lib/mcp/pin')
+      const payload = await getPayload()
+      const tenantId = await resolvePinnedTenantId({ payload, user, session })
+      if (tenantId == null) {
+        throw new Error('A studio must be selected before MCP consent')
+      }
+      return String(tenantId)
+    },
+  },
+  customAccessTokenClaims: async ({ user, referenceId }) => {
+    const tenantId = referenceId && /^\d+$/.test(referenceId) ? Number(referenceId) : null
+    return {
+      tenantId,
+      userId: user && typeof user === 'object' && 'id' in user ? user.id : null,
+    }
+  },
+})
+
 export const betterAuthPluginOptions = {
   ..._betterAuthPluginOptionsBase,
   betterAuthOptions: {
     ..._betterAuthPluginOptionsBase.betterAuthOptions,
+    disabledPaths: [
+      ...((_betterAuthPluginOptionsBase.betterAuthOptions as { disabledPaths?: string[] } | undefined)
+        ?.disabledPaths ?? []),
+      '/token',
+    ],
     // Replace the shared sanitized customSession — Better Auth errors if two
     // plugins both register GET /get-session (id: "custom-session").
     plugins: [
       ...(_betterAuthPluginOptionsBase.betterAuthOptions?.plugins ?? []).filter(
         (plugin: { id?: string }) => plugin.id !== 'custom-session',
       ),
+      jwt({ disableSettingJwtHeader: true }),
+      mcpPlugin,
+      cimd({
+        fetchClientMetadataResource,
+        metadataProfile: 'mcp-2026-07-28',
+      }),
       customSessionPlugin,
     ],
   },

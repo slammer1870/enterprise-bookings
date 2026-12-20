@@ -605,6 +605,40 @@ export const Users: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [
+      async ({ doc, req }) => {
+        const { revokeMcpTokens } = await import('@/lib/mcp/revoke')
+        const { hasPortalRoleOnTenant, tenantIdFromUnknown } = await import('@/lib/mcp/roles')
+        const { isAdmin } = await import('@/access/userTenantAccess')
+        const userId = typeof doc?.id === 'number' ? doc.id : null
+        if (userId == null) return doc
+        if (isAdmin(doc)) return doc
+        const tokens = await req.payload.find({
+          collection: 'oauthRefreshToken',
+          where: { userId: { equals: String(userId) } },
+          limit: 200,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+        for (const token of tokens.docs) {
+          const tenantId = tenantIdFromUnknown((token as { referenceId?: unknown }).referenceId)
+          if (tenantId == null) continue
+          if (!hasPortalRoleOnTenant(doc, tenantId)) {
+            await revokeMcpTokens({ payload: req.payload, userId, tenantId, req })
+          }
+        }
+        return doc
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        const userId = typeof doc?.id === 'number' ? doc.id : null
+        if (userId == null) return
+        const { revokeMcpTokens } = await import('@/lib/mcp/revoke')
+        await revokeMcpTokens({ payload: req.payload, userId, req })
+      },
+    ],
   },
   admin: {
     defaultColumns: ['name', 'email', 'createdAt'],

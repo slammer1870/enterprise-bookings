@@ -208,6 +208,8 @@ import * as migration_20261215_000001_ffn_blocks from './20261215_000001_ffn_blo
 import * as migration_20261215_000002_dh_pricing_popular from './20261215_000002_dh_pricing_popular'
 import * as migration_20261216_000001_ffn_hero_background_video from './20261216_000001_ffn_hero_background_video'
 import * as migration_20261217_000001_media_object_key from './20261217_000001_media_object_key'
+import * as migration_20261220_000001_tenant_mcp_oauth from './20261220_000001_tenant_mcp_oauth'
+import * as migration_20261220_000002_mcp_oauth_resource_scopes from './20261220_000002_mcp_oauth_resource_scopes'
 
 export const migrations = [
   {
@@ -1259,5 +1261,15 @@ export const migrations = [
     up: migration_20261217_000001_media_object_key.up,
     down: migration_20261217_000001_media_object_key.down,
     name: '20261217_000001_media_object_key',
+  },
+  {
+    up: migration_20261220_000001_tenant_mcp_oauth.up,
+    down: migration_20261220_000001_tenant_mcp_oauth.down,
+    name: '20261220_000001_tenant_mcp_oauth',
+  },
+  {
+    up: migration_20261220_000002_mcp_oauth_resource_scopes.up,
+    down: migration_20261220_000002_mcp_oauth_resource_scopes.down,
+    name: '20261220_000002_mcp_oauth_resource_scopes',
   },
 ]

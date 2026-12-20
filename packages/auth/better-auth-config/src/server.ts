@@ -6,6 +6,7 @@ import {
 import { nextCookies } from "better-auth/next-js";
 import type { BetterAuthOptions } from "better-auth";
 import type { BetterAuthPlugin as BetterAuthPluginType } from "better-auth/types";
+import type { CollectionConfig, Field } from "payload";
 import { hashPassword, hashPayloadPassword, verifyPassword } from "@repo/auth-next/server";
 
 import { buildMagicLinkEmailHtml } from "./emails/magic-link";
@@ -821,6 +822,28 @@ export function createBetterAuthOptions(config: BetterAuthServerConfig) {
   return options;
 }
 
+/**
+ * payload-auth hides session timestamps from Payload JWTs (`saveToJWT: false`)
+ * and mirrors that into Better Auth `returned: false`. OAuth then stores
+ * `authTime: null` because `session.createdAt` is missing, and token exchange
+ * rejects the authorization code.
+ */
+function keepBetterAuthSessionTimestamps({
+  collection,
+}: {
+  collection: CollectionConfig;
+}): CollectionConfig {
+  return {
+    ...collection,
+    fields: collection.fields.map((field: Field) => {
+      if (!("name" in field) || (field.name !== "createdAt" && field.name !== "updatedAt")) {
+        return field;
+      }
+      return { ...field, saveToJWT: true };
+    }),
+  };
+}
+
 export function createBetterAuthPluginOptions(config: BetterAuthServerConfig) {
   const usersSlug = config.collections?.usersSlug || "users";
   const accountsSlug = config.collections?.accountsSlug || "accounts";
@@ -851,7 +874,10 @@ export function createBetterAuthPluginOptions(config: BetterAuthServerConfig) {
       allowedFields: config.roles.allowedFields ?? ["name"],
     },
     accounts: { slug: accountsSlug },
-    sessions: { slug: sessionsSlug },
+    sessions: {
+      slug: sessionsSlug,
+      collectionOverrides: keepBetterAuthSessionTimestamps,
+    },
     verifications: { slug: verificationsSlug },
     adminInvitations: {
       sendInviteEmail: async ({

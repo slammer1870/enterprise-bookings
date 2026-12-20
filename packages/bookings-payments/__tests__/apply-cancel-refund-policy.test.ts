@@ -388,8 +388,11 @@ function createSharedPaymentIntentPayload(opts: {
 }
 
 describe("shared PaymentIntent cancel refunds", () => {
-  const start = "2026-12-20T12:00:00.000Z";
-  const inside = new Date("2026-09-13T10:23:00.000Z");
+  // Hook tests use real "now", so keep the class far enough in the future that
+  // the 24h refund window stays open regardless of the calendar date.
+  const startDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const start = startDate.toISOString();
+  const inside = new Date(startDate.getTime() - 48 * 60 * 60 * 1000);
   const timeslot = { id: 2, startTime: start, tenant: 5 };
   const tenant = {
     id: 5,

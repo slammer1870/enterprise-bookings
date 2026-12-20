@@ -74,7 +74,17 @@ export interface Config {
     'event-types': EventType;
     users: User;
     'emergency-contacts': EmergencyContact;
+    jwks: Jwk;
     'admin-invitations': AdminInvitation;
+    oauthClient: OauthClient;
+    oauthResource: OauthResource;
+    oauthClientResource: OauthClientResource;
+    oauthRefreshToken: OauthRefreshToken;
+    oauthAccessToken: OauthAccessToken;
+    oauthConsent: OauthConsent;
+    oauthClientAssertion: OauthClientAssertion;
+    'mcp-oauth-pins': McpOauthPin;
+    'mcp-audit-logs': McpAuditLog;
     accounts: Account;
     sessions: Session;
     verifications: Verification;
@@ -136,7 +146,17 @@ export interface Config {
     'event-types': EventTypesSelect<false> | EventTypesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'emergency-contacts': EmergencyContactsSelect<false> | EmergencyContactsSelect<true>;
+    jwks: JwksSelect<false> | JwksSelect<true>;
     'admin-invitations': AdminInvitationsSelect<false> | AdminInvitationsSelect<true>;
+    oauthClient: OauthClientSelect<false> | OauthClientSelect<true>;
+    oauthResource: OauthResourceSelect<false> | OauthResourceSelect<true>;
+    oauthClientResource: OauthClientResourceSelect<false> | OauthClientResourceSelect<true>;
+    oauthRefreshToken: OauthRefreshTokenSelect<false> | OauthRefreshTokenSelect<true>;
+    oauthAccessToken: OauthAccessTokenSelect<false> | OauthAccessTokenSelect<true>;
+    oauthConsent: OauthConsentSelect<false> | OauthConsentSelect<true>;
+    oauthClientAssertion: OauthClientAssertionSelect<false> | OauthClientAssertionSelect<true>;
+    'mcp-oauth-pins': McpOauthPinsSelect<false> | McpOauthPinsSelect<true>;
+    'mcp-audit-logs': McpAuditLogsSelect<false> | McpAuditLogsSelect<true>;
     accounts: AccountsSelect<false> | AccountsSelect<true>;
     sessions: SessionsSelect<false> | SessionsSelect<true>;
     verifications: VerificationsSelect<false> | VerificationsSelect<true>;
@@ -336,6 +356,14 @@ export interface Tenant {
       )
     | null;
   /**
+   * Allow studio portal users to connect Claude or ChatGPT. Only tenant admins should enable this.
+   */
+  mcpEnabled?: boolean | null;
+  /**
+   * Immediately stop outstanding MCP tokens for this studio, independent of MCP_ENABLED.
+   */
+  mcpKillSwitch?: boolean | null;
+  /**
    * Up to 3 comma-separated hostnames. The platform subdomain is assigned from the slug and is not typed here.
    */
   hostnames?:
@@ -501,6 +529,7 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2141,9 +2170,6 @@ export interface Form {
       )[]
     | null;
   submitButtonLabel?: string | null;
-  /**
-   * Choose whether to display an on-page message or redirect to a different page after they submit the form.
-   */
   confirmationType?: ('message' | 'redirect') | null;
   confirmationMessage?: {
     root: {
@@ -2163,9 +2189,6 @@ export interface Form {
   redirect?: {
     url: string;
   };
-  /**
-   * Send custom emails when the form submits. Use comma separated lists to send the same email to multiple recipients. To reference a value from this form, wrap that field's name with double curly brackets, i.e. {{firstName}}. You can use a wildcard {{*}} to output all data and {{*:table}} to format it as an HTML table in the email.
-   */
   emails?:
     | {
         emailTo?: string | null;
@@ -2177,9 +2200,6 @@ export interface Form {
          */
         emailFrom?: string | null;
         subject: string;
-        /**
-         * Enter the message that should be sent in this email.
-         */
         message?: {
           root: {
             type: string;
@@ -4217,6 +4237,28 @@ export interface CourseEnrollment {
   createdAt: string;
 }
 /**
+ * JWKS are used to verify the signature of the JWT token
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jwks".
+ */
+export interface Jwk {
+  id: number;
+  /**
+   * The public part of the web key
+   */
+  publicKey: string;
+  /**
+   * The private part of the web key
+   */
+  privateKey: string;
+  createdAt: string;
+  expiresAt?: string | null;
+  alg?: string | null;
+  crv?: string | null;
+  updatedAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "admin-invitations".
  */
@@ -4225,6 +4267,222 @@ export interface AdminInvitation {
   role: 'super-admin' | 'admin' | 'staff' | 'location-manager' | 'user';
   token: string;
   url?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClient".
+ */
+export interface OauthClient {
+  id: number;
+  clientId: string;
+  clientSecret?: string | null;
+  clientDiscoveryId?: string | null;
+  disabled?: boolean | null;
+  skipConsent?: boolean | null;
+  enableEndSession?: boolean | null;
+  subjectType?: string | null;
+  scopes?: string[] | null;
+  clientCredentialsScopes?: string[] | null;
+  userId?: string | null;
+  name?: string | null;
+  uri?: string | null;
+  icon?: string | null;
+  contacts?: string[] | null;
+  tos?: string | null;
+  policy?: string | null;
+  softwareId?: string | null;
+  softwareVersion?: string | null;
+  softwareStatement?: string | null;
+  redirectUris: string[];
+  postLogoutRedirectUris?: string[] | null;
+  backchannelLogoutUri?: string | null;
+  backchannelLogoutSessionRequired?: boolean | null;
+  tokenEndpointAuthMethod?: string | null;
+  applicationType?: string | null;
+  jwks?: string | null;
+  jwksUri?: string | null;
+  grantTypes?: string[] | null;
+  responseTypes?: string[] | null;
+  requirePKCE?: boolean | null;
+  dpopBoundAccessTokens?: boolean | null;
+  referenceId?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthResource".
+ */
+export interface OauthResource {
+  id: number;
+  identifier: string;
+  name: string;
+  accessTokenTtl?: number | null;
+  refreshTokenTtl?: number | null;
+  signingAlgorithm?: string | null;
+  signingKeyId?: string | null;
+  allowedScopes?: string[] | null;
+  customClaims?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  dpopBoundAccessTokensRequired?: boolean | null;
+  disabled?: boolean | null;
+  policyVersion?: number | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClientResource".
+ */
+export interface OauthClientResource {
+  id: number;
+  clientId: string;
+  resourceId: string;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthRefreshToken".
+ */
+export interface OauthRefreshToken {
+  id: number;
+  token: string;
+  clientId: string;
+  sessionId?: string | null;
+  userId: string;
+  referenceId?: string | null;
+  authorizationCodeId?: string | null;
+  resources?: string[] | null;
+  requestedUserInfoClaims?: string[] | null;
+  expiresAt?: string | null;
+  revoked?: string | null;
+  rotatedAt?: string | null;
+  rotationReplayResponse?: string | null;
+  rotationReplayExpiresAt?: string | null;
+  authTime?: string | null;
+  confirmation?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  scopes: string[];
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthAccessToken".
+ */
+export interface OauthAccessToken {
+  id: number;
+  token?: string | null;
+  clientId: string;
+  sessionId?: string | null;
+  userId?: string | null;
+  referenceId?: string | null;
+  authorizationCodeId?: string | null;
+  resources?: string[] | null;
+  requestedUserInfoClaims?: string[] | null;
+  refreshId?: string | null;
+  expiresAt?: string | null;
+  revoked?: string | null;
+  confirmation?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  scopes: string[];
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthConsent".
+ */
+export interface OauthConsent {
+  id: number;
+  clientId: string;
+  userId?: string | null;
+  referenceId?: string | null;
+  resources?: string[] | null;
+  requestedUserInfoClaims?: string[] | null;
+  scopes: string[];
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClientAssertion".
+ */
+export interface OauthClientAssertion {
+  id: string;
+  expiresAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-pins".
+ */
+export interface McpOauthPin {
+  id: number;
+  sessionId: string;
+  userId: number;
+  tenantId: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-audit-logs".
+ */
+export interface McpAuditLog {
+  id: number;
+  tool: string;
+  userId: number;
+  tenantId: number;
+  resultSize?: number | null;
+  ok?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4886,8 +5144,48 @@ export interface PayloadLockedDocument {
         value: number | EmergencyContact;
       } | null)
     | ({
+        relationTo: 'jwks';
+        value: number | Jwk;
+      } | null)
+    | ({
         relationTo: 'admin-invitations';
         value: number | AdminInvitation;
+      } | null)
+    | ({
+        relationTo: 'oauthClient';
+        value: number | OauthClient;
+      } | null)
+    | ({
+        relationTo: 'oauthResource';
+        value: number | OauthResource;
+      } | null)
+    | ({
+        relationTo: 'oauthClientResource';
+        value: number | OauthClientResource;
+      } | null)
+    | ({
+        relationTo: 'oauthRefreshToken';
+        value: number | OauthRefreshToken;
+      } | null)
+    | ({
+        relationTo: 'oauthAccessToken';
+        value: number | OauthAccessToken;
+      } | null)
+    | ({
+        relationTo: 'oauthConsent';
+        value: number | OauthConsent;
+      } | null)
+    | ({
+        relationTo: 'oauthClientAssertion';
+        value: string | OauthClientAssertion;
+      } | null)
+    | ({
+        relationTo: 'mcp-oauth-pins';
+        value: number | McpOauthPin;
+      } | null)
+    | ({
+        relationTo: 'mcp-audit-logs';
+        value: number | McpAuditLog;
       } | null)
     | ({
         relationTo: 'accounts';
@@ -5251,12 +5549,185 @@ export interface EmergencyContactsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jwks_select".
+ */
+export interface JwksSelect<T extends boolean = true> {
+  publicKey?: T;
+  privateKey?: T;
+  createdAt?: T;
+  expiresAt?: T;
+  alg?: T;
+  crv?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "admin-invitations_select".
  */
 export interface AdminInvitationsSelect<T extends boolean = true> {
   role?: T;
   token?: T;
   url?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClient_select".
+ */
+export interface OauthClientSelect<T extends boolean = true> {
+  clientId?: T;
+  clientSecret?: T;
+  clientDiscoveryId?: T;
+  disabled?: T;
+  skipConsent?: T;
+  enableEndSession?: T;
+  subjectType?: T;
+  scopes?: T;
+  clientCredentialsScopes?: T;
+  userId?: T;
+  name?: T;
+  uri?: T;
+  icon?: T;
+  contacts?: T;
+  tos?: T;
+  policy?: T;
+  softwareId?: T;
+  softwareVersion?: T;
+  softwareStatement?: T;
+  redirectUris?: T;
+  postLogoutRedirectUris?: T;
+  backchannelLogoutUri?: T;
+  backchannelLogoutSessionRequired?: T;
+  tokenEndpointAuthMethod?: T;
+  applicationType?: T;
+  jwks?: T;
+  jwksUri?: T;
+  grantTypes?: T;
+  responseTypes?: T;
+  requirePKCE?: T;
+  dpopBoundAccessTokens?: T;
+  referenceId?: T;
+  metadata?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthResource_select".
+ */
+export interface OauthResourceSelect<T extends boolean = true> {
+  identifier?: T;
+  name?: T;
+  accessTokenTtl?: T;
+  refreshTokenTtl?: T;
+  signingAlgorithm?: T;
+  signingKeyId?: T;
+  allowedScopes?: T;
+  customClaims?: T;
+  dpopBoundAccessTokensRequired?: T;
+  disabled?: T;
+  policyVersion?: T;
+  metadata?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClientResource_select".
+ */
+export interface OauthClientResourceSelect<T extends boolean = true> {
+  clientId?: T;
+  resourceId?: T;
+  metadata?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthRefreshToken_select".
+ */
+export interface OauthRefreshTokenSelect<T extends boolean = true> {
+  token?: T;
+  clientId?: T;
+  sessionId?: T;
+  userId?: T;
+  referenceId?: T;
+  authorizationCodeId?: T;
+  resources?: T;
+  requestedUserInfoClaims?: T;
+  expiresAt?: T;
+  revoked?: T;
+  rotatedAt?: T;
+  rotationReplayResponse?: T;
+  rotationReplayExpiresAt?: T;
+  authTime?: T;
+  confirmation?: T;
+  scopes?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthAccessToken_select".
+ */
+export interface OauthAccessTokenSelect<T extends boolean = true> {
+  token?: T;
+  clientId?: T;
+  sessionId?: T;
+  userId?: T;
+  referenceId?: T;
+  authorizationCodeId?: T;
+  resources?: T;
+  requestedUserInfoClaims?: T;
+  refreshId?: T;
+  expiresAt?: T;
+  revoked?: T;
+  confirmation?: T;
+  scopes?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthConsent_select".
+ */
+export interface OauthConsentSelect<T extends boolean = true> {
+  clientId?: T;
+  userId?: T;
+  referenceId?: T;
+  resources?: T;
+  requestedUserInfoClaims?: T;
+  scopes?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauthClientAssertion_select".
+ */
+export interface OauthClientAssertionSelect<T extends boolean = true> {
+  id?: T;
+  expiresAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-pins_select".
+ */
+export interface McpOauthPinsSelect<T extends boolean = true> {
+  sessionId?: T;
+  userId?: T;
+  tenantId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-audit-logs_select".
+ */
+export interface McpAuditLogsSelect<T extends boolean = true> {
+  tool?: T;
+  userId?: T;
+  tenantId?: T;
+  resultSize?: T;
+  ok?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5311,6 +5782,8 @@ export interface TenantsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   timeZone?: T;
+  mcpEnabled?: T;
+  mcpKillSwitch?: T;
   hostnames?: T;
   direction?: T;
   apexDomainVerificationToken?: T;
@@ -7665,6 +8138,7 @@ export interface MediaSelect<T extends boolean = true> {
   isPublic?: T;
   alt?: T;
   caption?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -8139,6 +8613,7 @@ export interface TaskCreateCollectionExport {
     name: string;
     batchSize?: number | null;
     collectionSlug:
+      | 'jwks'
       | 'admin-invitations'
       | 'pages'
       | 'posts'
@@ -8153,6 +8628,15 @@ export interface TaskCreateCollectionExport {
       | 'post-booking-email-deliveries'
       | 'course-email-deliveries'
       | 'emergency-contacts'
+      | 'oauthClient'
+      | 'oauthResource'
+      | 'oauthClientResource'
+      | 'oauthRefreshToken'
+      | 'oauthAccessToken'
+      | 'oauthConsent'
+      | 'oauthClientAssertion'
+      | 'mcp-oauth-pins'
+      | 'mcp-audit-logs'
       | 'redirects'
       | 'forms'
       | 'search'

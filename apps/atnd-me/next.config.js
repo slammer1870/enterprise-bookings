@@ -63,6 +63,7 @@ const nextConfig = {
             './node_modules/detect-libc/**/*',
             '../../node_modules/.pnpm/@img+sharp-linuxmusl-*/**/*',
             '../../node_modules/.pnpm/@img+sharp-libvips-linuxmusl-*/**/*',
+            './src/assets/platform-favicon.ico',
           ],
         },
       }
