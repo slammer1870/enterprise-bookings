@@ -1,7 +1,9 @@
+import { createHash, randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 import { GET as mcpGet } from '@/app/mcp/route'
+import { getMcpResourceUrl, MCP_OAUTH_SCOPES } from '@/lib/mcp/enabled'
 import { GET as authServerMetadata } from '@/app/.well-known/oauth-authorization-server/route'
 import { GET as protectedResourceMetadata } from '@/app/.well-known/oauth-protected-resource/route'
 import { listEligibleMcpTenants } from '@/lib/mcp/pin'
@@ -198,6 +200,49 @@ describe('Tenant-scoped MCP', () => {
     const res = await mcpGet(new Request('http://localhost:3000/mcp'))
     expect(res.status).toBe(401)
     expect(res.headers.get('www-authenticate') || '').toMatch(/Bearer/i)
+  })
+
+  it('accepts authorize requests that bind the MCP resource', async () => {
+    process.env.MCP_ENABLED = '1'
+    const { getPayload: getAuthPayload } = await import('@/lib/payload')
+    const authPayload = await getAuthPayload()
+    const resource = getMcpResourceUrl()
+    const redirectUri = 'http://127.0.0.1/callback'
+    const register = await authPayload.betterAuth.handler(
+      new Request('http://localhost:3000/api/auth/oauth2/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          client_name: 'MCP authorize int test',
+          redirect_uris: [redirectUri],
+          grant_types: ['authorization_code', 'refresh_token'],
+          response_types: ['code'],
+          token_endpoint_auth_method: 'none',
+        }),
+      }),
+    )
+    expect(register.status).toBeLessThan(400)
+    const registered = (await register.json()) as { client_id?: string }
+    expect(registered.client_id).toBeTruthy()
+
+    const verifier = randomBytes(32).toString('base64url')
+    const challenge = createHash('sha256').update(verifier).digest('base64url')
+    const authorizeUrl = new URL('http://localhost:3000/api/auth/oauth2/authorize')
+    authorizeUrl.searchParams.set('response_type', 'code')
+    authorizeUrl.searchParams.set('client_id', registered.client_id!)
+    authorizeUrl.searchParams.set('redirect_uri', redirectUri)
+    authorizeUrl.searchParams.set('scope', MCP_OAUTH_SCOPES.join(' '))
+    authorizeUrl.searchParams.set('state', 'mcp-int')
+    authorizeUrl.searchParams.set('code_challenge', challenge)
+    authorizeUrl.searchParams.set('code_challenge_method', 'S256')
+    authorizeUrl.searchParams.set('resource', resource)
+
+    const authorize = await authPayload.betterAuth.handler(new Request(authorizeUrl))
+    const location = authorize.headers.get('location') || ''
+    expect(location).not.toMatch(/invalid_scope/)
+    expect(authorize.status).toBeGreaterThanOrEqual(300)
+    expect(authorize.status).toBeLessThan(400)
+    expect(location).toMatch(/\/mcp\/login/)
   })
 
   it('serves OAuth discovery documents', async () => {

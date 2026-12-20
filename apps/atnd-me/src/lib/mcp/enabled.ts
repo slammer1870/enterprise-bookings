@@ -1,3 +1,12 @@
+/** OAuth scopes advertised by the MCP authorization server and allowed on the MCP resource. */
+export const MCP_OAUTH_SCOPES = [
+  'openid',
+  'profile',
+  'email',
+  'offline_access',
+  'mcp:read',
+] as const
+
 export function isMcpEnabled(): boolean {
   return process.env.MCP_ENABLED === '1'
 }

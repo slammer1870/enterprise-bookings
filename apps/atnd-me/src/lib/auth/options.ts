@@ -3,7 +3,7 @@ import { cimd } from '@better-auth/cimd'
 import { fetchClientMetadataResource } from '@better-auth/cimd/node'
 import { mcp } from '@better-auth/mcp'
 import { customSession, jwt } from 'better-auth/plugins'
-import { getMcpResourceUrl } from '@/lib/mcp/enabled'
+import { getMcpResourceUrl, MCP_OAUTH_SCOPES } from '@/lib/mcp/enabled'
 import { buildSanitizedBetterAuthCustomSession, sanitizeTenantMemberships } from '@repo/shared-utils'
 import { namedHostnameIsAllowed, originHostnamesForTenant } from '@/lib/tenantDbResolve'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -326,11 +326,24 @@ const customSessionPlugin = customSession(async ({ user, session }: {
   return slim
 })
 
+const mcpResourceUrl = getMcpResourceUrl()
+
 const mcpPlugin = mcp({
   loginPage: '/mcp/login',
   consentPage: '/mcp/consent',
-  resource: getMcpResourceUrl(),
-  scopes: ['openid', 'profile', 'email', 'offline_access', 'mcp:read'],
+  resource: mcpResourceUrl,
+  // Seed the MCP resource with an explicit scope allowlist. A string-only
+  // resource is stored with allowedScopes=null; Payload hasMany then reads
+  // that back as [], and RFC 8707 authorize rejects every requested scope.
+  resources: [
+    {
+      identifier: mcpResourceUrl,
+      name: 'ATND ME MCP',
+      allowedScopes: [...MCP_OAUTH_SCOPES],
+    },
+  ],
+  resourceSeedMode: 'merge',
+  scopes: [...MCP_OAUTH_SCOPES],
   allowDynamicClientRegistration: true,
   allowUnauthenticatedClientRegistration: true,
   clientRegistrationDefaultApplicationType: 'infer',
