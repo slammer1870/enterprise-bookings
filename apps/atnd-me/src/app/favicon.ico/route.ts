@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 
 import { headers } from 'next/headers'
 
@@ -17,7 +18,7 @@ import { getRequestHostname } from '@/utilities/tenantRequest'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-const platformIcoUrl = new URL('../../assets/platform-favicon.ico', import.meta.url)
+const platformIcoPath = path.join(process.cwd(), 'src/assets/platform-favicon.ico')
 
 let platformIco: Buffer | null = null
 
@@ -40,7 +41,7 @@ function empty(status: number): Response {
 }
 
 async function platformFavicon(): Promise<Response> {
-  if (!platformIco) platformIco = await readFile(platformIcoUrl)
+  if (!platformIco) platformIco = await readFile(platformIcoPath)
   return iconResponse(platformIco, 'image/x-icon')
 }
 

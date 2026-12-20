@@ -245,6 +245,129 @@ describe('Tenant-scoped MCP', () => {
     expect(location).toMatch(/\/mcp\/login/)
   })
 
+  it('exchanges an MCP authorization code for an access token', async () => {
+    process.env.MCP_ENABLED = '1'
+    const { getPayload: getAuthPayload } = await import('@/lib/payload')
+    const authPayload = await getAuthPayload()
+    const resource = getMcpResourceUrl()
+    const redirectUri = 'http://127.0.0.1/callback'
+    const email = `mcp-oauth-${Date.now()}@test.com`
+    await payload.create({
+      collection: 'users',
+      data: {
+        name: 'MCP OAuth Staff',
+        email,
+        password: 'test-password',
+        role: ['staff'],
+        emailVerified: true,
+        tenants: [{ tenant: tenantA, roles: ['staff'] }],
+      },
+      overrideAccess: true,
+    })
+
+    const signIn = await authPayload.betterAuth.handler(
+      new Request('http://localhost:3000/api/auth/sign-in/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'http://localhost:3000',
+        },
+        body: JSON.stringify({ email, password: 'test-password' }),
+      }),
+    )
+    expect(signIn.status).toBeLessThan(400)
+    const cookie = signIn.headers
+      .getSetCookie()
+      .map((entry) => entry.split(';')[0])
+      .filter(Boolean)
+      .join('; ')
+    expect(cookie).toMatch(/session/i)
+
+    const register = await authPayload.betterAuth.handler(
+      new Request('http://localhost:3000/api/auth/oauth2/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          client_name: 'MCP token int test',
+          redirect_uris: [redirectUri],
+          grant_types: ['authorization_code', 'refresh_token'],
+          response_types: ['code'],
+          token_endpoint_auth_method: 'none',
+        }),
+      }),
+    )
+    expect(register.status).toBeLessThan(400)
+    const registered = (await register.json()) as { client_id?: string }
+    expect(registered.client_id).toBeTruthy()
+
+    const verifier = randomBytes(32).toString('base64url')
+    const challenge = createHash('sha256').update(verifier).digest('base64url')
+    const authorizeUrl = new URL('http://localhost:3000/api/auth/oauth2/authorize')
+    authorizeUrl.searchParams.set('response_type', 'code')
+    authorizeUrl.searchParams.set('client_id', registered.client_id!)
+    authorizeUrl.searchParams.set('redirect_uri', redirectUri)
+    authorizeUrl.searchParams.set('scope', MCP_OAUTH_SCOPES.join(' '))
+    authorizeUrl.searchParams.set('state', 'mcp-token-int')
+    authorizeUrl.searchParams.set('code_challenge', challenge)
+    authorizeUrl.searchParams.set('code_challenge_method', 'S256')
+    authorizeUrl.searchParams.set('resource', resource)
+
+    const authorize = await authPayload.betterAuth.handler(
+      new Request(authorizeUrl, { headers: { cookie, origin: 'http://localhost:3000' } }),
+    )
+    let location = authorize.headers.get('location') || ''
+    if (location.includes('/mcp/consent')) {
+      const consentUrl = new URL(location, 'http://localhost:3000')
+      const consent = await authPayload.betterAuth.handler(
+        new Request('http://localhost:3000/api/auth/oauth2/consent', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            cookie,
+            origin: 'http://localhost:3000',
+            accept: 'application/json',
+          },
+          body: JSON.stringify({
+            accept: true,
+            oauth_query: consentUrl.search.replace(/^\?/, ''),
+          }),
+        }),
+      )
+      const consentBody = (await consent.json().catch(() => ({}))) as { url?: string; error?: string }
+      expect(consent.status).toBeLessThan(400)
+      location = consentBody.url || ''
+    }
+    expect(location).toContain(redirectUri)
+    const callback = new URL(location)
+    const code = callback.searchParams.get('code')
+    expect(code).toBeTruthy()
+
+    const token = await authPayload.betterAuth.handler(
+      new Request('http://localhost:3000/api/auth/oauth2/token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code: code!,
+          redirect_uri: redirectUri,
+          client_id: registered.client_id!,
+          code_verifier: verifier,
+          resource,
+        }),
+      }),
+    )
+    const tokenBody = (await token.json().catch(() => ({}))) as {
+      access_token?: string
+      token_type?: string
+      error?: string
+      error_description?: string
+    }
+    expect(tokenBody.error_description || tokenBody.error || '').toBe('')
+    expect(token.status).toBe(200)
+    expect(tokenBody.access_token).toBeTruthy()
+    expect(tokenBody.token_type || '').toMatch(/bearer/i)
+  })
+
   it('serves OAuth discovery documents', async () => {
     process.env.MCP_ENABLED = '1'
     const as = await authServerMetadata(

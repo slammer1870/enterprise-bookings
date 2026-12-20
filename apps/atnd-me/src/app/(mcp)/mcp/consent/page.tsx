@@ -1,13 +1,17 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function McpConsentPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const params = useMemo(() => {
-    if (typeof window === 'undefined') return new URLSearchParams()
-    return new URLSearchParams(window.location.search)
+  const [clientId, setClientId] = useState('unknown')
+  const [scope, setScope] = useState('mcp:read')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    setClientId(params.get('client_id') || 'unknown')
+    setScope(params.get('scope') || 'mcp:read')
   }, [])
 
   async function submit(accept: boolean) {
@@ -46,7 +50,7 @@ export default function McpConsentPage() {
         it later from studio MCP settings.
       </p>
       <p className="text-sm text-neutral-600">
-        Client: {params.get('client_id') || 'unknown'} · Scopes: {params.get('scope') || 'mcp:read'}
+        Client: {clientId} · Scopes: {scope}
       </p>
       {error ? <p className="text-red-600">{error}</p> : null}
       <div className="flex gap-3">
