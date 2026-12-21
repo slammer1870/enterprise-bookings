@@ -1,5 +1,4 @@
 import { APIError, type CollectionConfig, type Field, type Payload } from 'payload'
-import { extractUtcWallClock } from '@repo/shared-utils'
 import {
     schedulerAdminAccess,
     schedulerCreateAccess,
@@ -16,6 +15,14 @@ import {
     isCompleteSchedulerTimeSlot,
 } from './normalize-week-days'
 import { defaultSchedulerWeekDays, ensureSevenSchedulerWeekDays } from './default-week-days'
+import {
+    cacheSchedulerTimeZoneOnRequest,
+    schedulerTimeZoneFromRequest,
+} from './resolve-time-zone'
+import {
+    schedulerTimeSlotStartMinutes,
+    validateSchedulerDayTimeSlotOverlaps,
+} from './time-slot-overlaps'
 import { staffMemberUserFilterOptions } from '@/utilities/staffMemberUserFilterOptions'
 import { getPayloadLocationIdFromRequest } from '@/utilities/tenantRequest'
 
@@ -52,43 +59,8 @@ const days: Field = {
             name: 'timeSlot',
             type: 'array',
             required: false,
-            validate: (value: unknown) => {
-                if (!value || !Array.isArray(value)) return true
-
-                type TimeSlot = { location?: unknown; startTime?: string; endTime?: string }
-                // Check for time and location conflicts within the same day
-                for (let i = 0; i < value.length; i++) {
-                    const currentSlot = value[i] as TimeSlot
-
-                    for (let j = i + 1; j < value.length; j++) {
-                        const otherSlot = value[j] as TimeSlot
-
-                        // Skip if different locations
-                        if (currentSlot.location !== otherSlot.location) continue
-                        if (!currentSlot.startTime || !currentSlot.endTime || !otherSlot.startTime || !otherSlot.endTime) continue
-
-                        const currentStart = extractUtcWallClock(currentSlot.startTime)
-                        const currentEnd = extractUtcWallClock(currentSlot.endTime)
-                        const otherStart = extractUtcWallClock(otherSlot.startTime)
-                        const otherEnd = extractUtcWallClock(otherSlot.endTime)
-
-                        const currentStartMinutes = currentStart.hours * 60 + currentStart.minutes
-                        const currentEndMinutes = currentEnd.hours * 60 + currentEnd.minutes
-                        const otherStartMinutes = otherStart.hours * 60 + otherStart.minutes
-                        const otherEndMinutes = otherEnd.hours * 60 + otherEnd.minutes
-
-                        // Two local wall-clock ranges overlap if each starts before the other ends.
-                        const hasTimeOverlap =
-                          currentStartMinutes < otherEndMinutes &&
-                          otherStartMinutes < currentEndMinutes
-
-                        if (hasTimeOverlap) {
-                            return `Time Slot ${String(i + 1).padStart(2, '0')} and Time Slot ${String(j + 1).padStart(2, '0')} overlap for the same location (${currentSlot.location}) — please adjust their start or end times`
-                        }
-                    }
-                }
-                return true
-            },
+            validate: (value, { req }) =>
+                validateSchedulerDayTimeSlotOverlaps(value, schedulerTimeZoneFromRequest(req)),
             fields: [
                 {
                     name: 'startTime',
@@ -183,7 +155,12 @@ export const Scheduler: CollectionConfig = {
     },
     hooks: {
         beforeValidate: [
-            async ({ data, operation, req }) => {
+            async ({ data, originalDoc, operation, req }) => {
+                await cacheSchedulerTimeZoneOnRequest({
+                    tenant: data?.tenant ?? originalDoc?.tenant ?? req.context?.tenant,
+                    req,
+                })
+
                 // Ensure tenant field is set on create if not already provided
                 // Use beforeValidate so it runs before plugin validation
                 if (operation === 'create' && data && !data.tenant) {
@@ -257,14 +234,13 @@ export const Scheduler: CollectionConfig = {
                 // duplicate-row feature in nested arrays copies the internal row `id`,
                 // creating two rows with the same React key and a broken remove button.
                 if (data?.week?.days && Array.isArray(data.week.days)) {
+                    const timeZone = schedulerTimeZoneFromRequest(req)
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     data.week.days = (data.week.days as any[]).map((day: any) => {
                         if (!day?.timeSlot || !Array.isArray(day.timeSlot)) return day
                         const filtered = day.timeSlot.filter(isCompleteSchedulerTimeSlot)
                         filtered.sort((a: any, b: any) => {
-                            const at = extractUtcWallClock(a.startTime)
-                            const bt = extractUtcWallClock(b.startTime)
-                            return (at.hours * 60 + at.minutes) - (bt.hours * 60 + bt.minutes)
+                            return schedulerTimeSlotStartMinutes(a.startTime, timeZone) - schedulerTimeSlotStartMinutes(b.startTime, timeZone)
                         })
                         return { ...day, timeSlot: filtered }
                     })
@@ -300,19 +276,22 @@ export const Scheduler: CollectionConfig = {
             },
         ],
         afterRead: [
-            ({ doc }) => {
+            async ({ doc, req }) => {
                 if (!doc?.week?.days || !Array.isArray(doc.week.days)) {
                     return doc
                 }
+
+                const timeZone = await cacheSchedulerTimeZoneOnRequest({
+                    tenant: doc.tenant ?? req.context?.tenant,
+                    req,
+                })
 
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 doc.week.days = (doc.week.days as any[]).map((day: any) => {
                     if (!day?.timeSlot || !Array.isArray(day.timeSlot)) return day
                     const filtered = day.timeSlot.filter(isCompleteSchedulerTimeSlot)
                     filtered.sort((a: any, b: any) => {
-                        const at = extractUtcWallClock(a.startTime)
-                        const bt = extractUtcWallClock(b.startTime)
-                        return (at.hours * 60 + at.minutes) - (bt.hours * 60 + bt.minutes)
+                        return schedulerTimeSlotStartMinutes(a.startTime, timeZone) - schedulerTimeSlotStartMinutes(b.startTime, timeZone)
                     })
                     return { ...day, timeSlot: filtered }
                 })

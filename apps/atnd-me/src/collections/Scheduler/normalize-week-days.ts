@@ -1,4 +1,4 @@
-import { extractUtcWallClock } from '@repo/shared-utils'
+import { extractWallClockInTimeZone, resolveTimeZone } from '@repo/shared-utils'
 
 type SchedulerTimeSlot = {
   id?: unknown
@@ -95,13 +95,15 @@ export function normalizeSchedulerWeekDays(
     existingIdsByDay: Map<number, Set<string>>
   },
 ): SchedulerDay[] {
+  const timeZone = resolveTimeZone(null)
+
   return days.map((day, dayIndex) => {
     if (!day?.timeSlot || !Array.isArray(day.timeSlot)) return day
 
     const filtered = day.timeSlot.filter(isCompleteSchedulerTimeSlot)
     filtered.sort((a, b) => {
-      const at = extractUtcWallClock(a.startTime as string)
-      const bt = extractUtcWallClock(b.startTime as string)
+      const at = extractWallClockInTimeZone(a.startTime as string, timeZone)
+      const bt = extractWallClockInTimeZone(b.startTime as string, timeZone)
       return at.hours * 60 + at.minutes - (bt.hours * 60 + bt.minutes)
     })
 

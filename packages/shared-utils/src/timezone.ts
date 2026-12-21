@@ -109,6 +109,17 @@ export function extractUtcWallClock(timeLike: TimeLike) {
   };
 }
 
+/** Wall-clock hours and minutes of an instant in `timeZone`. */
+export function extractWallClockInTimeZone(timeLike: TimeLike, timeZone: string) {
+  const zoned = new TZDate(new Date(timeLike), timeZone);
+  return {
+    hours: zoned.getHours(),
+    minutes: zoned.getMinutes(),
+    seconds: zoned.getSeconds(),
+    milliseconds: zoned.getMilliseconds(),
+  };
+}
+
 export function formatInTimeZone(
   dateLike: DateLike,
   pattern: string,
