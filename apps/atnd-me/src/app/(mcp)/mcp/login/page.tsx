@@ -4,33 +4,23 @@ import { AuthView } from '@daveyplate/better-auth-ui'
 import { useEffect, useState } from 'react'
 
 import { BetterAuthUIProvider } from '@/lib/auth/provider'
-import { authClient } from '@/lib/auth/client'
+import { useSession } from '@/lib/auth/client'
 
 export default function McpLoginPage() {
-  const [ready, setReady] = useState(false)
-  const [signedIn, setSignedIn] = useState(false)
+  const { data: session, isPending } = useSession()
   const [callbackURL, setCallbackURL] = useState('/mcp/login')
+  const signedIn = Boolean(session?.session)
 
   useEffect(() => {
-    const nextCallback = `${window.location.pathname}${window.location.search}`
-    setCallbackURL(nextCallback)
-    const search = window.location.search
-    void authClient
-      .getSession()
-      .then((result) => {
-        if (result.data?.session) {
-          setSignedIn(true)
-          window.location.replace(`/api/auth/oauth2/authorize${search}`)
-          return
-        }
-        setReady(true)
-      })
-      .catch(() => {
-        setReady(true)
-      })
+    setCallbackURL(`${window.location.pathname}${window.location.search}`)
   }, [])
 
-  if (!ready || signedIn) {
+  useEffect(() => {
+    if (!signedIn) return
+    window.location.replace(`/api/auth/oauth2/authorize${window.location.search}`)
+  }, [signedIn])
+
+  if (isPending || signedIn) {
     return <p className="text-center text-sm text-neutral-600">Checking your ATND ME session…</p>
   }
 
