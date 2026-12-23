@@ -1,13 +1,21 @@
 import { isValidElement, type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { confirmDropInPaymentOnReturn, getSession, payload } = vi.hoisted(() => ({
+const {
+  confirmDropInPaymentOnReturn,
+  getSession,
+  payload,
+  resolveUmamiAnalyticsConfig,
+  retrieveSucceededPaymentIntent,
+} = vi.hoisted(() => ({
   confirmDropInPaymentOnReturn: vi.fn(),
   getSession: vi.fn(),
   payload: {
     find: vi.fn(),
     logger: { error: vi.fn() },
   },
+  resolveUmamiAnalyticsConfig: vi.fn(),
+  retrieveSucceededPaymentIntent: vi.fn(),
 }))
 
 vi.mock('next/headers', () => ({
@@ -32,9 +40,15 @@ vi.mock('@/lib/auth/context/get-context-props', () => ({
 vi.mock('@/lib/receipt/get-receipt-data', () => ({
   getReceiptFromPaymentIntent: vi.fn(async () => null),
   getReceiptFromBookingIds: vi.fn(async () => null),
+  retrieveSucceededPaymentIntent,
+}))
+
+vi.mock('@/lib/analytics/config', () => ({
+  resolveUmamiAnalyticsConfig,
 }))
 
 vi.mock('@/utilities/tenantRequest', () => ({
+  getRequestHostname: () => 'studio.example.test',
   getTenantSlugFromRequest: () => 'studio',
 }))
 
@@ -47,6 +61,7 @@ vi.mock('@/lib/stripe-connect/confirm-drop-in-on-return', () => ({
 }))
 
 import SuccessPage from '@/app/(frontend)/success/page'
+import { BookingCompletedAnalytics } from '@/components/analytics/BookingCompletedAnalytics'
 
 function hasHomeLink(node: ReactNode): boolean {
   if (!isValidElement(node)) return false
@@ -64,11 +79,19 @@ function textOf(node: ReactNode): string {
   return textOf((node.props as { children?: ReactNode }).children)
 }
 
+function hasConversion(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(hasConversion)
+  if (!isValidElement<{ children?: ReactNode }>(node)) return false
+  return node.type === BookingCompletedAnalytics || hasConversion(node.props.children)
+}
+
 describe('success page drop-in return', () => {
   beforeEach(() => {
     confirmDropInPaymentOnReturn.mockReset()
     getSession.mockReset()
     payload.find.mockReset()
+    resolveUmamiAnalyticsConfig.mockReset().mockReturnValue({ enabled: false })
+    retrieveSucceededPaymentIntent.mockReset()
     payload.find.mockResolvedValue({
       docs: [
         {
@@ -181,4 +204,31 @@ describe('success page drop-in return', () => {
     expect(confirmDropInPaymentOnReturn).not.toHaveBeenCalled()
     expect(hasHomeLink(page)).toBe(true)
   })
+
+  it.each([
+    ['processing', true],
+    ['succeeded', false],
+  ])(
+    'tracks a %s drop-in return only when its booking is confirmed (%s)',
+    async (status, ready) => {
+      resolveUmamiAnalyticsConfig.mockReturnValue({ enabled: true })
+      getSession.mockResolvedValue({ user: { id: 5 } })
+      confirmDropInPaymentOnReturn.mockResolvedValue(ready)
+      retrieveSucceededPaymentIntent.mockResolvedValue({
+        amount: 1_500,
+        currency: 'eur',
+        metadata: { tenantId: '3', userId: '5', holdId: '7' },
+      })
+
+      const page = await SuccessPage({
+        searchParams: Promise.resolve({
+          payment_intent: 'pi_dropin',
+          redirect_status: status,
+        }),
+      })
+
+      expect(retrieveSucceededPaymentIntent).toHaveBeenCalledWith('pi_dropin', 'acct_live')
+      expect(hasConversion(page)).toBe(ready)
+    },
+  )
 })
