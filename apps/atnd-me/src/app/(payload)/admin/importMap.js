@@ -57,6 +57,7 @@ import { default as default_b6fe181b3f662255f37f818b36c5a4d4 } from '@/component
 import { default as default_abb3478227777dca3f79955efb5fd481 } from '@/components/admin/EmailDomainDnsInstructions'
 import { default as default_33fe04c6d27fadf8c7acaa77721ae6da } from '@/components/admin/StripeConnectStatus'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { ClassPassSearchPlaceholder as ClassPassSearchPlaceholder_bfc7f959f0e6ad1cdb6cfaba53cb93ec } from '@/components/admin/ClassPassSearchPlaceholder'
 import { CreateStripeSubscriptionButton as CreateStripeSubscriptionButton_ed3014cce3aceb51cef0b2454cfe3a0b } from '@/components/admin/CreateStripeSubscriptionButton'
 import { DiscountCodeValueField as DiscountCodeValueField_41b58f2146d9fbeafdf93dc3f6f448c2 } from '@/components/admin/DiscountCodeValueField'
 import { GiftVoucherAdminActions as GiftVoucherAdminActions_d47a755bb8ad67aa01584bfcccaefc3f } from '@/components/admin/GiftVoucherAdminActions'
@@ -100,7 +101,6 @@ import { TenantSelectionProviderRootAware as TenantSelectionProviderRootAware_66
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { default as default_0ad30854e46ef600f02c2ce4c97aa864 } from '@/components/admin/dashboard/AnalyticsDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -163,6 +163,7 @@ export const importMap = {
   "@/components/admin/EmailDomainDnsInstructions#default": default_abb3478227777dca3f79955efb5fd481,
   "@/components/admin/StripeConnectStatus#default": default_33fe04c6d27fadf8c7acaa77721ae6da,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
+  "@/components/admin/ClassPassSearchPlaceholder#ClassPassSearchPlaceholder": ClassPassSearchPlaceholder_bfc7f959f0e6ad1cdb6cfaba53cb93ec,
   "@/components/admin/CreateStripeSubscriptionButton#CreateStripeSubscriptionButton": CreateStripeSubscriptionButton_ed3014cce3aceb51cef0b2454cfe3a0b,
   "@/components/admin/DiscountCodeValueField#DiscountCodeValueField": DiscountCodeValueField_41b58f2146d9fbeafdf93dc3f6f448c2,
   "@/components/admin/GiftVoucherAdminActions#GiftVoucherAdminActions": GiftVoucherAdminActions_d47a755bb8ad67aa01584bfcccaefc3f,
@@ -205,6 +206,5 @@ export const importMap = {
   "@repo/plugin-clearable-tenant/rsc#TenantSelectionProviderRootAware": TenantSelectionProviderRootAware_66a9b6a7ced13ce82cb8472204808637,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/dashboard/AnalyticsDashboard#default": default_0ad30854e46ef600f02c2ce4c97aa864,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
