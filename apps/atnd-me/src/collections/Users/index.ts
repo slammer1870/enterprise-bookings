@@ -16,6 +16,8 @@ import {
   isAdmin,
   isTenantAdmin,
   isStaff,
+  isLocationManager,
+  isStaffOnlyUser,
   usersPayloadAdminAccess,
 } from '../../access/userTenantAccess'
 
@@ -643,6 +645,8 @@ export const Users: CollectionConfig = {
   admin: {
     defaultColumns: ['name', 'email', 'createdAt'],
     useAsTitle: 'name',
+    // Default list search uses useAsTitle (`name`) only, so an email query finds nobody.
+    listSearchableFields: ['name', 'email'],
   },
   endpoints: [sendSetPasswordEmailEndpoint],
   // Auth fields (email/name/etc) are provided by the Better Auth plugin in this repo.
@@ -710,6 +714,29 @@ export const Users: CollectionConfig = {
         description:
           'Family emergency contact records for this account holder (one per tenant when completed).',
         defaultColumns: ['peopleSummary', 'primaryContact', 'status', 'completedAt'],
+      },
+    },
+    {
+      name: 'classPasses',
+      label: 'Class passes',
+      type: 'join',
+      collection: 'class-passes',
+      on: 'user',
+      maxDepth: 2,
+      defaultSort: '-purchasedAt',
+      admin: {
+        allowCreate: false,
+        description: 'Class passes purchased by this user.',
+        defaultColumns: ['type', 'quantity', 'status', 'expirationDate', 'purchasedAt'],
+        condition: (_data, _siblingData, { user }) =>
+          Boolean(user && !isStaffOnlyUser(user)),
+      },
+      access: {
+        read: ({ req: { user } }) => {
+          if (!user) return false
+          if (isAdmin(user) || isTenantAdmin(user) || isLocationManager(user)) return true
+          return false
+        },
       },
     },
     {

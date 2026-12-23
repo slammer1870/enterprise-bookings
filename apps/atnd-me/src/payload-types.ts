@@ -130,6 +130,7 @@ export interface Config {
     };
     users: {
       emergencyContacts: 'emergency-contacts';
+      classPasses: 'class-passes';
       account: 'accounts';
       session: 'sessions';
       userSubscription: 'subscriptions';
@@ -925,6 +926,14 @@ export interface User {
    */
   emergencyContacts?: {
     docs?: (number | EmergencyContact)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Class passes purchased by this user.
+   */
+  classPasses?: {
+    docs?: (number | ClassPass)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -5471,6 +5480,7 @@ export interface EventTypesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   password?: T;
   emergencyContacts?: T;
+  classPasses?: T;
   registrationTenant?: T;
   onboardingPasswordSetAt?: T;
   tenants?:

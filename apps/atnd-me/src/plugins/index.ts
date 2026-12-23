@@ -109,6 +109,7 @@ import { hideBetterAuthCollectionsFromTenantAdmins } from './hide-better-auth-co
 import { hideStaffNavCollections } from './hide-staff-nav-collections'
 import { hideWebsiteCollectionsFromTenantAdmins } from './hide-website-collections-from-tenant-admins'
 import { staffRosterUsersFieldAccessPlugin } from './staff-roster-users-field-access'
+import { classPassSearchPlaceholderPlugin } from './class-pass-search-placeholder'
 import { simplifyUsersAdminForTenantAdminsPlugin } from './simplify-users-admin-for-tenant-admins'
 import { tenantScopeFormSubmissions } from './tenant-scope-form-submissions'
 import { s3Storage } from '@payloadcms/storage-s3'
@@ -1259,6 +1260,7 @@ export const plugins: Plugin[] = [
   })(),
   syncStaffPublicMediaPlugin(),
   staffRosterUsersFieldAccessPlugin(),
+  classPassSearchPlaceholderPlugin(),
   // Append the branch/site selector AFTER the tenant selector in beforeNavLinks.
   // The multi-tenant plugin appends TenantSelector to beforeNavLinks, so anything already in
   // the base config ends up above it. Running this plugin last guarantees the correct order:

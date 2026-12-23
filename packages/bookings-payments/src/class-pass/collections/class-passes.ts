@@ -164,7 +164,13 @@ export function classPassesCollection(opts: ClassPassOpts): CollectionConfig {
       useAsTitle: "id",
       defaultColumns: ["user", "tenant", "quantity", "expirationDate", "status"],
       group: adminGroup,
-      description: "Class passes / credits for drop-in classes",
+      description:
+        "Class passes / credits for drop-in classes. Search by pass ID, owner name, or owner email.",
+      // List search: nested paths on the `user` relationship (see Payload listSearchableFields docs).
+      // Without this, search falls back to useAsTitle (`id`) and admins cannot find a pass
+      // by the owner's name or email. Do not include `status`: it is a Postgres enum and
+      // `ilike` is invalid on that type (letter search blanked other billing list pages).
+      listSearchableFields: ["id", "user.email", "user.name"],
     },
     access,
     fields,
