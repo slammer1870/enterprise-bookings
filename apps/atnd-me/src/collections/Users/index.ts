@@ -643,6 +643,8 @@ export const Users: CollectionConfig = {
   admin: {
     defaultColumns: ['name', 'email', 'createdAt'],
     useAsTitle: 'name',
+    // Default list search uses useAsTitle (`name`) only, so an email query finds nobody.
+    listSearchableFields: ['name', 'email'],
   },
   endpoints: [sendSetPasswordEmailEndpoint],
   // Auth fields (email/name/etc) are provided by the Better Auth plugin in this repo.
