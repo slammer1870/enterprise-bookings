@@ -25,7 +25,7 @@ jobs:
     outputs:
       packages: ${{ steps.plan.outputs.packages }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -44,7 +44,7 @@ jobs:
   unit-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup-monorepo
         with:
@@ -66,7 +66,7 @@ jobs:
       STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       NEXT_PUBLIC_SERVER_URL: ${{ github.server_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -102,7 +102,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup-monorepo
         with:
@@ -145,7 +145,7 @@ jobs:
           test "$(stat -c%s atnd-me-db.dump)" -gt 100000
 
       - name: Upload database artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: atnd-me-db
           path: atnd-me-db.dump
@@ -190,7 +190,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup-monorepo
         with:
@@ -202,7 +202,7 @@ jobs:
           until pg_isready -h localhost -p 5432 -U postgres; do sleep 2; done
 
       - name: Download database artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: atnd-me-db
 
@@ -264,7 +264,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup-monorepo
         with:
@@ -276,7 +276,7 @@ jobs:
           until pg_isready -h localhost -p 5432 -U postgres; do sleep 2; done
 
       - name: Cache Next.js build cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: apps/atnd-me/.next/cache
           key: ${{ runner.os }}-nextjs-atnd-me-${{ hashFiles('pnpm-lock.yaml', 'apps/atnd-me/package.json', 'apps/atnd-me/next.config.*', 'apps/atnd-me/src/**') }}
@@ -307,7 +307,7 @@ jobs:
           rsync -a --exclude cache apps/atnd-me/.next/ /tmp/atnd-me-next-artifact/
 
       - name: Upload Next.js build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: next-build-atnd-me
           path: /tmp/atnd-me-next-artifact
@@ -359,7 +359,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ./.github/actions/setup-monorepo
         with:
@@ -375,13 +375,13 @@ jobs:
 
       - name: Cache Chromium headless shell
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-ubuntu2404-playwright-shell-${{ steps.playwright-version.outputs.version }}
 
       - name: Download Next.js build artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: next-build-atnd-me
           path: apps/atnd-me/.next
@@ -397,7 +397,7 @@ jobs:
           until pg_isready -h localhost -p 5432 -U postgres; do sleep 2; done
 
       - name: Download database artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: atnd-me-db
 
@@ -436,7 +436,7 @@ jobs:
         run: pnpm ci:atnd-me:e2e
 
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: test-results-atnd-me-${{ matrix.shard }}
