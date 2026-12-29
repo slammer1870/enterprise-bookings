@@ -9,7 +9,31 @@
         "PAYLOAD_SECRET",
         "BLOB_READ_WRITE_TOKEN",
         "POSTGRES_URL",
-        "E2E_DISABLE_STANDALONE"
+        "E2E_DISABLE_STANDALONE",
+        "NODE_OPTIONS"
+      ],
+      "inputs": [
+        "src/**",
+        "public/**",
+        "package.json",
+        "tsconfig*.json",
+        "next.config.*",
+        "tailwind.config.*",
+        ".env*",
+        "!src/**/*.test.*",
+        "!src/**/*.spec.*"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "build:e2e": {
+      "dependsOn": ["^build"],
+      "env": [
+        "DATABASE_URI",
+        "PAYLOAD_SECRET",
+        "BLOB_READ_WRITE_TOKEN",
+        "POSTGRES_URL",
+        "E2E_DISABLE_STANDALONE",
+        "NODE_OPTIONS"
       ],
       "inputs": [
         "src/**",
