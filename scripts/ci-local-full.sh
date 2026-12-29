@@ -93,7 +93,7 @@ pnpm ci:atnd-me:db
 stage "7/9  e2e-build — atnd-me production build"
 use_atnd_me_db
 export E2E_DISABLE_STANDALONE=true
-pnpm ci:atnd-me:build
+pnpm ci:atnd-me:build:e2e
 
 stage "8/9  e2e-tests — atnd-me 4 shards"
 use_atnd_me_db
